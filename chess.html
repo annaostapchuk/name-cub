@@ -185,6 +185,17 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .arsenal .tag.kill{background:#d6331f;color:#fff}
 .arsenal .tag.port{background:#6a3fd1;color:#fff}
 .grpT{grid-column:1/-1;font-size:13px;font-weight:700;opacity:.85;margin-top:4px}
+/* ---------- дуель у космосі ---------- */
+.card.duel{max-width:440px;width:100%;background:radial-gradient(circle at 25% 15%,#3b2a7a,#0d0b1f 70%);border:1px solid #5b44b0}
+.dsub{font-size:13px;opacity:.85;line-height:1.4}
+.dgrid{--ds:min(80vw,340px);display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);width:var(--ds);height:var(--ds);margin:12px auto 0;border:4px solid #7c5cff;border-radius:8px;font-size:calc(var(--ds) / 5 * .74);box-shadow:0 0 30px rgba(124,92,255,.7);user-select:none}
+.dgrid .sq.l{background-color:#3d3270}.dgrid .sq.d{background-color:#241c4d}
+.dgrid .sq{background-image:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 80%,#fff6,transparent)}
+.dgrid .sq.last.l,.dgrid .sq.last.d{background-color:#6a4fd1}
+.dgrid .sq.dot::after{background:rgba(255,255,255,.35)}
+.dgrid .sq.cap::after{border-color:rgba(255,90,140,.8)}
+.dgrid .rock{font-size:.8em}
+.card.duel .bubble{text-align:left}
 /* ---------- модальні ---------- */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
 .modal.show{display:flex}
@@ -314,6 +325,14 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
   </div>
 </section>
 
+<div class="modal" id="duelModal"><div class="card duel">
+  <h2>🌌 Інший всесвіт</h2>
+  <div class="dsub">Дуель один на один на дошці 5×5. Хто перший з’їсть суперника — той повертається додому! Астероїди 🪨 заважають ходити.</div>
+  <div id="duelBoard" class="dgrid"></div>
+  <div class="status" id="duelStatus"></div>
+  <div class="bot"><div class="avatar" id="duelAv">👾</div><div class="bubble" id="duelBubble"></div></div>
+  <div class="btns"><button id="duelGiveUp">🏳 Здатися</button><button class="main" id="duelDone" disabled>↩ На дошку</button></div>
+</div></div>
 <div class="modal" id="promoModal"><div class="card"><h2>Перетворити пішака на…</h2><div class="promo" id="promoBtns"></div></div></div>
 <div class="modal" id="endModal"><div class="card"><h2 id="endTitle"></h2><p id="endText"></p>
   <div class="btns"><button id="reviewBtn">⏪ Переглянути</button><button class="main" id="againBtn">Ще партію</button></div></div></div>
@@ -368,7 +387,7 @@ const ITEMS={
   dino:{toy:1,kill:1,em:'🦖',name:'Динозаврик',inst:'динозавриком',rl:4,desc:'Іграшковий ті-рекс вистрибує вперед і з’їдає всі ворожі фігури в ряду перед тобою (3 клітинки). Ням! 🦖'},
   rocket:{toy:1,kill:1,em:'🚀',name:'Ракетка',inst:'ракеткою',rl:3,desc:'Іграшкова ракета летить прямо вперед або навскіс уперед і збиває першу фігуру на шляху.'},
   darts:{toy:1,kill:1,em:'🎯',name:'Дартс',inst:'дартсом',rl:2,desc:'Дротик перелітає через усе і влучає в будь-яку ворожу фігуру на відстані до 2 клітинок.'},
-  portal:{toy:1,portal:1,em:'🌀',name:'Портал',inst:'порталом',rl:2,desc:'Відкриває портал в інший всесвіт у будь-якому з 8 напрямків: туди назавжди відлітають ОБИДВІ фігури — та, якою граєш, і та, в яку влучив 🌌'},
+  portal:{toy:1,portal:1,em:'🌀',name:'Портал',inst:'порталом',rl:2,desc:'Відкриває портал у будь-якому з 8 напрямків: ОБИДВІ фігури летять в інший всесвіт на дуель 5×5! Переможець повертається на дошку, переможений зникає. Нічия — космос забирає обох 🌌'},
   sword:{name:'Меч',inst:'мечем',rl:1,desc:'Рубає на 1 клітинку навколо, як ходить король.'},
   dagger:{name:'Кинджал',inst:'кинджалом',rl:1,desc:'Коле на 1 клітинку по діагоналі вперед, як б’є пішак.'}
 };
@@ -851,7 +870,7 @@ function toSan(m,legal){
         s+=!sf?FILES[m.f&7]:!sr?String(8-(m.f>>3)):sqName(m.f);
       }
     }
-    if(m.sh){s+=sqName(m.f)+(ITEMS[m.w].em||'🎯')+(m.hits.length>1?'×'+m.hits.length:sqName(m.t));return s+(()=>{make(m);const o=turn,chk=inCheck(o),mate=chk&&legalMoves(o).length===0;unmake();return mate?'#':chk?'+':'';})();}
+    if(m.sh){s+=sqName(m.f)+(ITEMS[m.w].em||'🎯')+(m.hits.length>1?'×'+m.hits.length:sqName(m.t))+(m.duel==='win'?'🏆':m.duel==='lose'?'💀':'');return s+(()=>{make(m);const o=turn,chk=inCheck(o),mate=chk&&legalMoves(o).length===0;unmake();return mate?'#':chk?'+':'';})();}
     if(m.mg)s+='⊕';
     else if(m.cap){if(k&P)s+=FILES[m.f&7];s+='x';}
     s+=sqName(m.t);
@@ -889,7 +908,7 @@ function truncate(){
   gameOver=false;$('endModal').classList.remove('show');
 }
 function goTo(k){
-  if(thinking)return;
+  if(thinking||busyFx)return;
   k=Math.max(0,Math.min(line.length,k));
   selected=null;hintMove=null;
   while(stack.length>k)unmake();
@@ -908,7 +927,7 @@ function doMove(m,byBot){
   if(!over){
     const chk=inCheck(turn);
     if(mode==='bot'){
-      if(m.sh&&ITEMS[m.w].toy)$('bubble').textContent=pick(TOYLINES[m.w]);
+      if(m.sh&&ITEMS[m.w].toy)$('bubble').textContent=pick(m.duel?(mode==='2p'?DUEL2:DUELRES)[m.duel]:TOYLINES[m.w]);
       else if(m.sh)say(m.hits.length>1?'youVolley':byBot?'botCap':'youShot',plural(m.hits.length,'фігуру','фігури','фігур'));
       else if(m.mg)say(byBot?'botMerge':'youMerge',mname);
       else if(chk)say(byBot?'botCheck':'youCheck');
@@ -917,7 +936,7 @@ function doMove(m,byBot){
       else if(m.cap)say(byBot?'botCap':'youCap');
       else if(byBot&&Math.random()<.4)say('quiet');
     } else {
-      if(m.sh&&ITEMS[m.w].toy)$('bubble').textContent=pick(TOYLINES[m.w]);else if(m.sh)say(m.hits.length>1?'volley':'shot',plural(m.hits.length,'фігуру','фігури','фігур'));else if(m.mg)say('merge',mname);else if(chk)say('check');else if(m.cap)say('cap');
+      if(m.sh&&ITEMS[m.w].toy)$('bubble').textContent=pick(m.duel?(mode==='2p'?DUEL2:DUELRES)[m.duel]:TOYLINES[m.w]);else if(m.sh)say(m.hits.length>1?'volley':'shot',plural(m.hits.length,'фігуру','фігури','фігур'));else if(m.mg)say('merge',mname);else if(chk)say('check');else if(m.cap)say('cap');
       else if(m.cs)say('castle');else if(m.pr)say('promo');else if(Math.random()<.2)say('quiet');
     }
   }
@@ -956,9 +975,19 @@ $('board').addEventListener('click',e=>{
 });
 async function gameShot(m){
   busyFx=true;selected=null;render();
+  const meP=board[m.f],enP=board[m.t];
   try{fxCtx={fx:'gfx',wrap:'boardWrap',flip:flipped};await fire({w:m.w,from:m.f,hits:m.hits,end:m.end,ops:m.ops});}
-  finally{fxCtx=LABFX;busyFx=false;}
-  doMove(m,false);
+  finally{fxCtx=LABFX;}
+  if(m.w==='portal'){
+    const result=await startDuel({meMask:meP&63,meSide:sideOf(meP),enMask:enP&63,enSide:sideOf(enP),two:mode==='2p'});
+    let m2={...m,duel:result};
+    if(result==='win')m2.ops=[['rm',m.t]];
+    else if(result==='lose')m2.ops=[['rm',m.f]];
+    const sd=turn;make(m2);const bad=attacked(kingSq[sd],turn);unmake();
+    if(bad)m2={...m,duel:'draw'};
+    busyFx=false;doMove(m2,false);return;
+  }
+  busyFx=false;doMove(m,false);
 }
 $('shootBtn').onclick=()=>{shootMode=!shootMode;render();};
 function askPromo(side,cb){
@@ -1214,9 +1243,17 @@ async function toyFx(shot,x0,y0,proj,dist){
   }
   const wr=$(fxCtx.wrap);wr.classList.remove('shake');void wr.offsetWidth;wr.classList.add('shake');
 }
-async function runFire(shots){
+async function runFire(shots,duelOk){
   lab.busy=true;
-  try{await Promise.all(shots.map(fire));}finally{lab.busy=false;}
+  try{
+    await Promise.all(shots.map(fire));
+    if(duelOk&&shots[0].w==='portal'){
+      const t=shots[0].hits[0];
+      const res=await startDuel({meMask:labNorm(labMask()),meSide:'w',enMask:P,enSide:'b',two:false});
+      if(res==='lose')lab.blocks.add(t);
+      lab.note=res==='win'?'🏆 Перемога в іншому всесвіті! Твоя фігура повернулася, мішень — ні.':res==='lose'?'💀 Програш у іншому всесвіті… У грі твоя фігура зникла б, а мішень повернулася б. Тут лабораторія, тож усі живі 😄':'🌌 Нічия в космосі: у грі обидві фігури залишилися б там назавжди.';
+    }
+  }finally{lab.busy=false;}
   labRender();
 }
 
@@ -1281,7 +1318,7 @@ $('labBoard').onclick=e=>{
   else if(lab.tool==='block'){if(sq!==lab.sq)lab.blocks.has(sq)?lab.blocks.delete(sq):lab.blocks.add(sq);}
   else{
     const s=lab.aim.get(sq);
-    if(s){runFire([s]);return;}
+    if(s){runFire([s],true);return;}
     $('labInfo').textContent='Сюди зброя не дістає 🤷 Спробуй іншу клітинку, інший предмет або перемісти фігуру.';return;
   }
   labRender();
@@ -1304,6 +1341,99 @@ $('labClear').onclick=()=>{if(!lab.busy){lab.blocks.clear();lab.frozen.clear();l
 $('labRandom').onclick=()=>{if(lab.busy)return;const prev=[...lab.ing].sort().join();do{lab.ing=new Set(ING.filter(()=>Math.random()<.4).map(g=>g.id));}while(!lab.ing.size||[...lab.ing].sort().join()===prev);lab.item=pick(ITEM_ORDER);lab.manual=true;labRender(true);};
 $('labPlay').onclick=()=>{const k=labNorm(labMask());if(!k||((k&P)&&k!==P))return;custom=k;customItem=lab.item;newGame();};
 $('labBack').onclick=()=>{renderMenu();show('menu');};
+
+// ===================== ДУЕЛЬ В ІНШОМУ ВСЕСВІТІ (5×5) =====================
+const DUEL_START=["Ласкаво просимо в мій всесвіт. Тут я граю краще 👾","5×5, астероїди і ми двоє. Романтика 🌌","Тут немає королів, немає правил… ну, майже. Бийся!"];
+const DUELRES={win:["Моя фігура програла в іншому всесвіті… А твоя повернулася з перемогою 🏆","Ти переміг мене навіть у космосі. Я подаю скаргу в міжгалактичний суд 🏆"],
+  lose:["Ха! У паралельному всесвіті я сильніший 😎 Твоя фігура не повернулася.","Моя фігура повернулася з космосу із сувенірами. Твоя — ні 👾"],
+  draw:["Нічия в космосі: обидві фігури залишилися там назавжди 🌌","Вони так довго билися, що вирішили жити разом на астероїді 🪨"]};
+const DUEL2={win:["Стрілець переміг у космічній дуелі й повернувся 🏆"],lose:["Ціль виграла дуель у космосі й повернулася на дошку 👾"],draw:["Космічна нічия: обидві фігури лишилися в іншому всесвіті 🌌"]};
+let duel=null;
+function dMoves(st,who){
+  const a=st[who],b=st[who==='me'?'en':'me'],r=Math.floor(a.pos/5),c=a.pos%5,out=new Set(),k=a.mask;
+  const ok=(rr,cc)=>rr>=0&&rr<5&&cc>=0&&cc<5;
+  const step=(rr,cc)=>{if(ok(rr,cc)){const s=rr*5+cc;if(!st.rocks.has(s))out.add(s);}};
+  if(k&N)for(const [dr,dc] of KN)step(r+dr,c+dc);
+  if(k&(W|K))for(const [dr,dc] of KG)step(r+dr,c+dc);
+  const slide=dirs=>{for(const [dr,dc] of dirs){let rr=r+dr,cc=c+dc;while(ok(rr,cc)){const s=rr*5+cc;if(st.rocks.has(s))break;out.add(s);if(s===b.pos)break;rr+=dr;cc+=dc;}}};
+  if(k&B)slide(DIAG);if(k&R)slide(ORTH);
+  if(k&P){const d=who==='me'?-1:1;if(ok(r+d,c)){const f=(r+d)*5+c;if(!st.rocks.has(f)&&f!==b.pos)out.add(f);}
+    for(const dc of [-1,1])if(ok(r+d,c+dc)&&(r+d)*5+c+dc===b.pos)out.add(b.pos);}
+  return[...out];
+}
+function dApplyTo(st,who,t){
+  const o={me:{...st.me},en:{...st.en},rocks:st.rocks};const a=o[who];a.pos=t;
+  const row=Math.floor(t/5);if((a.mask&P)&&((who==='me'&&row===0)||(who==='en'&&row===4)))a.mask=(a.mask&~P)|Q;
+  return o;
+}
+function dSearch(st,who,depth){
+  const opp=who==='me'?'en':'me',ms=dMoves(st,who);
+  if(ms.includes(st[opp].pos))return 1000+depth;
+  if(!ms.length)return 0;
+  if(depth===0)return ms.length-dMoves(st,opp).length;
+  let best=-1e9;
+  for(const t of ms){const v=-dSearch(dApplyTo(st,who,t),opp,depth-1);if(v>best)best=v;}
+  return best;
+}
+function dBot(){
+  const st=duel,ms=dMoves(st,'en');if(!ms.length)return null;
+  if(ms.includes(st.me.pos)&&S.level>0)return st.me.pos;
+  if(S.level===0&&Math.random()<.35)return pick(ms);
+  const depth=[2,3,4,5][S.level];let best=null,bv=-1e9;
+  for(const t of ms){const v=-dSearch(dApplyTo(st,'en',t),'me',depth-1)+Math.random()*.5;if(v>bv){bv=v;best=t;}}
+  return best;
+}
+function startDuel(o){
+  return new Promise(res=>{
+    const rocks=new Set();
+    while(rocks.size<3){const s=5+Math.floor(Math.random()*15);if(s%5!==1&&s%5!==3)rocks.add(s);}
+    duel={me:{pos:21,mask:o.meMask,side:o.meSide},en:{pos:3,mask:o.enMask,side:o.enSide},rocks,turn:'me',ply:0,over:null,res,two:o.two,last:-1};
+    $('duelDone').disabled=true;$('duelGiveUp').disabled=false;
+    $('duelAv').textContent=o.two?'🎙':'👾';
+    $('duelBubble').textContent=o.two?'Космічна дуель! Ходите по черзі: спершу та, що стріляла.':pick(DUEL_START);
+    $('duelModal').classList.add('show');dRender();
+  });
+}
+function dRender(){
+  const st=duel,cur=st.turn,human=!st.over&&(cur==='me'||st.two);
+  const ms=human?dMoves(st,cur):[],opp=cur==='me'?st.en.pos:st.me.pos;
+  let h='';
+  for(let s=0;s<25;s++){
+    const r=Math.floor(s/5),c=s%5;let cls='sq '+((r+c)%2?'d':'l');
+    if(s===st.last)cls+=' last';
+    if(ms.includes(s))cls+=s===opp?' cap':' dot';
+    let inner='';
+    if(st.rocks.has(s))inner='<span class="rock">🪨</span>';
+    else if(s===st.me.pos)inner=pieceHTML(col(st.me.side)|st.me.mask);
+    else if(s===st.en.pos)inner=pieceHTML(col(st.en.side)|st.en.mask);
+    h+=`<div class="${cls}" data-s="${s}">${inner}</div>`;
+  }
+  $('duelBoard').innerHTML=h;
+  const left=Math.max(0,Math.ceil((20-st.ply)/2));
+  $('duelStatus').textContent=st.over?{win:'🏆 Перемога! Твоя фігура повертається додому.',lose:'💀 Поразка… Додому повертається фігура суперника.',draw:'🌌 Нічия — обидві лишаються в космосі.'}[st.over]
+    :(st.two?(cur==='me'?'Ходить стрілець':'Ходить ціль'):(cur==='me'?'Твій хід! Натисни на клітинку з крапкою.':'👾 Бот думає…'))+` · залишилось ходів: ${left}`;
+}
+function dFinish(r){
+  duel.over=r;$('duelDone').disabled=false;$('duelGiveUp').disabled=true;
+  if(!duel.two)$('duelBubble').textContent=r==='win'?pick(["Ні-і-і! Мене з’їли в моєму ж всесвіті 😭","Добре, добре, повертайся додому, чемпіоне 🏆"]):r==='lose'?pick(["Ам! Ласкаво просимо в мій шлунок 😋","Мій всесвіт — мої правила 👾"]):"Час вийшов. Ви обоє залишаєтесь тут… назавжди 🌌";
+  dRender();
+}
+function dMove(who,t){
+  const st=duel,opp=who==='me'?'en':'me',hit=t===st[opp].pos;
+  const n=dApplyTo(st,who,t);st.me=n.me;st.en=n.en;st.last=t;st.ply++;
+  if(hit)return dFinish(who==='me'?'win':'lose');
+  st.turn=opp;
+  if(!dMoves(st,opp).length||st.ply>=20)return dFinish('draw');
+  dRender();
+  if(st.turn==='en'&&!st.two)setTimeout(()=>{if(!duel||duel.over)return;const m=dBot();if(m==null)dFinish('draw');else dMove('en',m);},550);
+}
+$('duelBoard').onclick=e=>{
+  const d=e.target.closest('.sq');if(!d||!duel||duel.over)return;
+  const who=duel.turn;if(who==='en'&&!duel.two)return;
+  const t=+d.dataset.s;if(dMoves(duel,who).includes(t))dMove(who,t);
+};
+$('duelGiveUp').onclick=()=>{if(duel&&!duel.over)dFinish(duel.two&&duel.turn==='en'?'win':'lose');};
+$('duelDone').onclick=()=>{if(!duel||!duel.over)return;$('duelModal').classList.remove('show');const r=duel.over,f=duel.res;duel=null;f(r);};
 
 // ===================== СТАРТ =====================
 resetBoard();line=[];sanList=[];posKeys=[posKey()];
