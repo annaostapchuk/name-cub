@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шахи проти бота</title>
+<style>
+:root{--light:#f0d9b5;--dark:#b58863;--panel:#2a2c33;--text:#eee;--accent:#f5b942;--bs:min(92vw,560px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at top,#34363f,#15161a);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:16px}
+.wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:flex-start;max-width:1000px;width:100%}
+h1{font-size:22px;margin:0 0 10px}
+.boardBox{position:relative}
+.capRow{height:28px;font-size:22px;display:flex;align-items:center;gap:2px;opacity:.9;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif}
+.capRow .adv{font-family:system-ui,sans-serif;font-size:13px;margin-left:6px;color:#9be39b}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:var(--bs);height:var(--bs);border:6px solid #3b2a1a;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sq.l{background-color:var(--light)}.sq.d{background-color:var(--dark)}
+.sq.last.l{background-color:#f3e57a}.sq.last.d{background-color:#d6bd47}
+.sq.sel{box-shadow:inset 0 0 0 4px #3a86ff}
+.sq.hint{box-shadow:inset 0 0 0 5px #2ecc71}
+.sq.check{background-image:radial-gradient(circle,#ff2a2a 0%,rgba(230,30,30,.8) 35%,transparent 75%)}
+.piece{font-size:calc(var(--bs) / 8 * .8);line-height:1;pointer-events:none;font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif;transition:transform .12s}
+.piece.w{color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 3px 4px rgba(0,0,0,.45)}
+.piece.b{color:#1d1d1d;text-shadow:0 0 1px #fff,0 3px 4px rgba(0,0,0,.35)}
+.sq.sel .piece{transform:scale(1.08)}
+.sq.dot::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(0,0,0,.25);position:absolute}
+.sq.cap::after{content:"";position:absolute;inset:5%;border-radius:50%;border:5px solid rgba(0,0,0,.28)}
+.coord{position:absolute;font-size:11px;font-weight:700;pointer-events:none}
+.coord.f{right:3px;bottom:1px}.coord.r{left:3px;top:1px}
+.sq.l .coord{color:var(--dark)}.sq.d .coord{color:var(--light)}
+.panel{background:var(--panel);border-radius:12px;padding:16px;width:min(92vw,340px);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+label{font-size:13px;opacity:.8;display:block;margin:8px 0 4px}
+select,button{font:inherit;border-radius:8px;border:none;padding:8px 10px}
+select{width:100%;background:#3a3d46;color:var(--text)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+button{background:#454955;color:var(--text);cursor:pointer;font-weight:600}
+button:hover{background:#555a68}
+button.main{background:var(--accent);color:#222;grid-column:span 2}
+button.main:hover{background:#ffc95e}
+button:disabled{opacity:.45;cursor:default}
+.status{margin-top:14px;font-weight:700;font-size:16px;min-height:22px}
+.bot{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.avatar{font-size:34px;line-height:1}
+.bubble{background:#3a3d46;border-radius:12px;padding:9px 12px;font-size:14px;position:relative;flex:1;min-height:38px}
+.bubble::before{content:"";position:absolute;left:-7px;top:12px;border:7px solid transparent;border-left:0;border-right-color:#3a3d46}
+.thinking .avatar{animation:bob .6s infinite alternate}
+@keyframes bob{to{transform:translateY(-4px) rotate(-6deg)}}
+#moves{margin-top:12px;background:#22242a;border-radius:8px;padding:8px;height:180px;overflow-y:auto;font-size:14px;font-family:"Segoe UI Symbol","DejaVu Sans",system-ui,sans-serif;display:grid;grid-template-columns:34px 1fr 1fr;row-gap:3px;align-content:start}
+#moves .n{opacity:.5}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10}
+.modal.show{display:flex}
+.card{background:var(--panel);border-radius:14px;padding:22px;text-align:center;max-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.card h2{margin:0 0 8px}
+.promo{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.promo button{font-size:42px;width:64px;height:64px;padding:0;background:#f0d9b5;font-family:"Segoe UI Symbol","DejaVu Sans",serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="boardBox">
+    <div class="capRow" id="capTop"></div>
+    <div id="board"></div>
+    <div class="capRow" id="capBottom"></div>
+  </div>
+  <div class="panel">
+    <h1>♞ Шахи проти бота</h1>
+    <label>Граю за</label>
+    <select id="color">
+      <option value="w">Білих ♔ (перший хід мій)</option>
+      <option value="b">Чорних ♚</option>
+      <option value="r">Навмання 🎲</option>
+    </select>
+    <label>Рівень бота</label>
+    <select id="level">
+      <option value="0">🐣 Новачок — позіхає і помиляється</option>
+      <option value="1" selected>🙂 Любитель — грає по-чесному</option>
+      <option value="2">😎 Сильний — вже не жартує</option>
+      <option value="3">🧠 Майстер — думає довго і боляче</option>
+    </select>
+    <div class="btns">
+      <button class="main" id="newBtn">Нова партія</button>
+      <button id="undoBtn">↶ Повернути хід</button>
+      <button id="hintBtn">💡 Підказка</button>
+      <button id="flipBtn">⇅ Перевернути</button>
+      <button id="resignBtn">🏳 Здатися</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="bot" id="botBox"><div class="avatar">🤖</div><div class="bubble" id="bubble"></div></div>
+    <div id="moves"></div>
+  </div>
+</div>
+
+<div class="modal" id="promoModal"><div class="card"><h2>Перетворити пішака на…</h2><div class="promo" id="promoBtns"></div></div></div>
+<div class="modal" id="endModal"><div class="card"><h2 id="endTitle"></h2><p id="endText"></p><button class="main" id="againBtn" style="width:100%">Ще партію</button></div></div>
+
+<script>
+// ================== ДВИГУН ==================
+const VAL={P:100,N:320,B:330,R:500,Q:900,K:0};
+const GLYPH={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const VS='︎';
+const KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const KG=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+const ORTH=[[-1,0],[1,0],[0,-1],[0,1]], DIAG=[[-1,-1],[-1,1],[1,-1],[1,1]], ALL=ORTH.concat(DIAG);
+const PST={
+P:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+N:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+B:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+R:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+Q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+KM:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20],
+KE:[-50,-40,-30,-20,-20,-30,-40,-50,-30,-20,-10,0,0,-10,-20,-30,-30,-10,20,30,30,20,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,20,30,30,20,-10,-30,-30,-30,0,0,0,0,-30,-30,-50,-30,-30,-30,-30,-30,-30,-50]
+};
+const MATE=100000, INF=1e9;
+
+let board, turn, castle, ep, half, kingSq, stack;
+
+function resetBoard(){
+  const back='RNBQKBNR';
+  board=new Array(64).fill(null);
+  for(let c=0;c<8;c++){board[c]='b'+back[c];board[8+c]='bP';board[48+c]='wP';board[56+c]='w'+back[c];}
+  turn='w';castle=15;ep=-1;half=0;kingSq={w:60,b:4};stack=[];
+}
+const other=s=>s==='w'?'b':'w';
+
+function attacked(sq,by){
+  const r=sq>>3,c=sq&7;
+  const pr=by==='w'?r+1:r-1;
+  if(pr>=0&&pr<8){
+    if(c>0&&board[pr*8+c-1]===by+'P')return true;
+    if(c<7&&board[pr*8+c+1]===by+'P')return true;
+  }
+  for(const [dr,dc] of KN){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8&&board[rr*8+cc]===by+'N')return true;}
+  for(const [dr,dc] of KG){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8&&board[rr*8+cc]===by+'K')return true;}
+  for(const [dr,dc] of ORTH){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const p=board[rr*8+cc];if(p){if(p[0]===by&&(p[1]==='R'||p[1]==='Q'))return true;break;}rr+=dr;cc+=dc;}}
+  for(const [dr,dc] of DIAG){let rr=r+dr,cc=c+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const p=board[rr*8+cc];if(p){if(p[0]===by&&(p[1]==='B'||p[1]==='Q'))return true;break;}rr+=dr;cc+=dc;}}
+  return false;
+}
+const inCheck=s=>attacked(kingSq[s],other(s));
+
+function genMoves(side,caps){
+  const ms=[],en=other(side);
+  for(let sq=0;sq<64;sq++){
+    const p=board[sq];if(!p||p[0]!==side)continue;
+    const t=p[1],r=sq>>3,c=sq&7;
+    if(t==='P'){
+      const d=side==='w'?-1:1,r1=r+d;
+      if(r1<0||r1>7)continue;
+      const promo=r1===0||r1===7,fwd=r1*8+c;
+      if(!board[fwd]){
+        if(promo){for(const q of (caps?'Q':'QRBN'))ms.push({f:sq,t:fwd,pr:q});}
+        else if(!caps){
+          ms.push({f:sq,t:fwd});
+          const start=side==='w'?6:1;
+          if(r===start&&!board[fwd+8*d])ms.push({f:sq,t:fwd+8*d,dbl:1});
+        }
+      }
+      for(const dc of [-1,1]){
+        const cc=c+dc;if(cc<0||cc>7)continue;
+        const to=r1*8+cc,tp=board[to];
+        if(tp&&tp[0]===en){
+          if(promo){for(const q of (caps?'Q':'QRBN'))ms.push({f:sq,t:to,pr:q,cap:tp});}
+          else ms.push({f:sq,t:to,cap:tp});
+        } else if(to===ep&&!tp) ms.push({f:sq,t:to,epc:1,cap:en+'P'});
+      }
+    } else if(t==='N'||t==='K'){
+      for(const [dr,dc] of (t==='N'?KN:KG)){
+        const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7)continue;
+        const to=rr*8+cc,tp=board[to];
+        if(!tp){if(!caps)ms.push({f:sq,t:to});}
+        else if(tp[0]===en)ms.push({f:sq,t:to,cap:tp});
+      }
+      if(t==='K'&&!caps){
+        if(side==='w'&&sq===60){
+          if((castle&1)&&!board[61]&&!board[62]&&board[63]==='wR'&&!attacked(60,'b')&&!attacked(61,'b')&&!attacked(62,'b'))ms.push({f:60,t:62,cs:'K'});
+          if((castle&2)&&!board[59]&&!board[58]&&!board[57]&&board[56]==='wR'&&!attacked(60,'b')&&!attacked(59,'b')&&!attacked(58,'b'))ms.push({f:60,t:58,cs:'Q'});
+        }
+        if(side==='b'&&sq===4){
+          if((castle&4)&&!board[5]&&!board[6]&&board[7]==='bR'&&!attacked(4,'w')&&!attacked(5,'w')&&!attacked(6,'w'))ms.push({f:4,t:6,cs:'K'});
+          if((castle&8)&&!board[3]&&!board[2]&&!board[1]&&board[0]==='bR'&&!attacked(4,'w')&&!attacked(3,'w')&&!attacked(2,'w'))ms.push({f:4,t:2,cs:'Q'});
+        }
+      }
+    } else {
+      const dirs=t==='R'?ORTH:t==='B'?DIAG:ALL;
+      for(const [dr,dc] of dirs){
+        let rr=r+dr,cc=c+dc;
+        while(rr>=0&&rr<8&&cc>=0&&cc<8){
+          const to=rr*8+cc,tp=board[to];
+          if(!tp){if(!caps)ms.push({f:sq,t:to});}
+          else{if(tp[0]===en)ms.push({f:sq,t:to,cap:tp});break;}
+          rr+=dr;cc+=dc;
+        }
+      }
+    }
+  }
+  return ms;
+}
+
+function make(m){
+  const p=board[m.f],side=p[0];
+  const u={m,p,capSq:m.t,capPiece:board[m.t],castle,ep,half};
+  if(m.epc){u.capSq=(m.f&~7)|(m.t&7);u.capPiece=board[u.capSq];board[u.capSq]=null;}
+  board[m.t]=m.pr?side+m.pr:p;board[m.f]=null;
+  if(m.cs==='K'){board[m.t-1]=board[m.t+1];board[m.t+1]=null;}
+  else if(m.cs==='Q'){board[m.t+1]=board[m.t-2];board[m.t-2]=null;}
+  if(p[1]==='K'){kingSq[side]=m.t;castle&=side==='w'?~3:~12;}
+  if(m.f===63||m.t===63)castle&=~1;
+  if(m.f===56||m.t===56)castle&=~2;
+  if(m.f===7||m.t===7)castle&=~4;
+  if(m.f===0||m.t===0)castle&=~8;
+  ep=m.dbl?(m.f+m.t)>>1:-1;
+  half=(p[1]==='P'||u.capPiece)?0:half+1;
+  turn=other(side);
+  stack.push(u);
+}
+function unmake(){
+  const u=stack.pop(),m=u.m,side=u.p[0];
+  board[m.f]=u.p;board[m.t]=null;board[u.capSq]=u.capPiece;
+  if(m.cs==='K'){board[m.t+1]=board[m.t-1];board[m.t-1]=null;}
+  else if(m.cs==='Q'){board[m.t-2]=board[m.t+1];board[m.t+1]=null;}
+  if(u.p[1]==='K')kingSq[side]=m.f;
+  castle=u.castle;ep=u.ep;half=u.half;turn=side;
+}
+function legalMoves(side){
+  const out=[];
+  for(const m of genMoves(side,false)){make(m);if(!attacked(kingSq[side],turn))out.push(m);unmake();}
+  return out;
+}
+
+function evaluate(){
+  let npm=0;
+  for(let i=0;i<64;i++){const p=board[i];if(p&&p[1]!=='P'&&p[1]!=='K')npm+=VAL[p[1]];}
+  const kt=npm<=2600?PST.KE:PST.KM;
+  let s=0,bw=0,bb=0;
+  for(let i=0;i<64;i++){
+    const p=board[i];if(!p)continue;
+    const t=p[1],w=p[0]==='w',idx=w?i:i^56;
+    const v=VAL[t]+(t==='K'?kt[idx]:PST[t][idx]);
+    s+=w?v:-v;
+    if(t==='B'){if(w)bw++;else bb++;}
+  }
+  if(bw>=2)s+=30;if(bb>=2)s-=30;
+  return s;
+}
+
+function orderMoves(ms,pv){
+  for(const m of ms){
+    let s=0;
+    if(m.cap)s+=10*VAL[m.cap[1]]-VAL[board[m.f][1]]/10+1000;
+    if(m.pr)s+=VAL[m.pr]+800;
+    if(pv&&m.f===pv.f&&m.t===pv.t&&m.pr===pv.pr)s+=100000;
+    m.o=s;
+  }
+  ms.sort((a,b)=>b.o-a.o);
+}
+
+let nodes=0,deadline=0,stopSearch=false;
+function tick(){if((++nodes&2047)===0&&Date.now()>deadline)stopSearch=true;}
+
+function qs(alpha,beta,depth){
+  tick();if(stopSearch)return 0;
+  const stand=evaluate()*(turn==='w'?1:-1);
+  if(stand>=beta)return beta;
+  if(stand>alpha)alpha=stand;
+  if(depth<=0)return alpha;
+  const me=turn,ms=genMoves(me,true);orderMoves(ms);
+  for(const m of ms){
+    make(m);
+    if(attacked(kingSq[me],turn)){unmake();continue;}
+    const sc=-qs(-beta,-alpha,depth-1);unmake();
+    if(stopSearch)return 0;
+    if(sc>=beta)return beta;
+    if(sc>alpha)alpha=sc;
+  }
+  return alpha;
+}
+
+function negamax(depth,alpha,beta,ply){
+  tick();if(stopSearch)return 0;
+  const me=turn,chk=inCheck(me);
+  if(chk)depth++;
+  if(depth<=0)return qs(alpha,beta,6);
+  if(half>=100)return 0;
+  const ms=genMoves(me,false);orderMoves(ms);
+  let n=0;
+  for(const m of ms){
+    make(m);
+    if(attacked(kingSq[me],turn)){unmake();continue;}
+    n++;
+    const sc=-negamax(depth-1,-beta,-alpha,ply+1);unmake();
+    if(stopSearch)return 0;
+    if(sc>=beta)return beta;
+    if(sc>alpha)alpha=sc;
+  }
+  if(!n)return chk?-MATE+ply:0;
+  return alpha;
+}
+
+const LEVELS=[
+  {depth:1,noise:220,rand:.18,time:600},
+  {depth:2,noise:35,rand:0,time:1200},
+  {depth:3,noise:0,rand:0,time:2500},
+  {depth:5,noise:0,rand:0,time:4500}
+];
+
+function findBest(cfg){
+  const me=turn,moves=legalMoves(me);
+  if(!moves.length)return null;
+  if(Math.random()<cfg.rand)return moves[Math.floor(Math.random()*moves.length)];
+  deadline=Date.now()+cfg.time;stopSearch=false;nodes=0;
+  let best=null;
+  orderMoves(moves);
+  for(let d=1;d<=cfg.depth;d++){
+    let alpha=-INF,curBest=null,curScore=-INF;
+    for(const m of moves){
+      make(m);
+      let sc=-negamax(d-1,-INF,cfg.noise?INF:-alpha,1);
+      unmake();
+      if(stopSearch)break;
+      if(cfg.noise)sc+=(Math.random()*2-1)*cfg.noise;
+      m.sc=sc;
+      if(sc>curScore){curScore=sc;curBest=m;}
+      if(sc>alpha)alpha=sc;
+    }
+    if(stopSearch){if(!best)best=curBest;break;}
+    best=curBest;
+    moves.sort((a,b)=>(b===best)-(a===best)||b.sc-a.sc);
+    if(curScore>MATE-200)break;
+  }
+  return best||moves[0];
+}
+
+// ================== ГРА / ІНТЕРФЕЙС ==================
+const $=id=>document.getElementById(id);
+let player='w',flipped=false,gameOver=false,selected=null,currentLegal=[],sanList=[],posKeys=[],thinking=false,hintMove=null,botTimer=null;
+const FILES='abcdefgh';
+const sqName=s=>FILES[s&7]+(8-(s>>3));
+const posKey=()=>board.map(p=>p||'-').join('')+turn+castle+ep;
+
+const LINES={
+  start:["Я готовий. Обіцяю не підглядати в підручник.","Привіт! Розставив фігури. Навіть коня правильно поставив.","Почнімо. Я вже розім'яв свої транзистори."],
+  botCap:["Дякую, я це візьму 😌","Ням. Смачна фігурка.","Ця фігура була погано захищена. Просто кажу.","Бакс би краще стеріг цю фігуру 🐕","Я не хотів… Але взяв."],
+  youCap:["Ой. Я це планував. Мабуть.","Добре помічено! Неприємно, але чесно.","Ну все, тепер це особисте.","Моя фігура пішла у відпустку. Без мене.","Записую в щоденник образ."],
+  botCheck:["Шах! Нічого особистого.","Шах. Королю, час на пробіжку 🏃","Тук-тук. Хто там? Шах."],
+  youCheck:["Шах? Мені? Як неввічливо.","Мій король нервово п'є чай.","Ой-ой. Тримайте короля, він непритомніє."],
+  quiet:["Хм, цікаво…","Я подумав. Довго. Цілих пів секунди.","Хід зроблено. Твоя черга, маестро.","Так задумано. Напевно.","Тихий хід. Як кіт перед стрибком 🐈","Цей хід я бачив у сні."],
+  castle:["Рокірую! Король пішов у бункер.","Рокіровка — це як переїзд, тільки швидше."],
+  promo:["Пішак виріс і став ферзем! Діти так швидко ростуть 🥹"],
+  botWin:["Мат! Не засмучуйся — навіть гросмейстери колись програвали ботам 🤖","Мат. Можна я трішки потанцюю? 💃"],
+  youWin:["Мат… Піду переосмислювати своє життя. Вітаю! 🏆","Це було гарно. Я вражений і трохи ображений 🏆"],
+  draw:["Нічия. Мир, дружба, жуйка 🤝"],
+  undo:["Повернемо, як було. Я нікому не скажу 🤫"],
+  hint:["Пс-с… підказка зеленим. Тільки нікому!"],
+  resign:["Здатися — теж хоробро. Реванш? 😉"]
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function say(k){$('bubble').textContent=pick(LINES[k]);}
+
+function glyph(p){return GLYPH[p[1]]+VS;}
+
+function render(){
+  const el=$('board');el.innerHTML='';
+  currentLegal=(!gameOver&&!thinking&&turn===player)?legalMoves(turn):[];
+  const targets=selected!==null?currentLegal.filter(m=>m.f===selected):[];
+  const chkSq=inCheck(turn)?kingSq[turn]:-1;
+  const last=stack.length?stack[stack.length-1].m:null;
+  for(let i=0;i<64;i++){
+    const sq=flipped?63-i:i,r=sq>>3,c=sq&7;
+    const d=document.createElement('div');
+    d.className='sq '+((r+c)%2?'d':'l');
+    if(last&&(sq===last.f||sq===last.t))d.classList.add('last');
+    if(sq===selected)d.classList.add('sel');
+    if(hintMove&&(sq===hintMove.f||sq===hintMove.t))d.classList.add('hint');
+    if(sq===chkSq)d.classList.add('check');
+    const tg=targets.find(m=>m.t===sq);
+    if(tg)d.classList.add(tg.cap?'cap':'dot');
+    const p=board[sq];
+    if(p){const s=document.createElement('span');s.className='piece '+p[0];s.textContent=glyph(p);d.appendChild(s);}
+    if(i>=56){const f=document.createElement('span');f.className='coord f';f.textContent=FILES[c];d.appendChild(f);}
+    if(i%8===0){const rr=document.createElement('span');rr.className='coord r';rr.textContent=8-r;d.appendChild(rr);}
+    d.onclick=()=>onClick(sq);
+    el.appendChild(d);
+  }
+  renderCaptured();renderMoves();renderStatus();
+  $('undoBtn').disabled=thinking||stack.length===0;
+  $('hintBtn').disabled=thinking||gameOver||turn!==player;
+  $('resignBtn').disabled=gameOver;
+  $('botBox').classList.toggle('thinking',thinking);
+}
+
+function renderCaptured(){
+  const start={P:8,N:2,B:2,R:2,Q:1};
+  const cnt={w:{P:0,N:0,B:0,R:0,Q:0},b:{P:0,N:0,B:0,R:0,Q:0}};
+  let mat={w:0,b:0};
+  for(const p of board)if(p&&p[1]!=='K'){cnt[p[0]][p[1]]++;mat[p[0]]+=VAL[p[1]];}
+  const row=(taker)=>{ // фігури, які забрав taker
+    const victim=other(taker);let s='';
+    for(const t of 'QRBNP'){const n=Math.max(0,start[t]-cnt[victim][t]);s+=`<span class="piece ${victim}" style="font-size:20px">${(GLYPH[t]+VS).repeat(n)}</span>`;}
+    const adv=Math.round((mat[taker]-mat[victim])/100);
+    if(adv>0)s+=`<span class="adv">+${adv}</span>`;
+    return s;
+  };
+  const bottomSide=flipped?'b':'w';
+  $('capBottom').innerHTML=row(bottomSide);
+  $('capTop').innerHTML=row(other(bottomSide));
+}
+
+function renderMoves(){
+  const el=$('moves');let h='';
+  for(let i=0;i<sanList.length;i+=2){
+    h+=`<span class="n">${i/2+1}.</span><span>${sanList[i]}</span><span>${sanList[i+1]||''}</span>`;
+  }
+  el.innerHTML=h;el.scrollTop=el.scrollHeight;
+}
+
+function renderStatus(){
+  let s;
+  if(gameOver)s=gameOver;
+  else if(thinking)s='🤖 Бот думає…';
+  else if(turn===player)s=(inCheck(turn)?'⚠️ Шах! ':'')+'Твій хід ('+(player==='w'?'білі':'чорні')+')';
+  else s='Хід бота';
+  $('status').textContent=s;
+}
+
+function toSan(m,legal){
+  const p=board[m.f],t=p[1];let s;
+  if(m.cs)s=m.cs==='K'?'O-O':'O-O-O';
+  else{
+    s='';
+    if(t!=='P'){
+      s=GLYPH[t]+VS;
+      const others=legal.filter(o=>o.t===m.t&&o.f!==m.f&&board[o.f]===p);
+      if(others.length){
+        const sf=others.some(o=>(o.f&7)===(m.f&7)),sr=others.some(o=>(o.f>>3)===(m.f>>3));
+        s+=!sf?FILES[m.f&7]:!sr?String(8-(m.f>>3)):sqName(m.f);
+      }
+    }
+    if(m.cap){if(t==='P')s+=FILES[m.f&7];s+='x';}
+    s+=sqName(m.t);
+    if(m.pr)s+='='+GLYPH[m.pr]+VS;
+  }
+  make(m);const o=turn,chk=inCheck(o),mate=chk&&legalMoves(o).length===0;unmake();
+  return s+(mate?'#':chk?'+':'');
+}
+
+function insufficient(){
+  const rest=board.filter(p=>p&&p[1]!=='K');
+  if(rest.length===0)return true;
+  if(rest.length===1&&(rest[0][1]==='N'||rest[0][1]==='B'))return true;
+  return false;
+}
+
+function checkEnd(){
+  const moves=legalMoves(turn);
+  if(!moves.length){
+    if(inCheck(turn)){
+      const youWon=turn!==player;
+      gameOver=youWon?'🏆 Мат! Ти переміг(-ла)!':'Мат. Бот переміг.';
+      say(youWon?'youWin':'botWin');
+      showEnd(youWon?'🏆 Перемога!':'😵 Мат',youWon?'Бот розгромлений і ображений. Ти — чемпіон(-ка)!':'Цього разу бот виявився хитрішим. Реванш?');
+    } else {gameOver='Пат — нічия.';say('draw');showEnd('🤝 Пат','Ходів немає, шаху немає. Нічия!');}
+    return true;
+  }
+  const key=posKey();
+  if(posKeys.filter(k=>k===key).length>=3){gameOver='Нічия (повторення позиції).';say('draw');showEnd('🤝 Нічия','Позиція повторилась тричі.');return true;}
+  if(half>=100){gameOver='Нічия (правило 50 ходів).';say('draw');showEnd('🤝 Нічия','50 ходів без взяттів і ходів пішаками.');return true;}
+  if(insufficient()){gameOver='Нічия (недостатньо фігур для мату).';say('draw');showEnd('🤝 Нічия','Матувати нічим.');return true;}
+  return false;
+}
+
+function showEnd(t,txt){$('endTitle').textContent=t;$('endText').textContent=txt;setTimeout(()=>$('endModal').classList.add('show'),400);}
+
+function doMove(m,byBot){
+  const legal=legalMoves(turn);
+  sanList.push(toSan(m,legal));
+  make(m);posKeys.push(posKey());
+  selected=null;hintMove=null;
+  const over=checkEnd();
+  if(!over){
+    if(m.pr&&byBot)say('promo');
+    else if(m.cs&&byBot)say('castle');
+    else if(inCheck(turn))say(byBot?'botCheck':'youCheck');
+    else if(m.cap)say(byBot?'botCap':'youCap');
+    else if(byBot&&Math.random()<.45)say('quiet');
+  }
+  render();
+  if(!over&&turn!==player)botMove();
+}
+
+function botMove(){
+  thinking=true;render();
+  botTimer=setTimeout(()=>{
+    requestAnimationFrame(()=>{
+      const cfg=LEVELS[+$('level').value];
+      const m=findBest(cfg);
+      thinking=false;botTimer=null;
+      if(m&&!gameOver)doMove(m,true);else render();
+    });
+  },350);
+}
+
+function onClick(sq){
+  if(gameOver||thinking||turn!==player)return;
+  const p=board[sq];
+  if(selected!==null){
+    const cands=currentLegal.filter(m=>m.f===selected&&m.t===sq);
+    if(cands.length){
+      if(cands.length>1&&cands[0].pr){askPromo(q=>doMove(cands.find(m=>m.pr===q),false));}
+      else doMove(cands[0],false);
+      return;
+    }
+  }
+  if(p&&p[0]===player&&sq!==selected)selected=sq;else selected=null;
+  render();
+}
+
+function askPromo(cb){
+  const box=$('promoBtns');box.innerHTML='';
+  for(const q of 'QRNB'){
+    const b=document.createElement('button');
+    b.innerHTML=`<span class="piece ${player}" style="font-size:42px">${GLYPH[q]+VS}</span>`;
+    b.onclick=()=>{$('promoModal').classList.remove('show');cb(q);};
+    box.appendChild(b);
+  }
+  $('promoModal').classList.add('show');
+}
+
+function newGame(){
+  if(botTimer){clearTimeout(botTimer);botTimer=null;}
+  $('endModal').classList.remove('show');$('promoModal').classList.remove('show');
+  resetBoard();
+  let c=$('color').value;if(c==='r')c=Math.random()<.5?'w':'b';
+  player=c;flipped=player==='b';gameOver=false;selected=null;thinking=false;hintMove=null;
+  sanList=[];posKeys=[posKey()];
+  say('start');render();
+  if(turn!==player)botMove();
+}
+
+$('newBtn').onclick=newGame;
+$('againBtn').onclick=newGame;
+$('flipBtn').onclick=()=>{flipped=!flipped;render();};
+$('undoBtn').onclick=()=>{
+  if(thinking||!stack.length)return;
+  $('endModal').classList.remove('show');
+  do{unmake();sanList.pop();posKeys.pop();}while(stack.length&&turn!==player);
+  if(turn!==player){gameOver=false;selected=null;hintMove=null;say('undo');render();botMove();return;}
+  gameOver=false;selected=null;hintMove=null;say('undo');render();
+};
+$('hintBtn').onclick=()=>{
+  if(thinking||gameOver||turn!==player)return;
+  $('status').textContent='💡 Шукаю гарний хід…';
+  setTimeout(()=>{
+    hintMove=findBest({depth:3,noise:0,rand:0,time:1500});
+    selected=null;say('hint');render();
+  },30);
+};
+$('resignBtn').onclick=()=>{
+  if(gameOver)return;
+  if(botTimer){clearTimeout(botTimer);botTimer=null;}
+  thinking=false;gameOver='Ти здався(-лася). Бот переміг.';say('resign');render();
+  showEnd('🏳 Здача','Бот приймає перемогу і великодушно пропонує реванш.');
+};
+
+newGame();
+</script>
+</body>
+</html>
