@@ -182,6 +182,9 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .flyemo{font-size:28px;line-height:1}
 .surv{background:linear-gradient(90deg,#2f6b2a,#5a8f1f);color:#fff}
 .dart{width:24px;height:4px;border-radius:2px;background:linear-gradient(90deg,#fff,#ff3b6b 60%,#222)}
+.bolt{transform-origin:0 50%;filter:drop-shadow(0 0 6px #fff36b)}
+.bolt svg{display:block}
+.wind{background:#e8f6ff!important;border-radius:50%!important;opacity:.8}
 .portalb{background:radial-gradient(circle,#fff,#b36bff 45%,#3a86ff)!important;box-shadow:0 0 12px #b36bff!important}
 .arsenal .tag.kill{background:#d6331f;color:#fff}
 .arsenal .tag.port{background:#6a3fd1;color:#fff}
@@ -408,6 +411,16 @@ const ITEMS={
   rocket:{toy:1,kill:1,em:'🚀',name:'Ракетка',inst:'ракеткою',rl:3,desc:'Іграшкова ракета летить прямо вперед або навскіс уперед і збиває першу фігуру на шляху.'},
   darts:{toy:1,kill:1,em:'🎯',name:'Дартс',inst:'дартсом',rl:2,desc:'Дротик перелітає через усе і влучає в будь-яку ворожу фігуру на відстані до 2 клітинок.'},
   portal:{toy:1,portal:1,em:'🌀',name:'Портал',inst:'порталом',rl:2,desc:'Відкриває портал у будь-якому з 8 напрямків: ОБИДВІ фігури летять в інший всесвіт на дуель 5×5! Переможець повертається на дошку, переможений зникає. Нічия — космос забирає обох 🌌'},
+  bow:{name:'Лук',inst:'луком',rl:1,desc:'Стріла летить у будь-якому з 8 напрямків на відстань до 3 клітинок і влучає в першу фігуру.'},
+  sniper:{name:'Снайперка',inst:'снайперкою',rl:3,desc:'Б’є прямо вперед на будь-яку відстань і ПРОСТРІЛЮЄ крізь свої фігури — влучає в першого ворога.'},
+  trident:{name:'Тризуб',inst:'тризубом',rl:2,desc:'Три зубці б’ють уперед і навскіс уперед на 2 клітинки — по ворогу на кожному зубці.'},
+  dynamite:{name:'Динаміт',inst:'динамітом',rl:4,desc:'БАБАХ навколо себе: вибух забирає всіх ворогів на сусідніх клітинках.'},
+  lightning:{name:'Блискавка',inst:'блискавкою',rl:4,desc:'Б’є в першого ворога попереду, а потім перескакує ланцюжком на ворогів поруч — до 4 жертв ⚡'},
+  magnet:{toy:1,em:'🧲',name:'Магніт',inst:'магнітом',rl:2,desc:'Притягує першого ворога по прямій (уперед, назад, убік) на 1 клітинку ближче.'},
+  fan:{toy:1,em:'🌬️',name:'Вентилятор',inst:'вентилятором',rl:2,desc:'Дме вперед трьома струменями: перший ворог на кожному відлітає на клітинку назад. Якщо позаду край — його здуває з дошки!'},
+  banana:{toy:1,em:'🍌',name:'Банан',inst:'бананом',rl:2,desc:'Шкірка летить буквою «Г», як кінь: фігура посковзнулася і 2 ходи лежить 🍌'},
+  bubbles:{toy:1,em:'🫧',name:'Бульбашки',inst:'бульбашками',rl:3,desc:'Мильна бульбашка летить уперед або навскіс уперед і загортає першу фігуру на 3 ходи 🫧'},
+  wand:{toy:1,em:'🪄',name:'Чарівна паличка',inst:'чарівною паличкою',rl:3,desc:'Абракадабра! Міняєшся місцями з будь-якою ворожою фігурою на відстані до 2 клітинок 🪄'},
   sword:{name:'Меч',inst:'мечем',rl:1,desc:'Рубає на 1 клітинку навколо, як ходить король.'},
   dagger:{name:'Кинджал',inst:'кинджалом',rl:1,desc:'Коле на 1 клітинку по діагоналі вперед, як б’є пішак.'}
 };
@@ -428,6 +441,13 @@ function itemShots(it,sq,side,cell){
     case 'ak':{const hits=[],path=[];for(let dc=-2;dc<=2;dc++){const cc=c+dc;if(cc<0||cc>7)continue;for(let rr=r+d;rr>=0&&rr<8;rr+=d){const s=rr*8+cc,v=cell(s);path.push(s);if(v===1){hits.push(s);break;}if(v>=2)break;}}out.push({hits,path,end:-1});break;}
     case 'shotgun':{const hits=[],path=[];for(const k2 of [1,2])for(let dc=-1;dc<=1;dc++){const rr=r+d*k2,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const s=rr*8+cc;path.push(s);if(cell(s)===1)hits.push(s);}out.push({hits,path,end:-1});break;}
     case 'flame':{const hits=[],path=[];for(let k2=1;k2<=3;k2++){const rr=r+d*k2;if(rr<0||rr>7)break;const s=rr*8+c,v=cell(s);if(v>=2)break;path.push(s);if(v===1)hits.push(s);}if(path.length)out.push({hits,path,end:path[path.length-1]});break;}
+    case 'bow':for(const [dr,dc] of DIAG.concat(ORTH)){const path=[];let hit=-1;for(let k2=1;k2<=3;k2++){const rr=r+dr*k2,cc=c+dc*k2;if(rr<0||rr>7||cc<0||cc>7)break;const s=rr*8+cc,v=cell(s);path.push(s);if(v===1){hit=s;break;}if(v>=2)break;}if(path.length)out.push({hits:hit>=0?[hit]:[],path,end:hit>=0?hit:path[path.length-1]});}break;
+    case 'sniper':{const path=[];let hit=-1;for(let rr=r+d;rr>=0&&rr<8;rr+=d){const s=rr*8+c,v=cell(s);path.push(s);if(v===1){hit=s;break;}if(v===3)break;}if(path.length)out.push({hits:hit>=0?[hit]:[],path,end:hit>=0?hit:path[path.length-1]});break;}
+    case 'trident':{const hits=[],path=[];for(const dc of [-1,0,1])for(let k2=1;k2<=2;k2++){const rr=r+d*k2,cc=c+dc*k2;if(rr<0||rr>7||cc<0||cc>7)break;const s=rr*8+cc,v=cell(s);path.push(s);if(v===1){hits.push(s);break;}if(v>=2)break;}out.push({hits,path,end:-1});break;}
+    case 'dynamite':{const hits=[],path=[];for(const [dr,dc] of KG){const rr=r+dr,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const s=rr*8+cc;path.push(s);if(cell(s)===1)hits.push(s);}out.push({hits,path,end:sq});break;}
+    case 'lightning':{const path=[];let first=-1;for(let rr=r+d;rr>=0&&rr<8;rr+=d){const s=rr*8+c,v=cell(s);path.push(s);if(v===1){first=s;break;}if(v>=2)break;}
+      const hits=[];if(first>=0){hits.push(first);let cur=first;while(hits.length<4){let nx=-1;for(const [dr,dc] of KG){const rr=(cur>>3)+dr,cc=(cur&7)+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const s=rr*8+cc;if(cell(s)===1&&!hits.includes(s)){nx=s;break;}}if(nx<0)break;hits.push(nx);cur=nx;}}
+      if(path.length)out.push({hits,path,end:-1});break;}
     case 'bazooka':{const path=[];let imp=-1;for(let rr=r+d;rr>=0&&rr<8;rr+=d){const s=rr*8+c;path.push(s);if(cell(s)){imp=s;break;}}
       const hits=[];if(imp>=0&&cell(imp)!==2){const ir=imp>>3,ic=imp&7;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const rr=ir+a,cc=ic+b;if(rr<0||rr>7||cc<0||cc>7)continue;const s=rr*8+cc;if(cell(s)===1)hits.push(s);}}
       if(path.length)out.push({hits,path,end:imp>=0?imp:path[path.length-1]});break;}
@@ -452,6 +472,13 @@ function toyEffect(it,sq,side,cell){
     case 'rocket':for(const dc of [-1,0,1]){const f=first(d,dc);out.push(f.v===1?{hits:[f.s],path:f.path,end:f.s,ops:[['rm',f.s]]}:{hits:[],path:f.path,end:-1,ops:[]});}break;
     case 'darts':for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(!a&&!b)continue;if(!inb(r+a,c+b))continue;const s=(r+a)*8+c+b;out.push(cell(s)===1?{hits:[s],path:[s],end:s,ops:[['rm',s]]}:{hits:[],path:[s],end:-1,ops:[]});}break;
     case 'portal':for(const [dr,dc] of DIAG.concat(ORTH)){const f=first(dr,dc);out.push(f.v===1?{hits:[f.s],path:f.path,end:f.s,ops:[['rm',f.s],['rm',sq]]}:{hits:[],path:f.path,end:-1,ops:[]});}break;
+    case 'magnet':for(const [dr,dc] of ORTH){const f=first(dr,dc);if(f.v===1&&f.path.length>=2){const t=f.s-dr*8-dc;out.push({hits:[f.s],path:f.path,end:f.s,ops:[['mv',f.s,t]]});}else out.push({hits:[],path:f.path,end:-1,ops:[]});}break;
+    case 'fan':{const hits=[],path=[],ops=[];for(const dc of [-1,0,1]){if(!inb(r,c+dc))continue;let rr=r+d,s=-1;while(rr>=0&&rr<8){const q=rr*8+c+dc,v=cell(q);path.push(q);if(v){if(v===1)s=q;break;}rr+=d;}
+      if(s<0)continue;const nr=(s>>3)+d;if(nr<0||nr>7){hits.push(s);ops.push(['rm',s]);}else{const n2=nr*8+(s&7);if(!cell(n2)&&!ops.some(o=>o[2]===n2)){hits.push(s);ops.push(['mv',s,n2]);}}}
+      out.push({hits,path,end:-1,ops});break;}
+    case 'banana':for(const [dr,dc] of KN){if(!inb(r+dr,c+dc))continue;const s=(r+dr)*8+c+dc;out.push(cell(s)===1?{hits:[s],path:[s],end:s,ops:[['frz',s,2]]}:{hits:[],path:[s],end:-1,ops:[]});}break;
+    case 'bubbles':for(const dc of [-1,0,1]){const f=first(d,dc);out.push(f.v===1?{hits:[f.s],path:f.path,end:f.s,ops:[['frz',f.s,3]]}:{hits:[],path:f.path,end:-1,ops:[]});}break;
+    case 'wand':for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){if(!a&&!b)continue;if(!inb(r+a,c+b))continue;const s=(r+a)*8+c+b;out.push(cell(s)===1?{hits:[s],path:[s],end:s,ops:[['sw',sq,s]]}:{hits:[],path:[s],end:-1,ops:[]});}break;
     case 'popper':{const cr=r+2*d;const hits=[],path=[];if(cr>=0&&cr<8){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(inb(cr+a,c+b)){const s=(cr+a)*8+c+b;path.push(s);if(cell(s)===1)hits.push(s);}}
       out.push({hits,path,end:cr>=0&&cr<8?cr*8+c:-1,ops:hits.map(h=>['frz',h,1])});break;}
   }
@@ -539,9 +566,9 @@ function make(m){
   const p=board[m.f],side=sideOf(p);
   const u={m,p,capSq:m.t,capPiece:board[m.t],castle,ep,half,rl:reload[side]};
   if(m.sh){
-    const tc=new Set(m.hits);if(m.ops)for(const o of m.ops){tc.add(o[1]);if(o[0]==='mv')tc.add(o[2]);}
+    const tc=new Set(m.hits);if(m.ops)for(const o of m.ops){tc.add(o[1]);if(o[0]==='mv'||o[0]==='sw')tc.add(o[2]);}
     u.extra=[...tc].map(q=>[q,board[q]]);
-    if(m.ops){for(const o of m.ops){if(o[0]==='rm')board[o[1]]=0;else if(o[0]==='mv'){board[o[2]]=board[o[1]];board[o[1]]=0;}else board[o[1]]=(board[o[1]]&255)|(o[2]<<8);}}
+    if(m.ops){for(const o of m.ops){if(o[0]==='rm')board[o[1]]=0;else if(o[0]==='mv'){board[o[2]]=board[o[1]];board[o[1]]=0;}else if(o[0]==='sw'){const x=board[o[1]];board[o[1]]=board[o[2]];board[o[2]]=x;}else board[o[1]]=(board[o[1]]&255)|(o[2]<<8);}}
     else for(const q of m.hits)board[q]=0;
     for(const q of tc){if(q===63)castle&=~1;if(q===56)castle&=~2;if(q===7)castle&=~4;if(q===0)castle&=~8;}
     reload[side]=ITEMS[m.w].rl;
@@ -759,7 +786,17 @@ const SND={
     dino:()=>{tone(110,.6,'sawtooth',.15,.6);noise(.5,.15,400);},
     rocket:()=>{tone(150,.5,'sawtooth',.06,5);noise(.4,.15,2500);},
     darts:()=>tone(1400,.12,'triangle',.08,.5),
-    portal:()=>{tone(150,.9,'sine',.18,8);tone(300,.9,'triangle',.06,.2,.1);}
+    portal:()=>{tone(150,.9,'sine',.18,8);tone(300,.9,'triangle',.06,.2,.1);},
+    bow:()=>{tone(220,.12,'triangle',.12,2.5);noise(.15,.15,6000,.03);},
+    sniper:()=>{noise(.18,.5,2500);tone(1800,.25,'sine',.05,.2,.02);},
+    trident:()=>{noise(.1,.3,6000);tone(500,.2,'square',.05,1.5);},
+    dynamite:()=>{noise(.5,.08,9000);tone(80,.6,'sine',.35,.4,.45);noise(.5,.4,500,.45);},
+    lightning:()=>{noise(.4,.4,8000);tone(60,.5,'sawtooth',.12,.5,.05);},
+    magnet:()=>{tone(220,.5,'sine',.1,1.6);tone(224,.5,'sine',.1,1.6);},
+    fan:()=>noise(.8,.18,1200),
+    banana:()=>{tone(300,.35,'sine',.1,3);tone(900,.25,'sine',.06,.3,.3);},
+    bubbles:()=>[800,1100,950,1300].forEach((f,i)=>tone(f,.08,'sine',.08,1.5,i*.08)),
+    wand:()=>[1047,1319,1568,2093,2637].forEach((f,i)=>tone(f,.18,'triangle',.05,1,i*.06))
   }[w]||(()=>noise(.1,.3,2000)))()
 };
 
@@ -853,6 +890,11 @@ const TOYLINES={
   rocket:["Ракета! У мене навіть немає ППО 🚀","Пш-ш-ш… бабах! Хто дав дитині ракету?!"],
   darts:["Прямо в яблучко. Тобто в мою фігуру 🎯","Дротик! Мої фігури тепер бояться дартсу."],
   portal:["Обидві фігури полетіли в інший всесвіт. Сподіваюся, там є Wi-Fi 🌌","Портал! Твоя фігура пожертвувала собою і забрала мою. Як у кіно 🌀","Де вони тепер? У паралельному всесвіті грають у шашки 🌌"],
+  magnet:["Мене тягне до тебе… це магнетизм, а не любов! 🧲","Магніт?! Моя фігура залізна, от і попалася."],
+  fan:["Ф-ф-фух! Мою фігуру здуло, як листочок 🌬️","Ти що, приніс на шахи вентилятор? Тепер у мене зачіска «буря»."],
+  banana:["Посковзнувся на банані, як у мультику 🍌","Хто кидає банани на шахівницю?! Мавпа?"],
+  bubbles:["Моя фігура в бульбашці й летить у казку 🫧","Бульбашки! Красиво. Але рухатися не можу 🫧"],
+  wand:["Абракадабра — і ми помінялися місцями! Я ще не зрозумів, що сталося 🪄","Чарівна паличка? Гоґвортс на шахівниці! 🪄"],
   popper:["Свято?! Я так злякався, що завмер 🎉","Конфеті скрізь! Мої фігури стоять і кліпають очима 🎊","З днем народження мене? Ні? Тоді навіщо хлопавка?!"]
 };
 function say(k,n){const set=(mode==='2p'?L2[k]:null)||L1[k];if(set)$('bubble').textContent=pick(set).replace('{n}',n||'');}
@@ -1200,6 +1242,8 @@ const ICON={
 water:'<svg viewBox="0 0 64 64"><path d="M8 24h40a6 6 0 0 1 6 6v2H8z" fill="#2fa7ff"/><rect x="50" y="27" width="10" height="5" rx="2" fill="#ffcf33"/><path d="M14 32h14l-4 20H12z" fill="#ff5a8a"/><circle cx="26" cy="19" r="8" fill="#9fe3ff" stroke="#2fa7ff" stroke-width="3"/><rect x="28" y="32" width="6" height="8" rx="3" fill="#ffcf33"/></svg>',
 slime:'<svg viewBox="0 0 64 64"><path d="M10 46c0-14 8-30 22-30s22 16 22 30c0 6-6 8-10 6-3 4-8 4-12 1-4 3-9 3-12-1-5 2-10 0-10-6z" fill="#6fdc3c"/><circle cx="25" cy="32" r="4" fill="#1a5c10"/><circle cx="39" cy="32" r="4" fill="#1a5c10"/><ellipse cx="24" cy="24" rx="5" ry="3" fill="#c9ff9e" opacity=".8"/></svg>',
 yoyo:'<span class="emo">🪀</span>',dino:'<span class="emo">🦖</span>',rocket:'<span class="emo">🚀</span>',darts:'<span class="emo">🎯</span>',portal:'<span class="emo">🌀</span>',teddy:'<span class="emo">🧸</span>',boomerang:'<span class="emo">🪃</span>',popper:'<span class="emo">🎉</span>',
+bow:'<span class="emo">🏹</span>',sniper:'<span class="emo">🔭</span>',trident:'<span class="emo">🔱</span>',dynamite:'<span class="emo">🧨</span>',lightning:'<span class="emo">⚡</span>',
+magnet:'<span class="emo">🧲</span>',fan:'<span class="emo">🌬️</span>',banana:'<span class="emo">🍌</span>',bubbles:'<span class="emo">🫧</span>',wand:'<span class="emo">🪄</span>',
 rifle:'<svg viewBox="0 0 64 64"><g transform="rotate(-25 32 32)"><path d="M3 30h14l3 4H6l-3 8z" fill="#7a4e26"/><rect x="14" y="28" width="26" height="7" rx="2" fill="#8b5a2b"/><rect x="38" y="29" width="24" height="3.5" rx="1.5" fill="#5b6068"/><rect x="20" y="22" width="16" height="4.5" rx="2.2" fill="#2a2e34"/><rect x="24" y="26" width="2" height="3" fill="#2a2e34"/><rect x="31" y="26" width="2" height="3" fill="#2a2e34"/><path d="M24 35h5l-1 7h-4z" fill="#3a3f46"/></g></svg>',
 cannon:'<svg viewBox="0 0 64 64"><rect x="16" y="20" width="44" height="15" rx="7.5" transform="rotate(-18 38 27)" fill="#5b6068"/><rect x="54" y="14" width="6" height="19" rx="2" transform="rotate(-18 57 23)" fill="#2a2e34"/><circle cx="24" cy="44" r="13" fill="#8b5a2b" stroke="#4a2c12" stroke-width="3"/><path d="M24 31v26M11 44h26M15 35l18 18M33 35L15 53" stroke="#4a2c12" stroke-width="2"/><circle cx="24" cy="44" r="3.5" fill="#2a2e34"/></svg>',
 laser:'<svg viewBox="0 0 64 64"><defs><linearGradient id="lzg" x1="0" x2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M6 24h34l6 4v8l-6 4H22l-4 14h-9l3-14H6z" fill="url(#lzg)"/><rect x="12" y="28" width="22" height="4" rx="2" fill="#fff" opacity=".6"/><rect x="46" y="29" width="8" height="6" rx="2" fill="#2a2e34"/><circle cx="58" cy="32" r="7" fill="#ff3b8b" opacity=".35"/><circle cx="58" cy="32" r="4" fill="#ff3b8b"/></svg>',
@@ -1211,7 +1255,7 @@ shotgun:'<svg viewBox="0 0 64 64"><g transform="rotate(-20 32 32)"><path d="M3 2
 bazooka:'<svg viewBox="0 0 64 64"><g transform="rotate(-20 32 32)"><rect x="4" y="25" width="50" height="11" rx="3" fill="#4f7a2b"/><rect x="2" y="23" width="6" height="15" rx="2" fill="#36561c"/><rect x="50" y="23" width="8" height="15" rx="2" fill="#36561c"/><path d="M58 26l5 4.5-5 4.5z" fill="#d6331f"/><rect x="24" y="36" width="5" height="9" rx="2" fill="#2a2e34"/><rect x="34" y="36" width="5" height="7" rx="2" fill="#2a2e34"/><rect x="20" y="19" width="10" height="6" rx="1" fill="#2a2e34"/></g></svg>',
 flame:'<svg viewBox="0 0 64 64"><rect x="4" y="30" width="34" height="9" rx="3" fill="#6b7078"/><rect x="8" y="39" width="10" height="16" rx="4" fill="#d6331f"/><rect x="20" y="39" width="10" height="16" rx="4" fill="#d6331f"/><path d="M38 31c8-4 10-12 14-16 0 6 6 8 6 16 0 8-8 12-14 10 2-3 1-6-6-10z" fill="#ff8a00"/><path d="M42 33c5-2 7-7 9-9 0 4 3 6 3 10s-4 6-8 5c1-2 0-4-4-6z" fill="#ffd23f"/></svg>'
 };
-const ITEM_ORDER=['ak','shotgun','bazooka','flame','laser','rifle','cannon','grenade','sword','dagger','water','yoyo','slime','teddy','boomerang','popper','dino','rocket','darts','portal'];
+const ITEM_ORDER=['ak','shotgun','bazooka','flame','laser','rifle','cannon','grenade','bow','sniper','trident','dynamite','lightning','sword','dagger','water','yoyo','slime','teddy','boomerang','popper','magnet','fan','banana','bubbles','wand','dino','rocket','darts','portal'];
 const WEAPONS=ITEM_ORDER.filter(i=>!ITEMS[i].toy),TOYS=ITEM_ORDER.filter(i=>ITEMS[i].toy);
 // «рідна» зброя фігури: як вона ходить
 function weaponsOf(k){const w=[];if((k&B)&&(k&R))w.push('laser');else{if(k&B)w.push('rifle');if(k&R)w.push('cannon');}if(k&N)w.push('grenade');if(k&W)w.push('sword');if(k&P)w.push('dagger');return w;}
@@ -1267,6 +1311,10 @@ async function fire(shot){
     await Promise.all(jobs);
   }
   else if(w==='laser')await beam('beam',shot.end,420);
+  else if(w==='bow'||w==='sniper')await proj(w==='bow'?'dart':'bullet',shot.hits[0],(w==='bow'?150:70)+dist(shot.hits[0])*(w==='bow'?.6:.25));
+  else if(w==='trident')await Promise.all(shot.hits.map(h=>proj('dart',h,140+dist(h)*.5)));
+  else if(w==='dynamite'){await popEmo(from,'🧨');await wait(150);await boom(from,true);}
+  else if(w==='lightning'){let a=from;for(const h of shot.hits){await bolt(a,h);a=h;}}
   else if(w==='flame')await beam('flame',shot.end,650);
   else if(w==='bazooka')await proj('rocket',shot.end,200+dist(shot.end)*.9);
   else if(w==='grenade'){
@@ -1286,16 +1334,23 @@ function applyLab(shot){
   if(!shot.ops){for(const h of shot.hits)if(lab.blocks.delete(h)){lab.frozen.delete(h);lab.score++;}return;}
   for(const o of shot.ops){
     if(o[0]==='rm'){if(o[1]===lab.sq){lab.note='🌌 Твоя фігура злітала в інший всесвіт і повернулася — бо це лабораторія 😄 У грі вона зникне назавжди!';continue;}lab.blocks.delete(o[1]);lab.frozen.delete(o[1]);}
+    else if(o[0]==='sw'){const t=o[2];lab.blocks.delete(t);lab.blocks.add(lab.sq);const f=lab.frozen.get(t);lab.frozen.delete(t);if(f)lab.frozen.set(lab.sq,f);lab.sq=t;}
     else if(o[0]==='mv'){lab.blocks.delete(o[1]);lab.blocks.add(o[2]);const f=lab.frozen.get(o[1]);lab.frozen.delete(o[1]);if(f)lab.frozen.set(o[2],f);}
     else lab.frozen.set(o[1],o[2]);
   }
   lab.score+=shot.hits.length;
 }
+async function bolt(a,b){
+  const [x0,y0]=center(a),[x1,y1]=center(b);const e=fxEl('bolt');const L=Math.hypot(x1-x0,y1-y0);
+  e.innerHTML=`<svg width="${L}" height="24" viewBox="0 0 ${L} 24"><polyline points="${[...Array(9)].map((_,i)=>`${L*i/8},${i%8?12+(Math.random()*20-10):12}`).join(' ')}" fill="none" stroke="#fff36b" stroke-width="3"/></svg>`;
+  e.style.transform=`translate(${x0}px,${y0}px) translateY(-50%) rotate(${Math.atan2(y1-y0,x1-x0)}rad)`;
+  await anim(160,t=>{e.style.opacity=t<.5?1:2-t*2;});e.remove();
+}
 async function popEmo(sq,em){const [x,y]=center(sq);const e=fxEl('flyemo');e.textContent=em;await anim(520,t=>{place(e,x,y-t*18,`scale(${.6+t*.9})`);e.style.opacity=1-t*t;});e.remove();}
-async function moveFx(a,b,ms){
+async function moveFx(a,b,ms,html){
   // летить копія фігури від a до b (поштовх або притягування)
   const [x1,y1]=center(a),[x2,y2]=center(b);const cs=$(fxCtx.fx).clientWidth/8;
-  const e=fxEl('flyemo');e.style.fontSize=(cs*.78)+'px';e.innerHTML=pieceHTML(fxCtx===LABFX?BL|P:board[a]||BL|P);
+  const e=fxEl('flyemo');e.style.fontSize=(cs*.78)+'px';e.innerHTML=html||pieceHTML(fxCtx===LABFX?BL|P:board[a]||BL|P);
   const sqEl=document.querySelector(`#${fxCtx===LABFX?'labBoard':'board'} .sq[data-sq="${a}"] .pc`);if(sqEl)sqEl.style.visibility='hidden';
   await anim(ms,t=>place(e,x1+(x2-x1)*t,y1+(y2-y1)*t));e.remove();
 }
@@ -1337,6 +1392,21 @@ async function toyFx(shot,x0,y0,proj,dist){
       await anim(700,t=>{place(e,x,y,`rotate(${t*900}deg) scale(${.3+Math.sin(t*Math.PI)*1.1})`);e.style.opacity=t<.8?1:(1-t)*5;if(pc)pc.style.transform=`rotate(${t*720}deg) scale(${1-t})`;});
       e.remove();if(pc&&fxCtx===LABFX&&q===me)pc.style.transform='';};
     await Promise.all([sw(me),sw(h)]);await popEmo(h,'🌌');
+  } else if(w==='magnet'){
+    const o=shot.ops[0];await popEmo(shot.from??lab.sq,'🧲');await moveFx(o[1],o[2],260);
+  } else if(w==='fan'){
+    const jobs=[];for(let j=0;j<5;j++)for(const h of shot.hits)jobs.push(wait(j*60).then(()=>proj('drop wind',h,120+dist(h)*.4)));await Promise.all(jobs);
+    await Promise.all(shot.ops.map(o=>o[0]==='mv'?moveFx(o[1],o[2],260):popEmo(o[1],'🌪️')));
+  } else if(w==='banana'){
+    const h=shot.hits[0],[x1,y1]=center(h),e=fxEl('flyemo');e.textContent='🍌';const hgt=$(fxCtx.fx).clientWidth/8*1.2;
+    await anim(480,t=>place(e,x0+(x1-x0)*t,y0+(y1-y0)*t-Math.sin(t*Math.PI)*hgt,`rotate(${t*720}deg)`));e.remove();await popEmo(h,'😵‍💫');
+  } else if(w==='bubbles'){
+    const h=shot.hits[0],[x1,y1]=center(h),e=fxEl('flyemo');e.textContent='🫧';
+    await anim(380+dist(h)*.6,t=>place(e,x0+(x1-x0)*t+Math.sin(t*Math.PI*4)*8,y0+(y1-y0)*t,`scale(${.6+t*.8})`));e.remove();await popEmo(h,'🫧');
+  } else if(w==='wand'){
+    const me=shot.from??lab.sq,h=shot.hits[0];await popEmo(me,'✨');
+    const mine=fxCtx===LABFX?pieceHTML(labNorm(labMask())):null;
+    await Promise.all([moveFx(me,h,360,mine),moveFx(h,me,360)]);await popEmo(me,'🪄');
   } else if(w==='popper'){
     const c=shot.end>=0?shot.end:shot.hits[0];const [cx,cy]=center(c);const cols=['#ff3b6b','#ffd23f','#3a86ff','#2ecc71','#b36bff'];
     const jobs=[];for(let i=0;i<26;i++){const e=fxEl('conf');e.style.background=cols[i%5];const a=Math.random()*Math.PI*2,r=40+Math.random()*60;
@@ -1446,6 +1516,7 @@ $('labFire').onclick=()=>{
   for(const s of labShots().sort((a,b)=>b.hits.length-a.hits.length)){const hits=s.hits.filter(h=>!claimed.has(h));if(hits.length){hits.forEach(h=>claimed.add(h));shots.push({...s,hits});}}
   labRender();
   if(!shots.length){$('labInfo').textContent='У прицілі нікого 🤷 Розстав мішені або перемісти фігуру.';return;}
+  if(lab.item==='wand')shots.length=1; // паличка міняє місцями лише з одним ворогом
   runFire(shots);
 };
 $('labClear').onclick=()=>{if(!lab.busy){lab.blocks.clear();lab.frozen.clear();labRender();}};
@@ -1607,7 +1678,7 @@ $('duelDone').onclick=()=>{if(!duel||!duel.over)return;$('duelModal').classList.
 // ===================== СТАРТ =====================
 resetBoard();line=[];sanList=[];posKeys=[posKey()];
 renderMenu();show('menu');
-window.__chess={resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
+window.__chess={lab,labRender,resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
 }
 </script>
 </body>
