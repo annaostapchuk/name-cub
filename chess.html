@@ -159,6 +159,18 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 #shootBtn{width:100%;margin-top:10px;display:none;background:linear-gradient(90deg,#5b2a86,#2d5fa8);color:#fff}
 #shootBtn.show{display:block}
 #shootBtn.on{background:linear-gradient(90deg,#d6331f,#f08a24)}
+.arsenal{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.arsenal button{position:relative;background:var(--panel2);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:12px}
+.arsenal button .ico{width:44px;height:44px;display:block}
+.arsenal button .ico svg{width:100%;height:100%}
+.arsenal button.on{background:#a8461f;box-shadow:0 0 0 2px #ffb37a}
+.arsenal .tag{position:absolute;top:3px;right:3px;font-size:9px;background:var(--gold);color:#222;border-radius:6px;padding:1px 4px;font-weight:700}
+.itemInfo{margin-top:8px;background:#22242a;border-radius:10px;padding:10px 12px;font-size:14px}
+.armed{position:relative;flex:none}
+.armed .held{position:absolute;right:-14px;bottom:-4px;width:44px;height:44px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.armed .held svg{width:100%;height:100%}
+.rocket{width:28px;height:9px;border-radius:5px;background:linear-gradient(90deg,#ff8a00,#ffd23f 35%,#6b7078 36%,#4f7a2b);box-shadow:-8px 0 12px #ff6a00}
+.flame{height:14px;border-radius:10px;background:linear-gradient(90deg,#fff3a0,#ffb300 25%,#ff4500 70%,rgba(255,0,0,0));box-shadow:0 0 16px 6px rgba(255,120,0,.7);transform-origin:0 50%}
 /* ---------- модальні ---------- */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
 .modal.show{display:flex}
@@ -273,8 +285,9 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
       <div class="lbl">Інгредієнти: змішуй будь-які фігури</div>
       <div class="ingr" id="ingr"></div>
       <div class="result" id="labResult"></div>
-      <div class="lbl">🎒 Предмети фігури: б'ють так, як вона ходить</div>
-      <div class="items" id="items"></div>
+      <div class="lbl">🎒 Арсенал: обери предмет для фігури («рідна» — б'є так, як фігура ходить)</div>
+      <div class="arsenal" id="items"></div>
+      <div class="itemInfo" id="itemInfo"></div>
       <div class="btns">
         <button id="labClear">🧹 Прибрати мішені</button>
         <button id="labRandom">🎲 Випадковий рецепт</button>
@@ -322,12 +335,52 @@ for(let m=1;m<64;m++){
 for(let m=0;m<64;m++)PSTM[m]=m===N?PST.N:m===B?PST.B:m===R?PST.R:(m&P)?PST.P:m===W?PST.KE:PST.Q;
 const MATE=100000,INF=1e9;
 
-let board,turn,castle,ep,half,kingSq,stack,mergeOn=false;
+let board,turn,castle,ep,half,kingSq,stack,mergeOn=false,gunItem='rifle',reload={w:0,b:0};
+const ITEMS={
+  ak:{name:'Калаш',inst:'калашем',rl:4,desc:'Черга вперед по 5 вертикалях: своїй і по дві сусідні з кожного боку. Влучає в першу фігуру на кожній лінії. Пішак з d2 вражає b7, c7, d7, e7 і f7!'},
+  shotgun:{name:'Дробовик',inst:'дробовиком',rl:3,desc:'Б’є впритул: 3 клітинки в першому ряду попереду і 3 у другому. Усіх ворогів одразу.'},
+  bazooka:{name:'Базука',inst:'базукою',rl:4,desc:'Ракета летить прямо вперед до першої фігури і вибухає, зачіпаючи всіх ворогів навколо.'},
+  flame:{name:'Вогнемет',inst:'вогнеметом',rl:3,desc:'Палить 3 клітинки прямо вперед — усіх ворогів на шляху.'},
+  laser:{name:'Лазер',inst:'лазером',rl:3,desc:'Обираєш один із 8 напрямків — промінь пропалює наскрізь усіх ворогів на лінії.'},
+  rifle:{name:'Гвинтівка',inst:'гвинтівкою',rl:1,desc:'Стріляє по діагоналях, як ходить слон. Куля летить до першої фігури.'},
+  cannon:{name:'Гармата',inst:'гарматою',rl:2,desc:'Стріляє по прямих, як ходить тура. Ядро летить до першої фігури.'},
+  grenade:{name:'Граната',inst:'гранатою',rl:2,desc:'Летить буквою «Г», як стрибає кінь, через усі перешкоди.'},
+  sword:{name:'Меч',inst:'мечем',rl:1,desc:'Рубає на 1 клітинку навколо, як ходить король.'},
+  dagger:{name:'Кинджал',inst:'кинджалом',rl:1,desc:'Коле на 1 клітинку по діагоналі вперед, як б’є пішак.'}
+};
+// cell(s): 0 порожньо, 1 ворог, 2 своя фігура, 3 король (у королів бронежилети)
+function itemShots(it,sq,side,cell){
+  const r=sq>>3,c=sq&7,d=side==='w'?-1:1,out=[];
+  const ray=(dirs,pierce)=>{for(const [dr,dc] of dirs){let rr=r+dr,cc=c+dc;const path=[],hits=[];
+    while(rr>=0&&rr<8&&cc>=0&&cc<8){const s=rr*8+cc,v=cell(s);path.push(s);if(v===1){hits.push(s);if(!pierce)break;}else if(v>=2)break;rr+=dr;cc+=dc;}
+    if(path.length)out.push({hits,path,end:pierce?path[path.length-1]:(hits.length?hits[0]:path[path.length-1])});}};
+  const pts=list=>{for(const [dr,dc] of list){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8){const s=rr*8+cc;out.push({hits:cell(s)===1?[s]:[],path:[s],end:s});}}};
+  switch(it){
+    case 'rifle':ray(DIAG,false);break;
+    case 'cannon':ray(ORTH,false);break;
+    case 'laser':ray(DIAG.concat(ORTH),true);break;
+    case 'grenade':pts(KN);break;
+    case 'sword':pts(KG);break;
+    case 'dagger':pts([[d,-1],[d,1]]);break;
+    case 'ak':{const hits=[],path=[];for(let dc=-2;dc<=2;dc++){const cc=c+dc;if(cc<0||cc>7)continue;for(let rr=r+d;rr>=0&&rr<8;rr+=d){const s=rr*8+cc,v=cell(s);path.push(s);if(v===1){hits.push(s);break;}if(v>=2)break;}}out.push({hits,path,end:-1});break;}
+    case 'shotgun':{const hits=[],path=[];for(const k2 of [1,2])for(let dc=-1;dc<=1;dc++){const rr=r+d*k2,cc=c+dc;if(rr<0||rr>7||cc<0||cc>7)continue;const s=rr*8+cc;path.push(s);if(cell(s)===1)hits.push(s);}out.push({hits,path,end:-1});break;}
+    case 'flame':{const hits=[],path=[];for(let k2=1;k2<=3;k2++){const rr=r+d*k2;if(rr<0||rr>7)break;const s=rr*8+c,v=cell(s);if(v>=2)break;path.push(s);if(v===1)hits.push(s);}if(path.length)out.push({hits,path,end:path[path.length-1]});break;}
+    case 'bazooka':{const path=[];let imp=-1;for(let rr=r+d;rr>=0&&rr<8;rr+=d){const s=rr*8+c;path.push(s);if(cell(s)){imp=s;break;}}
+      const hits=[];if(imp>=0&&cell(imp)!==2){const ir=imp>>3,ic=imp&7;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const rr=ir+a,cc=ic+b;if(rr<0||rr>7||cc<0||cc>7)continue;const s=rr*8+cc;if(cell(s)===1)hits.push(s);}}
+      if(path.length)out.push({hits,path,end:imp>=0?imp:path[path.length-1]});break;}
+  }
+  return out;
+}
+const boardCell=side=>{const me=col(side);return s=>{const p=board[s];if(!p)return 0;if(p&K)return 3;return (p&BL)===me?2:1;};};
+function genShots(sq,side,ms){
+  for(const sh of itemShots(gunItem,sq,side,boardCell(side)))
+    if(sh.hits.length)ms.push({f:sq,t:sh.hits[0],sh:1,hits:sh.hits,cap:board[sh.hits[0]],w:gunItem,end:sh.end});
+}
 const BACK=[R,N,B,Q,K,B,N,R];
 function resetBoard(){
   board=new Array(64).fill(0);
   for(let c=0;c<8;c++){board[c]=BL|BACK[c];board[8+c]=BL|P;board[48+c]=P;board[56+c]=BACK[c];}
-  turn='w';castle=15;ep=-1;half=0;kingSq={w:60,b:4};stack=[];
+  turn='w';castle=15;ep=-1;half=0;kingSq={w:60,b:4};stack=[];reload={w:0,b:0};
 }
 const inB=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
 
@@ -335,8 +388,8 @@ function attacked(sq,by){
   const r=sq>>3,c=sq&7,bc=col(by);
   const pr=by==='w'?r+1:r-1;
   if(pr>=0&&pr<8){
-    if(c>0&&board[pr*8+c-1]===(bc|P))return true;
-    if(c<7&&board[pr*8+c+1]===(bc|P))return true;
+    if(c>0&&(board[pr*8+c-1]&127)===(bc|P))return true;
+    if(c<7&&(board[pr*8+c+1]&127)===(bc|P))return true;
   }
   for(const [dr,dc] of KN){const rr=r+dr,cc=c+dc;if(inB(rr,cc)){const p=board[rr*8+cc];if(p&&(p&BL)===bc&&(p&N))return true;}}
   for(const [dr,dc] of KG){const rr=r+dr,cc=c+dc;if(inB(rr,cc)){const p=board[rr*8+cc];if(p&&(p&BL)===bc&&(p&(K|W)))return true;}}
@@ -352,6 +405,7 @@ function genMoves(side,caps){
   for(let sq=0;sq<64;sq++){
     const p=board[sq];if(!p||(p&BL)!==me)continue;
     const k=p&63,r=sq>>3,c=sq&7;
+    if((p&GUN)&&reload[side]===0)genShots(sq,side,ms);
     if(k&P){
       const d=side==='w'?-1:1,r1=r+d;if(r1<0||r1>7)continue;
       const promo=r1===0||r1===7,fwd=r1*8+c;
@@ -370,7 +424,7 @@ function genMoves(side,caps){
     const add=to=>{
       const tp=board[to];
       if(!tp){if(!caps)ms.push({f:sq,t:to});return true;}
-      if((tp&BL)!==me){ms.push({f:sq,t:to,cap:tp});if(p&GUN)ms.push({f:sq,t:to,cap:tp,sh:1});}
+      if((tp&BL)!==me)ms.push({f:sq,t:to,cap:tp});
       else if(mergeOn&&!caps&&canMerge(k,tp&63))ms.push({f:sq,t:to,mg:1});
       return false;
     };
@@ -397,10 +451,16 @@ function genMoves(side,caps){
 
 function make(m){
   const p=board[m.f],side=sideOf(p);
-  const u={m,p,capSq:m.t,capPiece:board[m.t],castle,ep,half};
-  if(m.epc){u.capSq=(m.f&~7)|(m.t&7);u.capPiece=board[u.capSq];board[u.capSq]=0;}
-  if(m.sh)board[m.t]=0;
-  else{board[m.t]=m.pr?(p&BL)|m.pr:m.mg?(p|board[m.t]):p;board[m.f]=0;}
+  const u={m,p,capSq:m.t,capPiece:board[m.t],castle,ep,half,rl:reload[side]};
+  if(m.sh){
+    u.extra=m.hits.map(s=>[s,board[s]]);
+    for(const s of m.hits){board[s]=0;if(s===63)castle&=~1;if(s===56)castle&=~2;if(s===7)castle&=~4;if(s===0)castle&=~8;}
+    reload[side]=ITEMS[m.w].rl;
+  } else {
+    if(m.epc){u.capSq=(m.f&~7)|(m.t&7);u.capPiece=board[u.capSq];board[u.capSq]=0;}
+    board[m.t]=m.pr?(p&(BL|GUN))|m.pr:m.mg?(p|board[m.t]):p;board[m.f]=0;
+    if(reload[side]>0)reload[side]--;
+  }
   if(m.cs==='K'){board[m.t-1]=board[m.t+1];board[m.t+1]=0;}
   else if(m.cs==='Q'){board[m.t+1]=board[m.t-2];board[m.t-2]=0;}
   if(p&K){kingSq[side]=m.t;castle&=side==='w'?~3:~12;}
@@ -416,6 +476,8 @@ function make(m){
 function unmake(){
   const u=stack.pop(),m=u.m,side=sideOf(u.p);
   board[m.f]=u.p;board[m.t]=0;board[u.capSq]=u.capPiece;
+  if(u.extra)for(const [q,v] of u.extra)board[q]=v;
+  reload[side]=u.rl;
   if(m.cs==='K'){board[m.t+1]=board[m.t-1];board[m.t-1]=0;}
   else if(m.cs==='Q'){board[m.t-2]=board[m.t+1];board[m.t+1]=0;}
   if(u.p&K)kingSq[side]=m.f;
@@ -445,10 +507,10 @@ function evaluate(){
 function orderMoves(ms,pv){
   for(const m of ms){
     let s=0;
-    if(m.cap)s+=10*VALM[m.cap&63]-VALM[board[m.f]&63]/10+1000;
+    if(m.sh)s+=m.hits.reduce((a,h)=>a+10*VALM[board[h]&63],0)+1000;
+    else if(m.cap)s+=10*VALM[m.cap&63]-VALM[board[m.f]&63]/10+1000;
     if(m.pr)s+=VALM[m.pr]+800;
     if(pv&&m.f===pv.f&&m.t===pv.t&&m.pr===pv.pr)s+=100000;
-    if(m.sh)s+=5;
     m.o=s;
   }
   ms.sort((a,b)=>b.o-a.o);
@@ -563,14 +625,14 @@ const pname=k=>(NAMES[norm(k)]||['Фігура'])[0];
 const $=id=>document.getElementById(id);
 const FILES='abcdefgh';
 const sqName=s=>FILES[s&7]+(8-(s>>3));
-const posKey=()=>board.join(',')+turn+castle+ep;
+const posKey=()=>board.join(',')+turn+castle+ep+'r'+reload.w+reload.b;
 let S={mode:'bot',level:1,color:'w',merge:false};
 let disc=new Set();
 try{Object.assign(S,JSON.parse(localStorage.getItem('chessS')||'{}'));disc=new Set(JSON.parse(localStorage.getItem('chessDisc')||'[]'));}catch(e){}
 const save=()=>{try{localStorage.setItem('chessS',JSON.stringify(S));localStorage.setItem('chessDisc',JSON.stringify([...disc]));}catch(e){}};
 
 let mode='bot',player='w',flipped=false,gameOver=false,selected=null,currentLegal=[],sanList=[],posKeys=[],line=[];
-let thinking=false,hintMove=null,botTimer=null,started=false,custom=0,shootMode=false,busyFx=false;
+let thinking=false,hintMove=null,botTimer=null,started=false,custom=0,customItem='',shootMode=false,busyFx=false;
 const isHuman=s=>mode==='2p'||s===player;
 const viewing=()=>stack.length<line.length;
 
@@ -585,6 +647,7 @@ const L1={
   promo:["Пішак виріс і став ферзем! Діти так швидко ростуть 🥹"],
   botMerge:["Я з'єднав фігури. Зустрічайте: {n} 😈","Лабораторія відкрита! Мій новий {n} передає привіт.","Два в одному, як шампунь. Тепер у мене {n}."],
   youShot:["Бах! Це взагалі законно?! 😱","Снайпер на дошці! Я вимагаю бронежилет 🦺","Мою фігуру підстрелили, а твоя навіть не поворухнулась. Нахабство!","Постріл! Пішов шукати каску ⛑"],
+  youVolley:["Черга! Мінус {n} одним натиском 😱","{n} за раз?! Я дзвоню в шахову поліцію 🚓","Тра-та-та! Я втратив {n}. Можна мені теж калаш?"],
   youMerge:["Що це?! {n}?! Так нечесно… а, ні, чесно 😳","Ого, {n}! Мені треба це обдумати.","{n} на дошці. Я починаю хвилюватися."],
   botWin:["Мат! Не засмучуйся — навіть гросмейстери колись програвали ботам 🤖","Мат. Можна я трішки потанцюю? 💃"],
   youWin:["Мат… Піду переосмислювати своє життя. Вітаю! 🏆","Це було гарно. Я вражений і трохи ображений 🏆"],
@@ -599,6 +662,7 @@ const L2={
   cap:["Взяття! Публіка аплодує 👏","Фігура пішла з дошки. Хвилина мовчання.","Оце так розмін!"],
   check:["Шах! Напруга зростає 😱","Шах! Король шукає, де сховатися."],
   shot:["Постріл! Фігура навіть не встигла злякатися 🎯","Бах! Влучно, як у тирі."],
+  volley:["Черга! З дошки злітає {n} 💥","Оце залп! Мінус {n}."],
   merge:["Злиття! На дошці з'являється {n} 🧪","Наукове диво: {n}!"],
   quiet:["Цікавий хід…","Хм, що ж задумано?","Глядачі затамували подих."],
   castle:["Рокіровка! Король у безпеці. Поки що."],
@@ -620,6 +684,8 @@ function render(){
   currentLegal=canAct?legalMoves(turn):[];
   const shootSel=shootMode&&selected!==null&&(board[selected]&GUN);
   const targets=selected!==null?currentLegal.filter(m=>m.f===selected&&!!m.sh===!!shootSel):[];
+  const aimSet=new Set(),zone=new Set();
+  if(shootSel){for(const m of targets)m.hits.forEach(x=>aimSet.add(x));if(reload[turn]===0)for(const sh of itemShots(gunItem,selected,turn,boardCell(turn)))sh.path.forEach(x=>zone.add(x));}
   const chkSq=inCheck(turn)?kingSq[turn]:-1;
   const last=stack.length?stack[stack.length-1].m:null;
   let h='';
@@ -630,15 +696,18 @@ function render(){
     if(sq===selected)cls+=' sel';
     if(hintMove&&(sq===hintMove.f||sq===hintMove.t))cls+=' hint';
     if(sq===chkSq)cls+=' check';
-    const tg=targets.find(m=>m.t===sq);
-    if(tg)cls+=tg.sh?' aim':tg.mg?' mg':tg.cap?' cap':' dot';
+    const tg=shootSel?null:targets.find(m=>m.t===sq);
+    if(tg)cls+=tg.mg?' mg':tg.cap?' cap':' dot';
+    if(zone.has(sq))cls+=' fire';
+    if(aimSet.has(sq))cls+=' aim';
     h+=`<div class="${cls}" data-sq="${sq}">${board[sq]?pieceHTML(board[sq]):''}${i>=56?`<span class="coord f">${FILES[c]}</span>`:''}${i%8===0?`<span class="coord r">${8-r}</span>`:''}</div>`;
   }
   el.innerHTML=h;
   renderCaptured();renderMoves();renderStatus();
   const hasGun=board.some(p=>p&&(p&GUN)&&isHuman(sideOf(p)));
   $('shootBtn').classList.toggle('show',hasGun);$('shootBtn').classList.toggle('on',shootMode);
-  $('shootBtn').textContent=shootMode?'🎯 Стрільба: УВІМКНЕНА (натисни, щоб ходити)':'🎯 Стрільба: вимкнена (натисни, щоб стріляти)';
+  const itn=ITEMS[gunItem].name,rl=reload[turn];
+  $('shootBtn').textContent=isHuman(turn)&&rl>0?`🔄 ${itn}: перезарядка, ще ${plural(rl,'хід','ходи','ходів')}`:shootMode?`🎯 ${itn}: стрільба УВІМКНЕНА (натисни, щоб ходити)`:`🎯 ${itn}: натисни, щоб стріляти`;
   $('undoBtn').disabled=thinking||busyFx||line.length===0;
   $('hintBtn').disabled=!canAct;
   $('resignBtn').disabled=!!gameOver||thinking;
@@ -651,7 +720,7 @@ function render(){
   const chips=[mode==='bot'?'🤖 Проти бота':'👥 Удвох'];
   let ch=chips.map(t=>`<span class="chip">${t}</span>`).join('');
   if(mergeOn)ch+='<span class="chip gold">🔗 Злиття увімкнено</span>';
-  if(custom)ch+=`<span class="chip gold">🧪 ${pname(custom)} замість ферзя</span>`;
+  if(custom)ch+=`<span class="chip gold">🧪 ${custom===P?'Пішак d2':nameOf(custom)[0]+' замість ферзя'} з ${ITEMS[gunItem].inst}</span>`;
   $('chips').innerHTML=ch;
 }
 function renderCaptured(){
@@ -689,7 +758,7 @@ function renderStatus(){
   else s='Хід бота';
   if(selected!==null&&board[selected]){
     const k=board[selected]&63;
-    if(board[selected]&GUN)sub=shootMode?'🎯 Червоні приціли — у кого можна вистрілити. Фігура залишиться на місці.':'Ця фігура озброєна! Увімкни 🎯 Стрільбу, щоб стріляти замість ходу.';
+    if(board[selected]&GUN)sub=reload[turn]>0?`🔄 ${ITEMS[gunItem].name} перезаряджається. Поки можна тільки ходити.`:shootMode?'🎯 Червоні приціли — у кого можна вистрілити. Фігура залишиться на місці. Королів зброя не бере: у них бронежилети 🦺':`Ця фігура має ${ITEMS[gunItem].name.toLowerCase()}! Увімкни 🎯 стрільбу, щоб стріляти замість ходу.`;
     else if(look(k).fairy)sub=`Обрано: ${pname(k)} — ${NAMES[norm(k)][1]}`;
     else if(mergeOn&&!(k&(K|P)))sub='Пунктирні кола — фігури, з якими можна злитися 🔗';
   }
@@ -709,7 +778,7 @@ function toSan(m,legal){
         s+=!sf?FILES[m.f&7]:!sr?String(8-(m.f>>3)):sqName(m.f);
       }
     }
-    if(m.sh){s+=sqName(m.f)+'🎯'+sqName(m.t);return s+(()=>{make(m);const o=turn,chk=inCheck(o),mate=chk&&legalMoves(o).length===0;unmake();return mate?'#':chk?'+':'';})();}
+    if(m.sh){s+=sqName(m.f)+'🎯'+(m.hits.length>1?'×'+m.hits.length:sqName(m.t));return s+(()=>{make(m);const o=turn,chk=inCheck(o),mate=chk&&legalMoves(o).length===0;unmake();return mate?'#':chk?'+':'';})();}
     if(m.mg)s+='⊕';
     else if(m.cap){if(k&P)s+=FILES[m.f&7];s+='x';}
     s+=sqName(m.t);
@@ -766,7 +835,7 @@ function doMove(m,byBot){
   if(!over){
     const chk=inCheck(turn);
     if(mode==='bot'){
-      if(m.sh)say(byBot?'botCap':'youShot');
+      if(m.sh)say(m.hits.length>1?'youVolley':byBot?'botCap':'youShot',plural(m.hits.length,'фігуру','фігури','фігур'));
       else if(m.mg)say(byBot?'botMerge':'youMerge',mname);
       else if(chk)say(byBot?'botCheck':'youCheck');
       else if(m.pr&&byBot)say('promo');
@@ -774,7 +843,7 @@ function doMove(m,byBot){
       else if(m.cap)say(byBot?'botCap':'youCap');
       else if(byBot&&Math.random()<.4)say('quiet');
     } else {
-      if(m.sh)say('shot');else if(m.mg)say('merge',mname);else if(chk)say('check');else if(m.cap)say('cap');
+      if(m.sh)say(m.hits.length>1?'volley':'shot',plural(m.hits.length,'фігуру','фігури','фігур'));else if(m.mg)say('merge',mname);else if(chk)say('check');else if(m.cap)say('cap');
       else if(m.cs)say('castle');else if(m.pr)say('promo');else if(Math.random()<.2)say('quiet');
     }
   }
@@ -800,8 +869,8 @@ $('board').addEventListener('click',e=>{
   const p=board[sq];
   if(selected!==null){
     const shootSel=shootMode&&(board[selected]&GUN);
-    const cands=currentLegal.filter(m=>m.f===selected&&m.t===sq&&!!m.sh===!!shootSel);
-    if(cands.length&&cands[0].sh){gameShot(cands[0]);return;}
+    if(shootSel){const sh=currentLegal.filter(m=>m.sh&&m.f===selected&&m.hits.includes(sq)).sort((a,b)=>b.hits.length-a.hits.length)[0];if(sh){gameShot(sh);return;}}
+    const cands=shootSel?[]:currentLegal.filter(m=>m.f===selected&&m.t===sq&&!m.sh);
     if(cands.length){
       if(cands.length>1&&cands[0].pr)askPromo(turn,q=>doMove(cands.find(m=>m.pr===q),false));
       else doMove(cands[0],false);
@@ -813,15 +882,9 @@ $('board').addEventListener('click',e=>{
 });
 async function gameShot(m){
   busyFx=true;selected=null;render();
-  try{fxCtx={fx:'gfx',wrap:'boardWrap',flip:flipped};await fire({w:weaponFor(board[m.f]&63,m.f,m.t),from:m.f,path:[m.t],hits:[m.t]});}
+  try{fxCtx={fx:'gfx',wrap:'boardWrap',flip:flipped};await fire({w:m.w,from:m.f,hits:m.hits,end:m.end});}
   finally{fxCtx=LABFX;busyFx=false;}
   doMove(m,false);
-}
-function weaponFor(k,f,t){
-  const dr=Math.abs((t>>3)-(f>>3)),dc=Math.abs((t&7)-(f&7)),q=(k&B)&&(k&R);
-  if(dr*dc===2)return'grenade';
-  if(dr&&dc)return(k&B)?(q?'laser':'rifle'):'sword';
-  return(k&R)?(q?'laser':'cannon'):'sword';
 }
 $('shootBtn').onclick=()=>{shootMode=!shootMode;render();};
 function askPromo(side,cb){
@@ -842,7 +905,11 @@ function newGame(){
   resetBoard();
   let c=S.color;if(c==='r')c=Math.random()<.5?'w':'b';
   player=mode==='bot'?c:'w';
-  if(custom){
+  gunItem=customItem||'rifle';
+  if(custom===P){
+    if(mode==='2p'||player==='w')board[51]|=GUN;
+    if(mode==='2p'||player==='b')board[11]|=GUN;
+  } else if(custom){
     if(mode==='2p'||player==='w')board[59]=custom|GUN;
     if(mode==='2p'||player==='b')board[3]=BL|custom|GUN;
   }
@@ -931,21 +998,20 @@ cannon:'<svg viewBox="0 0 64 64"><rect x="16" y="20" width="44" height="15" rx="
 laser:'<svg viewBox="0 0 64 64"><defs><linearGradient id="lzg" x1="0" x2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M6 24h34l6 4v8l-6 4H22l-4 14h-9l3-14H6z" fill="url(#lzg)"/><rect x="12" y="28" width="22" height="4" rx="2" fill="#fff" opacity=".6"/><rect x="46" y="29" width="8" height="6" rx="2" fill="#2a2e34"/><circle cx="58" cy="32" r="7" fill="#ff3b8b" opacity=".35"/><circle cx="58" cy="32" r="4" fill="#ff3b8b"/></svg>',
 grenade:'<svg viewBox="0 0 64 64"><ellipse cx="30" cy="38" rx="17" ry="20" fill="#4f7a2b"/><path d="M14 32h32M14 44h32M30 18v40" stroke="#36561c" stroke-width="2.5"/><rect x="24" y="12" width="13" height="9" rx="2" fill="#6b7078"/><path d="M37 15h9l4 8" stroke="#6b7078" stroke-width="3" fill="none"/><circle cx="46" cy="9" r="5" fill="none" stroke="#c9ccd1" stroke-width="2.5"/></svg>',
 sword:'<svg viewBox="0 0 64 64"><g transform="rotate(45 32 32)"><path d="M29 6h6v36h-6z" fill="#dfe6ee"/><path d="M29 6l3-4 3 4z" fill="#dfe6ee"/><path d="M32 7v34" stroke="#9aa6b2" stroke-width="1.5"/><rect x="20" y="42" width="24" height="5" rx="2" fill="#e0a93a"/><rect x="29.5" y="47" width="5" height="10" rx="2" fill="#6b4226"/><circle cx="32" cy="59" r="3.5" fill="#e0a93a"/></g></svg>',
-dagger:'<svg viewBox="0 0 64 64"><g transform="rotate(45 32 32)"><path d="M28 16 32 5l4 11v20h-8z" fill="#dfe6ee"/><rect x="22" y="36" width="20" height="4.5" rx="2" fill="#b0b6bd"/><rect x="29.5" y="40.5" width="5" height="12" rx="2" fill="#3b2a1a"/><circle cx="32" cy="55" r="3" fill="#b0b6bd"/></g></svg>'
+dagger:'<svg viewBox="0 0 64 64"><g transform="rotate(45 32 32)"><path d="M28 16 32 5l4 11v20h-8z" fill="#dfe6ee"/><rect x="22" y="36" width="20" height="4.5" rx="2" fill="#b0b6bd"/><rect x="29.5" y="40.5" width="5" height="12" rx="2" fill="#3b2a1a"/><circle cx="32" cy="55" r="3" fill="#b0b6bd"/></g></svg>',
+ak:'<svg viewBox="0 0 64 64"><g transform="rotate(-18 32 32)"><path d="M2 26h13l3 5-11 9H2z" fill="#8b5a2b"/><rect x="15" y="24" width="27" height="8" rx="2" fill="#3a3f46"/><rect x="40" y="26" width="22" height="3" rx="1.5" fill="#2a2e34"/><rect x="34" y="21" width="17" height="3" rx="1.5" fill="#8b5a2b"/><path d="M27 32h7c1 5 3 9 6 12l-6 4c-4-4-6-10-7-16z" fill="#2a2e34"/><path d="M18 32h5l-1 9h-4z" fill="#8b5a2b"/><rect x="58" y="22" width="2" height="5" fill="#2a2e34"/></g></svg>',
+shotgun:'<svg viewBox="0 0 64 64"><g transform="rotate(-20 32 32)"><path d="M3 29h16l2 4H8l-5 7z" fill="#8b5a2b"/><rect x="18" y="27" width="16" height="7" rx="2" fill="#3a3f46"/><rect x="34" y="27" width="27" height="3" rx="1.5" fill="#6b7078"/><rect x="34" y="31" width="27" height="3" rx="1.5" fill="#6b7078"/><rect x="38" y="34" width="13" height="4" rx="2" fill="#8b5a2b"/></g></svg>',
+bazooka:'<svg viewBox="0 0 64 64"><g transform="rotate(-20 32 32)"><rect x="4" y="25" width="50" height="11" rx="3" fill="#4f7a2b"/><rect x="2" y="23" width="6" height="15" rx="2" fill="#36561c"/><rect x="50" y="23" width="8" height="15" rx="2" fill="#36561c"/><path d="M58 26l5 4.5-5 4.5z" fill="#d6331f"/><rect x="24" y="36" width="5" height="9" rx="2" fill="#2a2e34"/><rect x="34" y="36" width="5" height="7" rx="2" fill="#2a2e34"/><rect x="20" y="19" width="10" height="6" rx="1" fill="#2a2e34"/></g></svg>',
+flame:'<svg viewBox="0 0 64 64"><rect x="4" y="30" width="34" height="9" rx="3" fill="#6b7078"/><rect x="8" y="39" width="10" height="16" rx="4" fill="#d6331f"/><rect x="20" y="39" width="10" height="16" rx="4" fill="#d6331f"/><path d="M38 31c8-4 10-12 14-16 0 6 6 8 6 16 0 8-8 12-14 10 2-3 1-6-6-10z" fill="#ff8a00"/><path d="M42 33c5-2 7-7 9-9 0 4 3 6 3 10s-4 6-8 5c1-2 0-4-4-6z" fill="#ffd23f"/></svg>'
 };
-const WEAP={
-  laser:{name:'Лазер',from:'гвинтівка + гармата злилися!',desc:'Б’є у всі 8 напрямків, як ходить ферзь, і пропалює наскрізь усі мішені на лінії.'},
-  rifle:{name:'Гвинтівка',from:'від слона',desc:'Стріляє по діагоналях, як ходить слон. Куля летить до першої мішені.'},
-  cannon:{name:'Гармата',from:'від тури',desc:'Стріляє по прямих, як ходить тура. Ядро летить до першої мішені.'},
-  grenade:{name:'Граната',from:'від коня',desc:'Летить буквою «Г», як стрибає кінь, і перелітає через усі перешкоди.'},
-  sword:{name:'Меч',from:'від короля',desc:'Рубає на 1 клітинку навколо, як ходить король.'},
-  dagger:{name:'Кинджал',from:'від пішака',desc:'Коле на 1 клітинку по діагоналі вперед, як б’є пішак.'}
-};
+const ITEM_ORDER=['ak','shotgun','bazooka','flame','laser','rifle','cannon','grenade','sword','dagger'];
+// «рідна» зброя фігури: як вона ходить
 function weaponsOf(k){const w=[];if((k&B)&&(k&R))w.push('laser');else{if(k&B)w.push('rifle');if(k&R)w.push('cannon');}if(k&N)w.push('grenade');if(k&W)w.push('sword');if(k&P)w.push('dagger');return w;}
 
-const lab={ing:new Set(['n','r']),sq:35,blocks:new Set([19,21,42,45,11,52]),tool:'move',score:0,busy:false,aim:new Map()};
+const lab={ing:new Set(['p']),item:'ak',manual:true,sq:51,blocks:new Set([9,10,11,12,13,14,22,33]),tool:'shoot',score:0,busy:false,aim:new Map()};
 const labMask=()=>ING.reduce((a,g)=>lab.ing.has(g.id)?a|g.m:a,0);
 function setMask(k){lab.ing=new Set();if((k&B)&&(k&R))lab.ing.add('q');else{if(k&B)lab.ing.add('b');if(k&R)lab.ing.add('r');}if(k&N)lab.ing.add('n');if(k&W)lab.ing.add('k');if(k&P)lab.ing.add('p');}
+function syncItem(){const k=labNorm(labMask());if(k&&!lab.manual)lab.item=weaponsOf(k)[0];}
 
 function labMovesL(k){
   const r=lab.sq>>3,c=lab.sq&7,out=new Map(),occ=s=>lab.blocks.has(s);
@@ -961,46 +1027,47 @@ function labMovesL(k){
   }
   return out;
 }
-function shotsOf(k){
-  const r=lab.sq>>3,c=lab.sq&7,res=[],occ=s=>lab.blocks.has(s);
-  const ray=(dirs,w,pierce)=>{for(const [dr,dc] of dirs){let rr=r+dr,cc=c+dc;const path=[],hits=[];while(inB(rr,cc)){const s=rr*8+cc;path.push(s);if(occ(s)){hits.push(s);if(!pierce)break;}rr+=dr;cc+=dc;}if(path.length)res.push({w,path,hits});}};
-  const pts=(list,w)=>{for(const [dr,dc] of list)if(inB(r+dr,c+dc)){const s=(r+dr)*8+c+dc;res.push({w,path:[s],hits:occ(s)?[s]:[]});}};
-  if((k&B)&&(k&R))ray(DIAG.concat(ORTH),'laser',true);else{if(k&B)ray(DIAG,'rifle');if(k&R)ray(ORTH,'cannon');}
-  if(k&N)pts(KN,'grenade');if(k&W)pts(KG,'sword');if(k&P)pts([[-1,-1],[-1,1]],'dagger');
-  return res;
-}
+const labShots=()=>itemShots(lab.item,lab.sq,'w',s=>lab.blocks.has(s)?1:0).map(s=>({...s,w:lab.item}));
 
 // ---------- анімації пострілів ----------
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const anim=(ms,fn)=>new Promise(res=>{ms=reduce?1:ms;const t0=performance.now();const f=now=>{const t=Math.min(1,(now-t0)/ms);fn(t);if(t<1)requestAnimationFrame(f);else res();};requestAnimationFrame(f);});
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
 const LABFX={fx:'fx',wrap:'labWrap',flip:false};let fxCtx=LABFX;
 function center(sq){if(fxCtx.flip)sq=63-sq;const cs=$(fxCtx.fx).clientWidth/8;return[(sq&7)*cs+cs/2,(sq>>3)*cs+cs/2];}
 function fxEl(cls,html){const e=document.createElement('div');e.className=cls;if(html)e.innerHTML=html;$(fxCtx.fx).appendChild(e);return e;}
 const place=(e,x,y,extra='')=>{e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) ${extra}`;};
-async function boom(sq){
+async function boom(sq,big){
   const [x,y]=center(sq);const e=fxEl('boom');e.textContent='💥';
-  await anim(380,t=>{place(e,x,y,`scale(${.4+t*1.3})`);e.style.opacity=1-t*t;});e.remove();
+  await anim(big?520:380,t=>{place(e,x,y,`scale(${.4+t*(big?2.4:1.3)})`);e.style.opacity=1-t*t;});e.remove();
 }
 async function fire(shot){
-  const [x0,y0]=center(shot.from??lab.sq);
-  const endSq=shot.w==='laser'?shot.path[shot.path.length-1]:shot.hits[shot.hits.length-1];
-  const [x1,y1]=center(endSq),dist=Math.hypot(x1-x0,y1-y0);
-  if(shot.w==='rifle'||shot.w==='cannon'){
-    const e=fxEl(shot.w==='rifle'?'bullet':'ball');
-    await anim(shot.w==='rifle'?100+dist*.5:220+dist*1.1,t=>place(e,x0+(x1-x0)*t,y0+(y1-y0)*t));e.remove();
-  } else if(shot.w==='laser'){
-    const e=fxEl('beam');e.style.width=dist+'px';
+  const from=shot.from??lab.sq,[x0,y0]=center(from),w=shot.w;
+  const dist=to=>{const [x1,y1]=center(to);return Math.hypot(x1-x0,y1-y0);};
+  const proj=async(cls,to,ms,html)=>{const [x1,y1]=center(to);const e=fxEl(cls,html);const ang=Math.atan2(y1-y0,x1-x0);
+    await anim(ms,t=>place(e,x0+(x1-x0)*t,y0+(y1-y0)*t,cls==='rocket'?`rotate(${ang}rad)`:''));e.remove();};
+  const beam=async(cls,to,ms)=>{const [x1,y1]=center(to);const e=fxEl(cls);const d=Math.hypot(x1-x0,y1-y0)+12;
     e.style.transform=`translate(${x0}px,${y0}px) translateY(-50%) rotate(${Math.atan2(y1-y0,x1-x0)}rad)`;
-    await anim(420,t=>{e.style.height=(3+7*Math.sin(t*Math.PI))+'px';e.style.opacity=t<.7?1:(1-t)/.3;});e.remove();
-  } else if(shot.w==='grenade'){
-    const e=fxEl('gren',ICON.grenade),hgt=$(fxCtx.fx).clientWidth/8*1.3;
+    await anim(ms,t=>{e.style.width=(cls==='flame'?d*Math.min(1,t*2.5):d)+'px';e.style.height=(cls==='flame'?10+8*Math.sin(t*Math.PI*6)**2:3+7*Math.sin(t*Math.PI))+'px';e.style.opacity=t<.7?1:(1-t)/.3;});e.remove();};
+  if(w==='rifle'||w==='cannon')await proj(w==='rifle'?'bullet':'ball',shot.hits[0],w==='rifle'?100+dist(shot.hits[0])*.5:220+dist(shot.hits[0])*1.1);
+  else if(w==='ak'||w==='shotgun'){
+    const jobs=[];
+    shot.hits.forEach((h,i)=>{for(let j=0;j<(w==='ak'?3:2);j++)jobs.push(wait(j*80+i*30).then(()=>proj('bullet',h,80+dist(h)*.35)));});
+    await Promise.all(jobs);
+  }
+  else if(w==='laser')await beam('beam',shot.end,420);
+  else if(w==='flame')await beam('flame',shot.end,650);
+  else if(w==='bazooka')await proj('rocket',shot.end,200+dist(shot.end)*.9);
+  else if(w==='grenade'){
+    const to=shot.hits[0],[x1,y1]=center(to),e=fxEl('gren',ICON.grenade),hgt=$(fxCtx.fx).clientWidth/8*1.3;
     await anim(520,t=>place(e,x0+(x1-x0)*t,y0+(y1-y0)*t-Math.sin(t*Math.PI)*hgt,`rotate(${t*540}deg)`));e.remove();
   } else {
-    const e=fxEl('slash');if(shot.w==='dagger')e.style.width='38px';
-    await anim(260,t=>{place(e,x1,y1,`rotate(${shot.w==='sword'?-35:-60}deg) scaleX(${.2+t})`);e.style.opacity=1-t*t;});e.remove();
+    const [x1,y1]=center(shot.hits[0]),e=fxEl('slash');if(w==='dagger')e.style.width='38px';
+    await anim(260,t=>{place(e,x1,y1,`rotate(${w==='sword'?-35:-60}deg) scaleX(${.2+t})`);e.style.opacity=1-t*t;});e.remove();
   }
-  const w=$(fxCtx.wrap);w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');
-  await Promise.all(shot.hits.map(boom));
+  const wr=$(fxCtx.wrap);wr.classList.remove('shake');void wr.offsetWidth;wr.classList.add('shake');
+  const bl=[...shot.hits.map(h=>boom(h))];if(w==='bazooka')bl.push(boom(shot.end,true));
+  await Promise.all(bl);
   if(fxCtx===LABFX)for(const h of shot.hits)if(lab.blocks.delete(h))lab.score++;
 }
 async function runFire(shots){
@@ -1010,7 +1077,8 @@ async function runFire(shots){
 }
 
 function labRender(pop){
-  const m=labMask(),k=m?labNorm(m):0;
+  syncItem();
+  const m=labMask(),k=m?labNorm(m):0,it=ITEMS[lab.item];
   $('ingr').innerHTML=ING.map(g=>`<button data-id="${g.id}" class="${lab.ing.has(g.id)?'on':''}">${pieceHTML(g.g)}<span>${g.n}</span></button>`).join('');
   const res=$('labResult');
   if(!k){
@@ -1021,15 +1089,16 @@ function labRender(pop){
     const parts=sel.map(g=>lookText(g.g)).join(' + ');
     const extra=sel.filter(g=>{const o=sel.filter(x=>x!==g).reduce((a,x)=>a|x.m,0);return o&&labNorm(o)===k;});
     const [nm,ds]=nameOf(k);
-    res.innerHTML=`${pieceHTML(k)}<div><h3>${nm}</h3><div class="recipe">${parts} = ${lookText(k)}</div><div class="desc">${ds}${extra.length?`<br>Зайве: ${extra.map(g=>g.n.toLowerCase()).join(', ')} — інші фігури вже це вміють 😄`:''}<br>Сила: ≈ ${(labVal(k)/100).toFixed(1)} пішака</div></div>`;
+    res.innerHTML=`<span class="armed">${pieceHTML(k)}<span class="held">${ICON[lab.item]}</span></span><div><h3>${nm} з ${it.inst}</h3><div class="recipe">${parts} + ${it.name.toLowerCase()}</div><div class="desc">${ds}${extra.length?`<br>Зайве: ${extra.map(g=>g.n.toLowerCase()).join(', ')} — інші фігури вже це вміють 😄`:''}<br>Сила: ≈ ${(labVal(k)/100).toFixed(1)} пішака</div></div>`;
     if(pop){res.classList.remove('pop');void res.offsetWidth;res.classList.add('pop');}
   }
-  const ws=k?weaponsOf(k):[];
-  $('items').innerHTML=ws.length?ws.map(w=>`<div class="item"><div class="ico">${ICON[w]}</div><div><b>${WEAP[w].name}</b> <span class="from">${WEAP[w].from}</span><div class="desc">${WEAP[w].desc}</div></div></div>`).join(''):'<div class="empty">Обери фігуру — і в неї з’явиться зброя.</div>';
+  const nat=k?weaponsOf(k):[];
+  $('items').innerHTML=ITEM_ORDER.map(id=>`<button data-it="${id}" class="${id===lab.item?'on':''}"><span class="ico">${ICON[id]}</span><span>${ITEMS[id].name}</span>${nat.includes(id)?'<span class="tag">рідна</span>':''}</button>`).join('');
+  $('itemInfo').innerHTML=`<b>${it.name}</b> · перезарядка в грі: ${plural(it.rl,'хід','ходи','ходів')}<div class="desc">${it.desc}</div>`;
   const shoot=lab.tool==='shoot'&&k;
   const moves=k&&!shoot?labMovesL(k):new Map();
   const fireSq=new Set();lab.aim=new Map();
-  if(shoot)for(const s of shotsOf(k)){s.path.forEach(q=>fireSq.add(q));for(const h of s.hits)if(!lab.aim.has(h))lab.aim.set(h,s);}
+  if(shoot)for(const s of labShots()){s.path.forEach(q=>fireSq.add(q));for(const h of s.hits){const o=lab.aim.get(h);if(!o||o.hits.length<s.hits.length)lab.aim.set(h,s);}}
   let h='';
   for(let sq=0;sq<64;sq++){
     const r=sq>>3,c=sq&7,mv=moves.get(sq);
@@ -1038,25 +1107,28 @@ function labRender(pop){
     if(fireSq.has(sq))cls+=' fire';
     if(lab.aim.has(sq))cls+=' aim';
     if(sq===lab.sq&&k)cls+=' sel';
-    const p=sq===lab.sq&&k?k:lab.blocks.has(sq)?BL|P:0;
+    const p=sq===lab.sq&&k?k|GUN:lab.blocks.has(sq)?BL|P:0;
     h+=`<div class="${cls}" data-sq="${sq}">${p?pieceHTML(p):''}${r===7?`<span class="coord f">${FILES[c]}</span>`:''}${c===0?`<span class="coord r">${8-r}</span>`:''}</div>`;
   }
   $('labBoard').innerHTML=h;
   const sc=lab.score?` Збито мішеней: <span class="score">${lab.score}</span>.`:'';
   let info='';
   if(!k)info='Додай інгредієнти, щоб створити фігуру.';
-  else if(shoot)info=lab.aim.size?`🎯 У прицілі ${plural(lab.aim.size,'мішень','мішені','мішеней')}. Натисни на мішень із прицілом — або «Вогонь з усього!».`:'У прицілі нікого. Перемісти фігуру або постав мішені ♟.';
+  else if(shoot)info=lab.aim.size?`🎯 ${it.name}: у прицілі ${plural(lab.aim.size,'мішень','мішені','мішеней')}. Натисни на мішень — або «Вогонь з усього!».`:`${it.name}: у прицілі нікого. Перемісти фігуру або постав мішені ♟.`;
   else info=`${nameOf(k)[0]} може піти на ${plural(moves.size,'клітинку','клітинки','клітинок')}${[...moves.values()].includes('cap')?' (кола — можна з’їсти мішень)':''}.`;
   $('labInfo').innerHTML=info+sc;
   for(const b of $('toolSeg').children)b.classList.toggle('on',b.dataset.v===lab.tool);
   $('collCount').textContent=`${ALLLAB.filter(m=>disc.has(m)).length} з ${ALLLAB.length}`;
   $('coll').innerHTML=ALLLAB.map(m=>disc.has(m)?`<button data-m="${m}">${pieceHTML(m)}<span>${nameOf(m)[0]}</span></button>`:`<button class="unk" disabled><span style="font-size:28px">❔</span><span>???</span></button>`).join('');
-  $('labPlay').disabled=!k||!!(k&P);
-  $('playNote').textContent=k&P?'Фігури з пішаком поки живуть тільки в лабораторії 🧪':'';
+  const playable=k&&(!(k&P)||k===P);
+  $('labPlay').disabled=!playable;
+  $('labPlay').textContent=k===P?`⚔️ Зіграти: пішак d2 з ${it.inst}`:`⚔️ Зіграти: ${k?nameOf(k)[0].toLowerCase():'фігура'} з ${it.inst} замість ферзя`;
+  $('playNote').textContent=k&&!playable?'Фігури з пішаком у складі поки живуть тільки в лабораторії 🧪':'';
   $('labFire').disabled=!k||lab.busy;
 }
-$('ingr').onclick=e=>{const b=e.target.closest('button');if(!b||lab.busy)return;const id=b.dataset.id;lab.ing.has(id)?lab.ing.delete(id):lab.ing.add(id);labRender(true);};
-$('coll').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.m||lab.busy)return;setMask(+b.dataset.m);labRender(true);};
+$('ingr').onclick=e=>{const b=e.target.closest('button');if(!b||lab.busy)return;const id=b.dataset.id;lab.ing.has(id)?lab.ing.delete(id):lab.ing.add(id);lab.manual=false;labRender(true);};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b||lab.busy)return;lab.item=b.dataset.it;lab.manual=true;lab.tool='shoot';labRender(true);};
+$('coll').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.m||lab.busy)return;setMask(+b.dataset.m);lab.manual=false;labRender(true);};
 $('toolSeg').onclick=e=>{const b=e.target.closest('button');if(b&&!lab.busy){lab.tool=b.dataset.v;labRender();}};
 $('labBoard').onclick=e=>{
   const d=e.target.closest('.sq');if(!d||lab.busy)return;const sq=+d.dataset.sq;
@@ -1064,28 +1136,28 @@ $('labBoard').onclick=e=>{
   else if(lab.tool==='block'){if(sq!==lab.sq)lab.blocks.has(sq)?lab.blocks.delete(sq):lab.blocks.add(sq);}
   else{
     const s=lab.aim.get(sq);
-    if(s){runFire([s.w==='laser'?s:{...s,hits:[sq]}]);return;}
-    $('labInfo').textContent='Сюди зброя не дістає 🤷 Спробуй іншу клітинку або перемісти фігуру.';return;
+    if(s){runFire([s]);return;}
+    $('labInfo').textContent='Сюди зброя не дістає 🤷 Спробуй іншу клітинку, інший предмет або перемісти фігуру.';return;
   }
   labRender();
 };
 $('labTargets').onclick=()=>{
   if(lab.busy)return;lab.blocks.clear();
-  while(lab.blocks.size<8){const s=Math.floor(Math.random()*64);if(s!==lab.sq)lab.blocks.add(s);}
+  while(lab.blocks.size<10){const s=Math.floor(Math.random()*48);if(s!==lab.sq)lab.blocks.add(s);}
   labRender();
 };
 $('labFire').onclick=()=>{
   const k=labNorm(labMask());if(!k||lab.busy)return;
   lab.tool='shoot';
   const claimed=new Set(),shots=[];
-  for(const s of shotsOf(k)){const hits=s.hits.filter(h=>!claimed.has(h));if(hits.length){hits.forEach(h=>claimed.add(h));shots.push({...s,hits});}}
+  for(const s of labShots().sort((a,b)=>b.hits.length-a.hits.length)){const hits=s.hits.filter(h=>!claimed.has(h));if(hits.length){hits.forEach(h=>claimed.add(h));shots.push({...s,hits});}}
   labRender();
   if(!shots.length){$('labInfo').textContent='У прицілі нікого 🤷 Розстав мішені або перемісти фігуру.';return;}
   runFire(shots);
 };
 $('labClear').onclick=()=>{if(!lab.busy){lab.blocks.clear();labRender();}};
-$('labRandom').onclick=()=>{if(lab.busy)return;const prev=[...lab.ing].sort().join();do{lab.ing=new Set(ING.filter(()=>Math.random()<.4).map(g=>g.id));}while(!lab.ing.size||[...lab.ing].sort().join()===prev);labRender(true);};
-$('labPlay').onclick=()=>{const k=labNorm(labMask());if(!k||(k&P))return;custom=k;newGame();};
+$('labRandom').onclick=()=>{if(lab.busy)return;const prev=[...lab.ing].sort().join();do{lab.ing=new Set(ING.filter(()=>Math.random()<.4).map(g=>g.id));}while(!lab.ing.size||[...lab.ing].sort().join()===prev);lab.item=pick(ITEM_ORDER);lab.manual=true;labRender(true);};
+$('labPlay').onclick=()=>{const k=labNorm(labMask());if(!k||((k&P)&&k!==P))return;custom=k;customItem=lab.item;newGame();};
 $('labBack').onclick=()=>{renderMenu();show('menu');};
 
 // ===================== СТАРТ =====================
