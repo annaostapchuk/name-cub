@@ -213,6 +213,24 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .card.duel .bubble{text-align:left}
 /* ---------- портали з міні-іграми ---------- */
 .card.arc{max-width:440px;width:100%;background:radial-gradient(circle at 25% 15%,#1f4a6e,#0b1420 70%);border:1px solid #3a86ff}
+#arcModal.arc-blocks .card{background:linear-gradient(#24451a,#0c160a);border-color:#7bd34a}
+.mcw{position:relative;width:min(86vw,440px);margin:10px auto 0;--n:0}
+.mcw::after{content:"";position:absolute;inset:0;background:#0a0f30;opacity:var(--n);pointer-events:none;border-radius:4px}
+.mc{display:grid;grid-template-columns:repeat(11,1fr);border:4px solid #3b2a1a;border-radius:4px;user-select:none;-webkit-user-select:none;overflow:hidden}
+.mc>div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;position:relative;font-size:calc(min(86vw,440px) / 11 * .66);cursor:pointer}
+.mc .g{background:#69a83b;background-image:linear-gradient(45deg,#5e9a33 25%,transparent 25%,transparent 75%,#5e9a33 75%),linear-gradient(45deg,#5e9a33 25%,transparent 25%,transparent 75%,#5e9a33 75%);background-size:50% 50%;background-position:0 0,25% 25%}
+.mc .dt{background:#8a5a2e;background-image:radial-gradient(#6b4220 18%,transparent 20%),radial-gradient(#a06c3a 18%,transparent 20%);background-size:40% 40%;background-position:0 0,20% 20%;box-shadow:inset 0 5px 0 #5aa035,inset 0 0 0 1px #0004}
+.mc .st{background:#8c8c8c;background-image:linear-gradient(90deg,#7a7a7a 30%,transparent 30%),linear-gradient(#9d9d9d 40%,transparent 40%);background-size:33% 33%;box-shadow:inset 0 0 0 1px #0005}
+.mc .wd{background:#2f7d1f;background-image:linear-gradient(90deg,transparent 35%,#6b4a26 35%,#6b4a26 65%,transparent 65%);background-size:100% 100%;box-shadow:inset 0 0 0 3px #256a17}
+.mc .or{background:#8c8c8c;background-image:radial-gradient(#4ef0e8 14%,transparent 16%),radial-gradient(#1fb5c9 14%,transparent 16%);background-size:45% 45%;background-position:0 0,22% 22%;box-shadow:inset 0 0 0 1px #0005}
+.mc .ck::before{content:"";position:absolute;inset:15%;background:linear-gradient(45deg,transparent 46%,#222 47%,#222 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,#222 47%,#222 53%,transparent 54%);opacity:.7}
+.mc .hit::after{content:"";position:absolute;inset:0;background:#fff8;animation:popup .2s}
+.mc .hurt{box-shadow:inset 0 0 0 3px #ff2d2d}
+.mc .mme .pc,.mc .mmob .pc{font-size:1em}
+.mc .mface{position:absolute;font-size:.3em;color:#ffd23f;text-shadow:0 0 2px #000}
+.mc .mface.fU{top:0}.mc .mface.fD{bottom:0;transform:rotate(180deg)}.mc .mface.fL{left:0;transform:rotate(-90deg)}.mc .mface.fR{right:0;transform:rotate(90deg)}
+.mc .mhp{position:absolute;left:10%;right:10%;top:2px;height:4px;background:#0008}.mc .mhp i{display:block;height:100%;background:#ff3b3b}
+#arcModal.arc-blocks #arcPad{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 #arcModal.arc-chase .card{background:radial-gradient(circle at 25% 15%,#5a1f2a,#120a0d 70%);border-color:#ff3b6b}
 #arcModal.arc-shoot .card{background:radial-gradient(circle at 25% 15%,#4a3a12,#14100a 70%);border-color:#ffd23f}
 #arcModal.arc-hide .card{background:radial-gradient(circle at 25% 15%,#1f5a2a,#0a140c 70%);border-color:#2ecc71}
@@ -883,7 +901,8 @@ const PORTALS2=[
  ['psprint','🏃','Спринт','race',{goal:40,bot:.55,sub:'Біг наввипередки: тисни ⬅️ і ➡️ ПО ЧЕРЗІ. Двічі одне й те саме — спотикаєшся.'}],
  ['phorse','🏇','Скачки','race',{mode:'horse',goal:30,bot:.35,sub:'Скачки: тисни «Гоп!» лише тоді, коли горить 🟢. Помилився — кінь спіткнувся.'}],
  ['pwhack','🕳️','Бий кротів','whack',{goal:12,sub:'Кроти 🐹 визирають з нірок — бий їх! Кроликів 🐰 не чіпай. 12 кротів за 25 секунд.'}],
- ['psort','🔟','Цифри по порядку','sort',{time:20,sub:'Натискай числа від 1 до 12 по порядку. Встигни за 20 секунд!'}]
+ ['psort','🔟','Цифри по порядку','sort',{time:20,sub:'Натискай числа від 1 до 12 по порядку. Встигни за 20 секунд!'}],
+ ['pblocks','🟩','Кубічна битва','blocks',{sub:'Кубічний світ-пісочниця! Копай блоки, будуй стіни, шукай кристали 💎 для сильнішого меча, відбивайся від зомбі й павуків — і переможи боса, ворожу фігуру. Протримайся до світанку!'}]
 ];
 
 function initItems3(){
@@ -2260,7 +2279,7 @@ function startArcade(it,o){return new Promise(res=>{
   G.start(api,v);
 });}
 $('arcPad').onclick=e=>{const b=e.target.closest('button');if(b&&arc&&arc.key&&!arc.over)arc.key(b.dataset.k);};
-document.addEventListener('keydown',e=>{if(!arc||arc.over||!$('arcModal').classList.contains('show'))return;if(e.target.tagName==='INPUT')return;const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',' ':'U'}[e.key];if(k&&arc.key){e.preventDefault();arc.key(k);}});
+document.addEventListener('keydown',e=>{if(!arc||arc.over||!$('arcModal').classList.contains('show'))return;if(e.target.tagName==='INPUT')return;let k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',' ':'U',a:'L',d:'R',w:'U',s:'D',A:'L',D:'R',W:'U',S:'D'}[e.key];if(arc.kind==='blocks')k=k||{f:'F',F:'F',x:'F',X:'F',Enter:'F',e:'E',E:'E',b:'E',B:'E'}[e.key];if(k&&arc.key){e.preventDefault();arc.key(k);}});
 $('arcDone').onclick=()=>{$('arcModal').classList.remove('show');const r=arc.res,v=arc.over;arc=null;r(v);};
 
 ARC.chase={title:'🚨 Погоня з поліцією',sub:'Ти втікаєш на машині! Перемикай смуги ⬅️ ➡️ (стрілки, кнопки або тап по дорозі). Протримайся 20 секунд — і ти вільний. ⭐ додає відриву. Три аварії — і поліція тебе спіймала!',
@@ -2346,6 +2365,62 @@ start(a){
     draw();status();});
   $('mz').onclick=e=>{const el=e.target.closest('[data-i]');if(!el||!arc.key||arc.over)return;const i=+el.dataset.i,d=i-me;const k={'-1':'L','1':'R'}[d]||(d===-N?'U':d===N?'D':null);if(k)arc.key(k);};
   a.pad([['L','⬅️'],['U','⬆️'],['D','⬇️'],['R','➡️']]);draw();status();
+}};
+
+ARC.blocks={title:'🟩 Кубічна битва',sub:'Кубічний світ! Ходи стрілками/WASD, ⛏ (F) — бий монстрів і копай блоки, 🧱 (E) — став стіну. 3 💎 — меч сильнішає. Переможи боса — ворожу фігуру!',
+start(a){
+  const W=11,H=9,T=Array(W*H).fill(0),CR=new Map(),SW=['🗡️','⚔️','🔱','🌟'];
+  for(let i=0;i<W*H;i++){const r=Math.random();T[i]=r<.12?1:r<.21?2:r<.28?3:r<.33?4:0;}
+  let me=4*W+5,face='U',hp=6,inv=3,gems=0,dmg=1,kills=0,tick=0,boss=null,mobs=[],flash=new Set(),hurt=0,msg='';
+  for(const d of[0,-1,1,-W,W,-W-1,-W+1,W-1,W+1])T[me+d]=0;
+  const D={L:-1,R:1,U:-W,D:W};
+  const nb=(i,k)=>{const r=i/W|0,c=i%W;if(k==='L'&&c===0||k==='R'&&c===W-1||k==='U'&&r===0||k==='D'&&r===H-1)return -1;return i+D[k];};
+  const mobAt=i=>mobs.find(m=>m.i===i);
+  const free=i=>i>=0&&T[i]===0&&i!==me&&!mobAt(i);
+  const spawn=k=>{const edge=[];for(let i=0;i<W*H;i++){const r=i/W|0,c=i%W;if((r===0||r===H-1||c===0||c===W-1)&&Math.abs(r-(me/W|0))+Math.abs(c-me%W)>4)edge.push(i);}
+    const i=pick(edge);T[i]=0;if(mobAt(i))return;const m={i,k,hp:k==='boss'?7:k==='z'?2:1,max:k==='boss'?7:2};mobs.push(m);return m;};
+  const dist=()=>{const d=new Map([[me,0]]),q=[me];while(q.length){const c=q.shift();for(const k in D){const t=nb(c,k);if(t>=0&&T[t]===0&&!d.has(t)){d.set(t,d.get(c)+1);q.push(t);}}}return d;};
+  const adj=(x,y)=>{const r1=x/W|0,c1=x%W,r2=y/W|0,c2=y%W;return Math.abs(r1-r2)+Math.abs(c1-c2)===1;};
+  const ico=m=>m.k==='boss'?a.en:m.k==='z'?'🧟':'🕷️';
+  const draw=()=>{let h='';for(let i=0;i<W*H;i++){const m=mobAt(i);let inner='';
+      if(i===me)inner=`<span class="mme">${a.me}</span><span class="mface f${face}">▲</span>`;
+      else if(m)inner=`<span class="mmob">${ico(m)}</span>${m.k!=='s'?`<span class="mhp"><i style="width:${m.hp/m.max*100}%"></i></span>`:''}`;
+      h+=`<div class="${['g','dt','st','wd','or'][T[i]]}${CR.get(i)?' ck':''}${flash.has(i)?' hit':''}${i===me&&hurt?' hurt':''}" data-i="${i}">${inner}</div>`;}
+    const night=Math.min(.55,tick/1500);$('mcw').style.setProperty('--n',night);$('mc').innerHTML=h;flash.clear();hurt=0;
+    a.status(`${'❤️'.repeat(hp)}${'🖤'.repeat(Math.max(0,6-hp))} · 🧱 ${inv} · 💎 ${gems%3}/3 · меч ${SW[dmg-1]} · ⏱ ${Math.max(0,90-Math.floor(tick/10))} с`+(boss?` · бос ${'🟥'.repeat(boss.hp)}`:` · бос прийде через ${Math.max(0,12-Math.floor(tick/10))} с`)+(msg?`<br>${msg}`:''));};
+  const act=()=>{const t=nb(me,face);if(t<0)return;const m=mobAt(t);flash.add(t);
+    if(m){m.hp-=dmg;SND.cap();const kb=nb(t,face);if(m.k!=='boss'&&free(kb))m.i=kb;
+      if(m.hp<=0){mobs=mobs.filter(x=>x!==m);kills++;if(m===boss){draw();return a.end('win','👑 Бос переможений! Кубічний світ врятовано!');}
+        if(Math.random()<.3){hp=Math.min(6,hp+1);msg='🍗 Монстр залишив їжу: +1 ❤️';}else msg=`💥 Монстрів переможено: ${kills}`;}}
+    else if(T[t]){const hard=T[t]===2||T[t]===4;if(hard&&!CR.get(t)){CR.set(t,1);SND.move();}
+      else{const k=T[t];T[t]=0;CR.delete(t);inv++;SND.boom();
+        if(k===4){gems++;if(gems%3===0&&dmg<4){dmg++;msg=`✨ Новий меч ${SW[dmg-1]}! Шкода: ${dmg}`;SND.ach();}else msg=`💎 Кристал! ${gems%3}/3 до нового меча`;}
+        else if(k===3&&Math.random()<.4){hp=Math.min(6,hp+1);msg='🍎 З дерева впало яблуко: +1 ❤️';}}}
+    draw();};
+  const build=()=>{const t=nb(me,face);if(!free(t))return;if(!inv){msg='🧱 Немає блоків — накопай!';return draw();}inv--;T[t]=1;SND.move();draw();};
+  a.onKey(k=>{if(k==='F')return act();if(k==='E')return build();if(!D[k])return;face=k;const t=nb(me,face);if(free(t)){me=t;SND.move();}draw();});
+  $('arcStage').onclick=e=>{const el=e.target.closest('[data-i]');if(!el||!arc||arc.over)return;const i=+el.dataset.i;
+    if(i===me)return build();if(!adj(i,me))return;const k=i-me===-1?'L':i-me===1?'R':i<me?'U':'D';face=k;if(free(i)){me=i;SND.move();draw();}else act();};
+  a.stage.innerHTML='<div class="mcw" id="mcw"><div class="mc" id="mc"></div></div>';
+  a.every(100,()=>{tick++;
+    if(tick===120){boss=spawn('boss');msg='⚠️ Прийшов БОС! Він ламає блоки на шляху.';SND.check();}
+    if(tick%40===0&&mobs.length<6)spawn(Math.random()<.6?'z':'s');
+    const dm=dist();
+    for(const m of mobs){const sp=m.k==='s'?4:m.k==='boss'?6:8;if((m.t=(m.t||0)+1)%sp)continue;
+      if(adj(m.i,me)){const d=m.k==='boss'?2:1;hp-=d;hurt=1;SND.boom();msg=`😖 ${m.k==='boss'?'Бос':m.k==='z'?'Зомбі':'Павук'} б’є! −${d} ❤️`;if(hp<=0){hp=0;draw();return a.end('lose','💀 Тебе подолали монстри кубічного світу…');}continue;}
+      let best=-1,bv=1e9;
+      for(const k in D){const t=nb(m.i,k);if(t<0||t===me||mobAt(t))continue;
+        const r1=t/W|0,c1=t%W,man=Math.abs(r1-(me/W|0))+Math.abs(c1-me%W);
+        let v=dm.has(t)&&T[t]===0?dm.get(t):man+(T[t]?(m.k==='s'?1:m.k==='boss'?2:50):20);
+        if(v<bv){bv=v;best=t;}}
+      if(best<0)continue;
+      if(T[best]&&m.k==='boss'){T[best]=0;CR.delete(best);flash.add(best);continue;}
+      if(T[best]&&m.k!=='s')continue;
+      m.i=best;}
+    if(tick>=900){draw();return a.end('draw','🌅 Світанок! Бос утік у печеру. Нічия.');}
+    if(tick%2===0)draw();});
+  a.pad([['L','⬅️'],['U','⬆️'],['D','⬇️'],['R','➡️'],['F','⛏ Бити'],['E','🧱 Блок']]);
+  msg='Копай блоки ⛏, будуй стіни 🧱, шукай 💎! Тап по собі — поставити блок.';draw();
 }};
 
 ARC.penalty={title:'⚽ Пенальті',sub:'По 5 ударів. Коли б’єш ти — обери кут. Коли ти на воротах — вгадай, куди полетить м’яч, і стрибай туди!',
