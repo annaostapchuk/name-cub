@@ -210,6 +210,41 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .dgrid .sq.cap::after{border-color:rgba(255,90,140,.8)}
 .dgrid .rock{font-size:.8em}
 .card.duel .bubble{text-align:left}
+/* ---------- портали з міні-іграми ---------- */
+.card.arc{max-width:440px;width:100%;background:radial-gradient(circle at 25% 15%,#1f4a6e,#0b1420 70%);border:1px solid #3a86ff}
+#arcModal.arc-chase .card{background:radial-gradient(circle at 25% 15%,#5a1f2a,#120a0d 70%);border-color:#ff3b6b}
+#arcModal.arc-shoot .card{background:radial-gradient(circle at 25% 15%,#4a3a12,#14100a 70%);border-color:#ffd23f}
+#arcModal.arc-hide .card{background:radial-gradient(circle at 25% 15%,#1f5a2a,#0a140c 70%);border-color:#2ecc71}
+#arcModal.arc-penalty .card{background:radial-gradient(circle at 25% 15%,#1f5a3a,#0a1410 70%);border-color:#7dff9a}
+#arcStatus{margin-top:10px;text-align:center;font-size:14px;min-height:2.6em}
+.arcPad{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.arcPad button{min-width:64px;font-size:20px;padding:10px 14px;background:var(--panel2)}
+.arcPad button:active{transform:scale(.94)}
+.agrid{--w:min(80vw,330px);display:grid;gap:4px;width:var(--w);margin:12px auto 0;user-select:none}
+.agrid.g4{grid-template-columns:repeat(4,1fr)}.agrid.g5{grid-template-columns:repeat(5,1fr)}
+.agrid .ac{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w) / 6);cursor:pointer;background:rgba(255,255,255,.08);position:relative;transition:background .15s}
+.agrid.g5 .ac{font-size:calc(var(--w) / 7.5)}
+.agrid .ac.win{background:#3a2a12;box-shadow:inset 0 0 0 3px #8b5a2b}
+.agrid .ac.up{background:#6b4a1a;animation:popup .18s ease-out}
+.agrid .ac.seen{background:rgba(255,255,255,.18)}
+.agrid .ac.mine{box-shadow:inset 0 0 0 3px #ffd23f}
+.agrid .pc{font-size:1em}
+@keyframes popup{from{transform:scale(.6)}to{transform:scale(1)}}
+.road{--w:min(72vw,270px);display:grid;grid-template-columns:repeat(3,1fr);width:var(--w);margin:12px auto 0;background:#3a3d44;border-left:5px solid #ddd;border-right:5px solid #ddd;position:relative;border-radius:6px;overflow:hidden;
+  background-image:linear-gradient(90deg,transparent calc(33.3% - 2px),#ffd23f88 calc(33.3% - 2px),#ffd23f88 calc(33.3% + 2px),transparent calc(33.3% + 2px),transparent calc(66.6% - 2px),#ffd23f88 calc(66.6% - 2px),#ffd23f88 calc(66.6% + 2px),transparent calc(66.6% + 2px))}
+.road .rc{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w) / 5)}
+.road .car{display:flex;flex-direction:column;align-items:center;line-height:.9;font-size:.8em}
+.road .rider{font-size:.6em}
+.road .police{grid-column:1/-1;text-align:center;font-size:calc(var(--w) / 7);padding:calc((3 - var(--g)) * 0px) 0 4px;opacity:calc(.35 + (3 - var(--g)) * .25)}
+.maze{--n:11;--w:min(84vw,330px);display:grid;grid-template-columns:repeat(var(--n),1fr);width:var(--w);margin:12px auto 0;border-radius:6px;overflow:hidden;user-select:none}
+.maze div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w) / 13)}
+.maze .w{background:#2b5d34}.maze .f{background:#d9c79a}.maze .trail{background:#ecdcb0}
+.maze .pc{font-size:1em}
+.goal{display:grid;grid-template-columns:repeat(3,1fr);width:min(80vw,320px);height:110px;margin:14px auto 0;border:6px solid #fff;border-bottom:none;border-radius:6px 6px 0 0;background:repeating-linear-gradient(45deg,#ffffff22 0 6px,transparent 6px 14px)}
+.goal .gz{display:flex;align-items:center;justify-content:center;font-size:42px;cursor:pointer;position:relative}
+.goal .gz:hover{background:#ffffff14}
+.goal .kp{font-size:46px}.goal .bl{position:absolute;font-size:30px;animation:popup .25s}
+.pitch{width:min(80vw,320px);height:26px;margin:0 auto;background:#2e7d32;border-radius:0 0 8px 8px}
 /* ---------- досягнення, тости, конфеті ---------- */
 #toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px);pointer-events:none}
 .toast{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#5a4a14,#2a2c33);border:1px solid #ffd23f;border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:13px;animation:tin .35s ease-out}
@@ -366,6 +401,13 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 </div></div>
 <div class="modal" id="achModal"><div class="card ach"><h2>🏆 Досягнення</h2><div class="dsub" id="achCount"></div><div class="achList" id="achList"></div><button class="main" id="achClose" style="width:100%;margin-top:12px">Закрити</button></div></div>
 <div id="toasts"></div>
+<div class="modal" id="arcModal"><div class="card arc">
+  <h2 id="arcTitle"></h2><div class="dsub" id="arcSub"></div>
+  <div id="arcStage"></div>
+  <div class="status" id="arcStatus"></div>
+  <div class="arcPad" id="arcPad"></div>
+  <button class="main" id="arcDone" style="width:100%;margin-top:10px">Повернутися на дошку</button>
+</div></div>
 <div class="modal" id="mergeModal"><div class="card"><h2>🔗 Фігури злилися!</h2><p>Що дати новій фігурі? Обери категорію — а предмет випаде випадково 🎁</p><div class="mchoice" id="mergeBtns"></div><div id="mergeRes"></div></div></div>
 <div class="modal" id="promoModal"><div class="card"><h2>Перетворити пішака на…</h2><div class="promo" id="promoBtns"></div></div></div>
 <div class="modal" id="endModal"><div class="card"><h2 id="endTitle"></h2><p id="endText"></p>
@@ -424,7 +466,7 @@ const ITEMS={
   dino:{toy:1,kill:1,em:'🦖',name:'Динозаврик',inst:'динозавриком',rl:4,desc:'Іграшковий ті-рекс вистрибує вперед і з’їдає всі ворожі фігури в ряду перед тобою (3 клітинки). Ням! 🦖'},
   rocket:{toy:1,kill:1,em:'🚀',name:'Ракетка',inst:'ракеткою',rl:3,desc:'Іграшкова ракета летить прямо вперед або навскіс уперед і збиває першу фігуру на шляху.'},
   darts:{toy:1,kill:1,em:'🎯',name:'Дартс',inst:'дартсом',rl:2,desc:'Дротик перелітає через усе і влучає в будь-яку ворожу фігуру на відстані до 2 клітинок.'},
-  portal:{toy:1,portal:1,em:'🌀',name:'Портал',inst:'порталом',rl:2,desc:'Відкриває портал у будь-якому з 8 напрямків: ОБИДВІ фігури летять в інший всесвіт на дуель 5×5! Переможець повертається на дошку, переможений зникає. Нічия — космос забирає обох 🌌'},
+  portal:{toy:1,portal:1,em:'🌀',name:'Портал «Дуель»',inst:'порталом «Дуель»',rl:2,desc:'Відкриває портал у будь-якому з 8 напрямків: ОБИДВІ фігури летять в інший всесвіт на дуель 5×5! Переможець повертається на дошку, переможений зникає. Нічия — космос забирає обох 🌌'},
   bow:{name:'Лук',inst:'луком',rl:1,desc:'Стріла летить у будь-якому з 8 напрямків на відстань до 3 клітинок і влучає в першу фігуру.'},
   sniper:{name:'Снайперка',inst:'снайперкою',rl:3,desc:'Б’є прямо вперед на будь-яку відстань і ПРОСТРІЛЮЄ крізь свої фігури — влучає в першого ворога.'},
   trident:{name:'Тризуб',inst:'тризубом',rl:2,desc:'Три зубці б’ють уперед і навскіс уперед на 2 клітинки — по ворогу на кожному зубці.'},
@@ -732,6 +774,13 @@ for(const line of ITEMS3.split('\n')){
   if(cat!=='W')Object.assign(it,{toy:1,kill:cat==='K'?1:0,em,e:ee,he});
   ITEMS[id]=it;
 }
+for(const [id,em,name,inst,pg,game,desc] of [
+  ['pchase','🚨','Портал «Погоня»','порталом «Погоня»','r:O','chase','Б’є по прямих, як тура, у першу ворожу фігуру. Ти опиняєшся за кермом, а за тобою женеться поліція 🚓! Ухиляйся від перешкод 20 секунд — і повертаєшся переможцем.'],
+  ['pshoot','🕹️','Портал «Стрілялка»','порталом «Стрілялка»','r:D','shoot','Б’є по діагоналях, як слон. Обидві фігури потрапляють у тир-дуель: хто за 20 секунд влучить більше разів — той і повертається.'],
+  ['phide','🙈','Портал «Хованки»','порталом «Хованки»','j:KN','hide','Стрибає ходом коня. Гра в хованки: спершу ти шукаєш ворога з підказками «гаряче-холодно», потім ховаєшся сам.'],
+  ['pmaze','🧭','Портал «Лабіринт»','порталом «Лабіринт»','j:R2','maze','Влучає в будь-якого ворога на відстані до 2. Тебе закидає в лабіринт: добіжи до виходу 🚪, поки ворожа фігура тебе не спіймала!'],
+  ['ppen','🥅','Портал «Пенальті»','порталом «Пенальті»','r:F3','penalty','Б’є вперед і навскіс уперед. Серія пенальті: 5 ударів ти, 5 — суперник. Більше голів — повертаєшся на дошку ⚽']])
+  ITEMS[id]={toy:1,portal:1,em,ico:em,name,inst,rl:2,pg:parseSpec(pg),game,desc,snd:'portal'};
 // автоматична перезарядка: що більше може зачепити — то довше
 for(const [id,it] of Object.entries(ITEMS))if(it.auto){
   const gr=genGroups(it.g,27,'w',q=>1),mx=Math.max(1,...gr.map(x=>x.hits.length));
@@ -857,7 +906,8 @@ function toyEffect(it,sq,side,cell){
   }
   return out;
 }
-const shotsFor=(it,sq,side,cell)=>ITEMS[it].g?(ITEMS[it].toy?genToy(it,sq,side,cell):genGroups(ITEMS[it].g,sq,side,cell)):ITEMS[it].toy?toyEffect(it,sq,side,cell):itemShots(it,sq,side,cell);
+const portalShots=(it,sq,side,cell)=>genGroups(ITEMS[it].pg,sq,side,cell).map(x=>x.hits.length?{hits:[x.hits[0]],path:x.path,end:x.hits[0],ops:[['rm',x.hits[0]],['rm',sq]]}:{hits:[],path:x.path,end:-1,ops:[]});
+const shotsFor=(it,sq,side,cell)=>ITEMS[it].pg?portalShots(it,sq,side,cell):ITEMS[it].g?(ITEMS[it].toy?genToy(it,sq,side,cell):genGroups(ITEMS[it].g,sq,side,cell)):ITEMS[it].toy?toyEffect(it,sq,side,cell):itemShots(it,sq,side,cell);
 function genShots(sq,side,ms){
   const it=itemId(board[sq]);
   for(const sh of shotsFor(it,sq,side,boardCell(side)))
@@ -1499,8 +1549,8 @@ async function gameShot(m){
   const meP=board[m.f],enP=board[m.t];
   try{fxCtx={fx:'gfx',wrap:'boardWrap',flip:flipped};await fire({w:m.w,from:m.f,hits:m.hits,end:m.end,ops:m.ops});}
   finally{fxCtx=LABFX;}
-  if(m.w==='portal'){
-    const result=await startDuel({meMask:meP&63,meSide:sideOf(meP),enMask:enP&63,enSide:sideOf(enP),two:mode==='2p'});
+  if(ITEMS[m.w].portal){
+    const result=await startPortal(m.w,{meMask:meP&63,meSide:sideOf(meP),enMask:enP&63,enSide:sideOf(enP),two:mode==='2p'});
     let m2={...m,duel:result};
     if(result==='win')m2.ops=[['rm',m.t]];
     else if(result==='lose')m2.ops=[['rm',m.f]];
@@ -1588,7 +1638,7 @@ $('fromHere').onclick=()=>{
   if(mode==='bot'&&turn!==player)botMove();
 };
 document.addEventListener('keydown',e=>{
-  if(!$('game').classList.contains('on')||e.target.tagName==='SELECT')return;
+  if(!$('game').classList.contains('on')||e.target.tagName==='SELECT'||$('arcModal').classList.contains('show'))return;
   if(e.key==='ArrowLeft'){goTo(stack.length-1);e.preventDefault();}
   if(e.key==='ArrowRight'){goTo(stack.length+1);e.preventDefault();}
 });
@@ -1646,9 +1696,9 @@ flame:'<svg viewBox="0 0 64 64"><rect x="4" y="30" width="34" height="9" rx="3" 
 };
 initItems3();
 for(const [id,it] of Object.entries(ITEMS))if(it.ico&&!ICON[id])ICON[id]=`<span class="emo">${it.ico}</span>`;
-const ITEM_ORDER=['ak','shotgun','bazooka','flame','laser','rifle','cannon','grenade','bow','sniper','trident','dynamite','lightning','sword','dagger','water','yoyo','slime','teddy','boomerang','popper','magnet','fan','banana','bubbles','wand','dino','rocket','darts','portal'].concat(Object.keys(ITEMS).filter(k=>ITEMS[k].g));
+const ITEM_ORDER=['ak','shotgun','bazooka','flame','laser','rifle','cannon','grenade','bow','sniper','trident','dynamite','lightning','sword','dagger','water','yoyo','slime','teddy','boomerang','popper','magnet','fan','banana','bubbles','wand','dino','rocket','darts','portal'].concat(Object.keys(ITEMS).filter(k=>ITEMS[k].g),Object.keys(ITEMS).filter(k=>ITEMS[k].pg));
 const WEAPONS=ITEM_ORDER.filter(i=>!ITEMS[i].toy),TOYS=ITEM_ORDER.filter(i=>ITEMS[i].toy);
-const GRPS=[['w','🔫 Зброя',WEAPONS],['t','🧸 Іграшки',TOYS.filter(i=>!ITEMS[i].kill&&!ITEMS[i].portal)],['k','💀 Вбивають',TOYS.filter(i=>ITEMS[i].kill)],['p','🌀 Портал',['portal']]];
+const GRPS=[['w','🔫 Зброя',WEAPONS],['t','🧸 Іграшки',TOYS.filter(i=>!ITEMS[i].kill&&!ITEMS[i].portal)],['k','💀 Вбивають',TOYS.filter(i=>ITEMS[i].kill)],['p','🌀 Портали',TOYS.filter(i=>ITEMS[i].portal)]];
 const grpOf=id=>GRPS.find(g=>g[2].includes(id))[0];
 // «рідна» зброя фігури: як вона ходить
 function weaponsOf(k){const w=[];if((k&B)&&(k&R))w.push('laser');else{if(k&B)w.push('rifle');if(k&R)w.push('cannon');}if(k&N)w.push('grenade');if(k&W)w.push('sword');if(k&P)w.push('dagger');return w;}
@@ -1800,7 +1850,7 @@ async function toyFx(shot,x0,y0,proj,dist,beam){
     await anim(260+dist(h)*.7,t=>place(e,x0+(x1-x0)*t,y0+(y1-y0)*t,`rotate(${ang}rad)`));e.remove();await boom(h);
   } else if(w==='darts'){
     await proj('dart',shot.hits[0],150+dist(shot.hits[0])*.5);await popEmo(shot.hits[0],'🎯');
-  } else if(w==='portal'){
+  } else if(ITEMS[w].portal){
     const me=shot.from??lab.sq,h=shot.hits[0];
     await proj('blob portalb',h,200+dist(h)*.5);
     const bd=fxCtx===LABFX?'labBoard':'board';
@@ -1837,9 +1887,9 @@ async function runFire(shots,duelOk){
   lab.busy=true;
   try{
     await Promise.all(shots.map(fire));
-    if(duelOk&&shots[0].w==='portal'){
+    if(duelOk&&ITEMS[shots[0].w].portal){
       const t=shots[0].hits[0];
-      const res=await startDuel({meMask:labNorm(labMask()),meSide:'w',enMask:P,enSide:'b',two:false});
+      const res=await startPortal(shots[0].w,{meMask:labNorm(labMask()),meSide:'w',enMask:P,enSide:'b',two:false});
       if(res==='lose')lab.blocks.add(t);
       lab.note=res==='win'?'🏆 Перемога в іншому всесвіті! Твоя фігура повернулася, мішень — ні.':res==='lose'?'💀 Програш у іншому всесвіті… У грі твоя фігура зникла б, а мішень повернулася б. Тут лабораторія, тож усі живі 😄':'🌌 Нічия в космосі: у грі обидві фігури залишилися б там назавжди.';
     }
@@ -2042,6 +2092,134 @@ function dBot(){
   for(const t of ms){const v=-dSearch(dApplyTo(st,'en',t),'me',depth-1)+Math.random()*.5;if(v>bv){bv=v;best=t;}}
   return best;
 }
+// ===================== ПОРТАЛИ: МІНІ-ІГРИ =====================
+const startPortal=(w,o)=>ITEMS[w].game?startArcade(ITEMS[w].game,o):startDuel(o);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const ARCRES={win:'🏆 Перемога! Твоя фігура повертається на дошку, а ворожа зникає.',lose:'💀 Поразка… На дошку повертається ворожа фігура, а твоя зникає.',draw:'🤝 Нічия — обидві фігури лишаються в тому світі.'};
+let arc=null;const ARC={};
+function startArcade(kind,o){return new Promise(res=>{
+  const G=ARC[kind];arc={kind,res,over:null,timers:[],key:null};
+  $('arcModal').className='modal show arc-'+kind;
+  $('arcTitle').textContent=G.title;$('arcSub').textContent=G.sub;
+  $('arcStage').innerHTML='';$('arcStage').onclick=null;$('arcPad').innerHTML='';$('arcDone').style.display='none';$('arcStatus').textContent='';
+  const api={stage:$('arcStage'),me:pieceHTML(col(o.meSide)|o.meMask),en:pieceHTML(col(o.enSide)|o.enMask),
+    status:t=>{if(!arc.over)$('arcStatus').innerHTML=t;},
+    pad:b=>{$('arcPad').innerHTML=b.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');},
+    every:(ms,fn)=>{arc.timers.push(setInterval(()=>{if(!arc.over)fn();},ms));},
+    after:(ms,fn)=>{arc.timers.push(setTimeout(()=>{if(arc&&!arc.over)fn();},ms));},
+    onKey:fn=>{arc.key=fn;},
+    end:(r,why)=>{if(arc.over)return;arc.over=r;arc.timers.forEach(t=>{clearInterval(t);clearTimeout(t);});
+      (r==='win'?SND.win:r==='lose'?SND.lose:SND.ach)();if(r==='win')celebrate();
+      $('arcStatus').innerHTML=(why?'<b>'+why+'</b><br>':'')+ARCRES[r];$('arcPad').innerHTML='';$('arcDone').style.display='';}};
+  G.start(api);
+});}
+$('arcPad').onclick=e=>{const b=e.target.closest('button');if(b&&arc&&arc.key&&!arc.over)arc.key(b.dataset.k);};
+document.addEventListener('keydown',e=>{if(!arc||arc.over||!$('arcModal').classList.contains('show'))return;const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key];if(k&&arc.key){e.preventDefault();arc.key(k);}});
+$('arcDone').onclick=()=>{$('arcModal').classList.remove('show');const r=arc.res,v=arc.over;arc=null;r(v);};
+
+ARC.chase={title:'🚨 Погоня з поліцією',sub:'Ти втікаєш на машині! Перемикай смуги ⬅️ ➡️ (стрілки, кнопки або тап по дорозі). Протримайся 20 секунд — і ти вільний. ⭐ додає відриву. Три аварії — і поліція тебе спіймала!',
+start(a){
+  const ROWS=8;let lane=1,obs=[],gap=3,left=20,tick=0;
+  a.stage.innerHTML='<div class="road" id="road"></div>';
+  const draw=()=>{let h='';for(let r=0;r<ROWS;r++)for(let c=0;c<3;c++){const o=obs.find(x=>x.r===r&&x.c===c);let inner=o?o.e:'';
+      if(r===ROWS-1&&c===lane)inner=`<span class="car">${a.me}<span class="rider">🚘</span></span>`;h+=`<div class="rc">${inner}</div>`;}
+    h+=`<div class="police" style="--g:${gap}">🚓${gap<=1?'🚨':''}</div>`;$('road').innerHTML=h;
+    a.status(`⏱ ${left} с · відрив від поліції: ${'🟩'.repeat(Math.max(0,gap))}${'⬛'.repeat(3-Math.max(0,gap))}`);};
+  const check=()=>{const o=obs.find(x=>x.r===ROWS-1&&x.c===lane);if(!o)return;obs=obs.filter(x=>x!==o);
+    if(o.e==='⭐'){gap=Math.min(3,gap+1);SND.ach();}else{gap--;SND.boom();if(gap<=0){draw();a.end('lose','🚓 Поліція тебе наздогнала!');}}};
+  a.onKey(k=>{if(k==='L'&&lane>0)lane--;if(k==='R'&&lane<2)lane++;check();if(!arc.over)draw();});
+  a.stage.onclick=e=>{const r=$('road').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;arc.key&&!arc.over&&arc.key(x<.5?'L':'R');};
+  a.every(250,()=>{obs.forEach(o=>o.r++);obs=obs.filter(o=>o.r<ROWS);check();if(arc.over)return;
+    if(tick%2===0){const c=Math.floor(Math.random()*3);obs.push({r:0,c,e:Math.random()<.13?'⭐':pick(['🚧','🚗','🛢️','🚙','🪨'])});
+      if(Math.random()<.25+Math.min(.35,tick/150))obs.push({r:0,c:(c+1+Math.floor(Math.random()*2))%3,e:pick(['🚧','🚗','🚕'])});}
+    tick++;draw();});
+  a.every(1000,()=>{left--;if(left<=0){draw();a.end('win','💨 Ти відірвався від поліції!');}else draw();});
+  a.pad([['L','⬅️'],['R','➡️']]);draw();
+}};
+
+ARC.shoot={title:'🎯 Стрілялка',sub:'Тир-дуель! Тисни на ворожі фігури, щойно вони визирають з віконець. ⭐ дає +2, а 💣 не чіпай (−2). У кого за 20 секунд більше влучань — той і переміг.',
+start(a){
+  let me=0,bot=0,left=20;const cells=Array(12).fill(null);
+  a.stage.innerHTML='<div class="agrid g4" id="tir">'+cells.map((_,i)=>`<div class="ac win" data-i="${i}"></div>`).join('')+'</div>';
+  const draw=()=>{document.querySelectorAll('#tir .ac').forEach((el,i)=>{const c=cells[i];el.innerHTML=c?(c.t==='en'?a.en:c.t==='bomb'?'💣':'⭐'):'';el.classList.toggle('up',!!c);});
+    a.status(`Ти: <b>${me}</b> · Суперник: <b>${bot}</b> · ⏱ ${left} с`);};
+  a.every(520,()=>{const free=cells.map((c,i)=>c?-1:i).filter(i=>i>=0);if(!free.length)return;const i=pick(free),r=Math.random(),c={t:r<.2?'bomb':r<.3?'star':'en'};
+    cells[i]=c;draw();a.after(950,()=>{if(cells[i]===c){cells[i]=null;draw();}});});
+  a.every(650,()=>{if(Math.random()<.48){bot++;draw();}});
+  a.every(1000,()=>{left--;if(left<=0){draw();a.end(me>bot?'win':me<bot?'lose':'draw',`Рахунок ${me} : ${bot}`);}else draw();});
+  $('tir').onclick=e=>{const el=e.target.closest('.ac');if(!el||arc.over)return;const i=+el.dataset.i,c=cells[i];if(!c)return;cells[i]=null;
+    if(c.t==='en'){me++;SND.shot('rifle');}else if(c.t==='star'){me+=2;SND.ach();}else{me=Math.max(0,me-2);SND.boom();}draw();};
+  draw();
+}};
+
+ARC.hide={title:'🙈 Хованки',sub:'Раунд 1: ворог сховався — знайди його за 4 спроби (🔥 гаряче — поруч, ♨️ тепло — через клітинку, 🧊 холодно — далеко). Раунд 2: ховаєшся ти, а ворог шукає!',
+start(a){
+  const SP=['🌳','🏠','📦','🛢️','⛺','🪴','🗑️','🚗','🌲','🛖','🧺','🪵','🌻','🎪','🚜','🏕️','🗿','🪣','🛒','🌴','🧸','🎁','🏚️','🚐','🌵'];
+  let round=1,tries=4,me=0,bot=0,hideAt=Math.floor(Math.random()*25),guessed=new Map(),myHide=-1,busy=false;
+  a.stage.innerHTML='<div class="agrid g5" id="hide"></div>';
+  const dist=(x,y)=>Math.max(Math.abs((x/5|0)-(y/5|0)),Math.abs(x%5-y%5));
+  const hint=d=>d<=1?'🔥':d===2?'♨️':'🧊',HW={'🔥':'🔥 Гаряче!','♨️':'♨️ Тепло…','🧊':'🧊 Холодно'};
+  const draw=reveal=>{$('hide').innerHTML=SP.map((e,i)=>{let inner=e,cls='ac';if(guessed.has(i)){inner=guessed.get(i);cls+=' seen';}
+    if(reveal&&i===hideAt)inner=round===1?a.en:a.me;if(round===2&&i===myHide){cls+=' mine';if(!guessed.has(i))inner=a.me;}return `<div class="${cls}" data-i="${i}">${inner}</div>`;}).join('');};
+  const finish=why=>{a.status(why);a.after(1400,()=>a.end(me>bot?'win':me<bot?'lose':'draw',`${why} Рахунок ${me} : ${bot}`));};
+  const startR2=()=>{round=2;guessed=new Map();busy=false;draw();a.status('Раунд 2: натисни, де сховатися 🙈');};
+  const botSeek=()=>{let left=4,cand=[...Array(25).keys()].filter(x=>x!==-1);
+    const go=()=>{if(left===0){draw(true);return finish('😎 Тебе так і не знайшли!');}left--;
+      const pool=cand.filter(x=>!guessed.has(x)),all=[...Array(25).keys()].filter(x=>!guessed.has(x));
+      const g=Math.random()<.6&&pool.length?pick(pool):pick(all);
+      if(g===myHide){bot=1;guessed.set(g,'😱');draw();return finish('😱 Ворог тебе знайшов!');}
+      const h=hint(dist(g,myHide));guessed.set(g,h);cand=cand.filter(x=>x!==g&&hint(dist(g,x))===h);SND.move();draw();
+      a.status(`Ворог зазирнув у ${SP[g]}… ${HW[h]} (лишилось спроб: ${left})`);a.after(1000,go);};
+    a.after(900,go);};
+  $('hide').onclick=e=>{const el=e.target.closest('.ac');if(!el||arc.over||busy)return;const i=+el.dataset.i;
+    if(round===1){if(guessed.has(i))return;tries--;
+      if(i===hideAt){me=1;guessed.set(i,a.en);SND.ach();draw();busy=true;a.status('🎉 Знайшов! Ворог сидів тут.');a.after(1400,startR2);return;}
+      guessed.set(i,hint(dist(i,hideAt)));SND.move();draw();
+      if(tries===0){busy=true;draw(true);a.status('😅 Не знайшов! Ворог ховався тут.');a.after(1600,startR2);}
+      else a.status(`${HW[guessed.get(i)]} Спроб: ${tries}`);}
+    else if(myHide<0){myHide=i;busy=true;draw();a.status('🤫 Тихо… Ворог шукає!');botSeek();}};
+  draw();a.status('Раунд 1: ти шукаєш. Спроб: 4');
+}};
+
+ARC.maze={title:'🧭 Лабіринт',sub:'Добіжи до виходу 🚪, поки ворожа фігура тебе не спіймала! Рухайся стрілками, кнопками або тапом по сусідній клітинці. Ворог повільніший — але не дуже.',
+start(a){
+  const N=11,wall=Array(N*N).fill(1);
+  const carve=(x,y)=>{wall[y*N+x]=0;for(const [dx,dy] of shuffle([[2,0],[-2,0],[0,2],[0,-2]])){const nx=x+dx,ny=y+dy;if(nx>0&&nx<N-1&&ny>0&&ny<N-1&&wall[ny*N+nx]){wall[(y+dy/2)*N+x+dx/2]=0;carve(nx,ny);}}};
+  carve(1,N-2);
+  for(let k=0;k<12;k++){const x=1+Math.floor(Math.random()*(N-2)),y=1+Math.floor(Math.random()*(N-2));if((x+y)%2===1)wall[y*N+x]=0;}
+  let me=(N-2)*N+1,en=N+1,exit=N+N-2,moves=0;const trail=new Set([me]);
+  const step=(from,to)=>{const prev=new Map([[to,-1]]),q=[to];while(q.length){const c=q.shift();if(c===from)break;for(const d of [1,-1,N,-N]){const t=c+d;if(!wall[t]&&!prev.has(t)){prev.set(t,c);q.push(t);}}}return prev.has(from)?prev.get(from):from;};
+  a.stage.innerHTML='<div class="maze" id="mz"></div>';
+  const draw=()=>{$('mz').innerHTML=wall.map((w,i)=>`<div class="${w?'w':trail.has(i)?'trail':'f'}" data-i="${i}">${i===me?a.me:i===en?a.en:i===exit?'🚪':''}</div>`).join('');};
+  const status=()=>a.status(moves<3?`Ворог рахує до трьох… ${3-moves}`:'Біжи до 🚪!');
+  a.onKey(k=>{const t=me+{L:-1,R:1,U:-N,D:N}[k];if(wall[t])return;me=t;trail.add(me);moves++;SND.move();
+    if(me===en){draw();return a.end('lose','👾 Тебе спіймали!');}
+    if(me===exit){draw();return a.end('win','🚪 Ти вибрався з лабіринту!');}
+    if(moves>=3&&moves%3!==0)en=step(en,me);
+    if(en===me){draw();return a.end('lose','👾 Тебе спіймали!');}
+    draw();status();});
+  $('mz').onclick=e=>{const el=e.target.closest('[data-i]');if(!el||!arc.key||arc.over)return;const i=+el.dataset.i,d=i-me;const k={'-1':'L','1':'R'}[d]||(d===-N?'U':d===N?'D':null);if(k)arc.key(k);};
+  a.pad([['L','⬅️'],['U','⬆️'],['D','⬇️'],['R','➡️']]);draw();status();
+}};
+
+ARC.penalty={title:'⚽ Пенальті',sub:'По 5 ударів. Коли б’єш ти — обери кут. Коли ти на воротах — вгадай, куди полетить м’яч, і стрибай туди!',
+start(a){
+  let round=0,me=0,bot=0,phase='shoot',busy=false;
+  a.stage.innerHTML='<div class="goal" id="goal"><div class="gz" data-z="0"></div><div class="gz" data-z="1"></div><div class="gz" data-z="2"></div></div><div class="pitch"></div>';
+  const show=(keeper,ball,kp)=>{document.querySelectorAll('#goal .gz').forEach((el,i)=>{el.innerHTML=(i===keeper?`<span class="kp">${kp}</span>`:'')+(i===ball?'<span class="bl">⚽</span>':'');});};
+  const status=()=>a.status(`${phase==='shoot'?'⚽ Ти б’єш — обери кут':'🧤 Ти на воротах — куди стрибнеш?'} · раунд ${round+1} з 5 · Ти <b>${me}</b> : <b>${bot}</b> суперник`);
+  a.onKey(k=>{const z={L:0,U:1,R:2,'0':0,'1':1,'2':2}[k];if(z==null||busy)return;busy=true;
+    if(phase==='shoot'){const kp=Math.floor(Math.random()*3),goal=kp!==z;show(kp,z,a.en);if(goal)me++;(goal?SND.ach:SND.cap)();
+      a.status(goal?'⚽ ГОЛ!':'🧤 Воротар відбив!');a.after(1100,()=>{phase='save';busy=false;show(1,-1,a.me);status();});}
+    else{const sh=Math.floor(Math.random()*3),goal=sh!==z;show(z,sh,a.me);if(goal)bot++;(goal?SND.boom:SND.ach)();
+      a.status(goal?'😩 Пропустив…':'🧤 СЕЙВ!');
+      a.after(1100,()=>{round++;phase='shoot';busy=false;
+        if(round>=5||me>bot+(5-round)||bot>me+(5-round))return a.end(me>bot?'win':me<bot?'lose':'draw',`Рахунок ${me} : ${bot}`);
+        show(1,-1,a.en);status();});}});
+  $('goal').onclick=e=>{const el=e.target.closest('.gz');if(el&&arc.key&&!arc.over)arc.key(el.dataset.z);};
+  a.pad([['0','↖️ Ліво'],['1','⬆️ Центр'],['2','↗️ Право']]);show(1,-1,a.en);status();
+}};
+
 function startDuel(o){
   return new Promise(res=>{
     const rocks=new Set();
