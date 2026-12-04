@@ -1429,10 +1429,11 @@ function render(){
   const vw=viewing();
   const canAct=!thinking&&isHuman(turn)&&(vw||!gameOver);
   currentLegal=canAct?legalMoves(turn):[];
-  const shootSel=shootMode&&selected!==null&&(board[selected]&GUN);
-  const targets=selected!==null?currentLegal.filter(m=>m.f===selected&&!!m.sh===!!shootSel):[];
+  const armedSel=selected!==null&&(board[selected]&GUN)&&sideOf(board[selected])===turn;
+  const shootSel=shootMode&&armedSel;
+  const targets=selected!==null?currentLegal.filter(m=>m.f===selected&&!m.sh&&!shootSel):[];
   const aimSet=new Set(),zone=new Set();
-  if(shootSel){for(const m of targets)m.hits.forEach(x=>aimSet.add(x));if(reload[turn]===0)for(const sh of shotsFor(itemId(board[selected]),selected,turn,boardCell(turn)))sh.path.forEach(x=>zone.add(x));}
+  if(armedSel){for(const m of currentLegal)if(m.sh&&m.f===selected)m.hits.forEach(x=>aimSet.add(x));if(reload[turn]===0)for(const sh of shotsFor(itemId(board[selected]),selected,turn,boardCell(turn)))sh.path.forEach(x=>zone.add(x));}
   const chkSq=inCheck(turn)?kingSq[turn]:-1;
   const last=stack.length?stack[stack.length-1].m:null;
   let h='';
@@ -1511,7 +1512,9 @@ function renderStatus(){
   else s='Хід бота';
   if(selected!==null&&board[selected]){
     const k=board[selected]&63;
-    if(board[selected]&GUN)sub=reload[turn]>0?`🔄 ${ITEMS[itemId(board[selected])].name} перезаряджається. Поки можна тільки ходити.`:shootMode?'🎯 Червоні приціли — у кого можна вистрілити. Фігура залишиться на місці. Королів зброя не бере: у них бронежилети 🦺':`Ця фігура має ${ITEMS[itemId(board[selected])].name.toLowerCase()}! Увімкни 🎯 стрільбу, щоб стріляти замість ходу.`;
+    if(board[selected]&GUN)sub=reload[turn]>0?`🔄 ${ITEMS[itemId(board[selected])].name} перезаряджається. Поки можна тільки ходити.`:(()=>{const it=ITEMS[itemId(board[selected])],n=currentLegal.filter(m=>m.sh&&m.f===selected).length;
+      if(!n)return `${it.ico||'🎯'} ${it.name}: зараз нікого в прицілі — підійди ближче до ворога. Світла зона показує, куди дістає.`;
+      return `${it.ico||'🎯'} ${it.name}: тисни на червоний приціл 🎯 — і стріляй! Фігура залишиться на місці. (Королів зброя не бере 🦺)`+(shootMode?'':' Якщо на прицілі можна ще й з’їсти фігуру — спершу буде звичайний хід; увімкни «🎯 Стрільба», щоб завжди стріляти.');})();
     else if(look(k).fairy)sub=`Обрано: ${pname(k)} — ${NAMES[norm(k)][1]}`;
     else if(mergeOn&&!(k&(K|P)))sub='Пунктирні кола — фігури, з якими можна злитися 🔗';
   }
@@ -1606,7 +1609,7 @@ function doMove(m,byBot){
       else if(m.cs)say('castle');else if(m.pr)say('promo');else if(Math.random()<.2)say('quiet');
     }
   }
-  if(m.gi&&!over){const it=ITEMS[ITEM_ORDER[m.gi-1]];$('bubble').textContent=byBot?`🤖 Бот злив фігури й дав їм: ${it.ico||'🎯'} ${it.name}! ${it.desc}`:`🔗 Твоя нова фігура отримала: ${it.ico||'🎯'} ${it.name}! ${it.desc}`;}
+  if(m.gi&&!over){const it=ITEMS[ITEM_ORDER[m.gi-1]];$('bubble').textContent=byBot?`🤖 Бот злив фігури й дав їм: ${it.ico||'🎯'} ${it.name}! ${it.desc}`:`🔗 Твоя нова фігура отримала: ${it.ico||'🎯'} ${it.name}! ${it.desc} 👉 Наступного ходу натисни на неї — червоні приціли 🎯 покажуть, куди можна стріляти.`;}
   render();
   if(!over&&mode==='bot'&&turn!==player)botMove();
 }
@@ -1630,8 +1633,10 @@ $('board').addEventListener('click',e=>{
   const p=board[sq];
   if(selected!==null){
     const shootSel=shootMode&&(board[selected]&GUN);
-    if(shootSel){const sh=currentLegal.filter(m=>m.sh&&m.f===selected&&m.hits.includes(sq)).sort((a,b)=>b.hits.length-a.hits.length)[0];if(sh){gameShot(sh);return;}}
+    const sh=(board[selected]&GUN)?currentLegal.filter(m=>m.sh&&m.f===selected&&m.hits.includes(sq)).sort((a,b)=>b.hits.length-a.hits.length)[0]:null;
+    if(sh&&shootSel){gameShot(sh);return;}
     const cands=shootSel?[]:currentLegal.filter(m=>m.f===selected&&m.t===sq&&!m.sh);
+    if(!cands.length&&sh){gameShot(sh);return;}
     if(cands.length){
       if(cands.length>1&&cands[0].pr)askPromo(turn,q=>doMove(cands.find(m=>m.pr===q),false));
       else if(cands[0].mg)askMergeItem(id=>doMove({...cands[0],gi:ITEM_ORDER.indexOf(id)+1},false));
