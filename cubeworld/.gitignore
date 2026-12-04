@@ -1,0 +1,5 @@
+cubeworld
+cubeworld.exe
+*.o
+*.ppu
+cubeworld.sav
