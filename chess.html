@@ -1666,11 +1666,14 @@ async function gameShot(m){
 $('shootBtn').onclick=()=>{shootMode=!shootMode;render();};
 function askMergeItem(cb){
   const box=$('mergeBtns'),res=$('mergeRes');res.innerHTML='';box.style.display='';
+  let swaps=1,prev=null;
+  const show=()=>{box.style.display='';res.innerHTML=swaps?'':`<div class="desc" style="text-align:center;margin-top:8px">🔄 Обміняй на нове — це вже остання спроба!</div>`;};
   box.innerHTML=GRPS.slice(0,3).map(g=>`<button data-g="${g[0]}"><span class="big">${g[1].split(' ')[0]}</span>${g[1].split(' ').slice(1).join(' ')}<small>${g[2].length} на вибір долі</small></button>`).join('');
-  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=GRPS.find(x=>x[0]===b.dataset.g),id=pick(g[2]),it=ITEMS[id];
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=GRPS.find(x=>x[0]===b.dataset.g);let id=pick(g[2]);if(id===prev&&g[2].length>1)while(id===prev)id=pick(g[2]);const it=ITEMS[id];
     box.style.display='none';SND.ach();
-    res.innerHTML=`<div class="mres"><span class="ico">${ICON[id]}</span><div><b>${it.name}</b><div class="desc">${it.desc}</div><div class="desc">Перезарядка: ${plural(it.rl,'хід','ходи','ходів')}</div></div></div><button class="main" id="mergeOk">Беру! 🔗</button>`;
-    $('mergeOk').onclick=()=>{$('mergeModal').classList.remove('show');cb(id);};};
+    res.innerHTML=`<div class="mres"><span class="ico">${ICON[id]}</span><div><b>${it.name}</b><div class="desc">${it.desc}</div><div class="desc">Перезарядка: ${plural(it.rl,'хід','ходи','ходів')}</div></div></div><div class="btns">${swaps?'<button id="mergeSwap">🔄 Поміняти (лише 1 раз)</button>':'<button disabled title="Обмін уже використано">🔒 Більше не міняється</button>'}<button class="main" id="mergeOk">Беру! 🔗</button></div>`;
+    $('mergeOk').onclick=()=>{$('mergeModal').classList.remove('show');cb(id);};
+    if(swaps)$('mergeSwap').onclick=()=>{swaps=0;prev=id;show();};};
   $('mergeModal').classList.add('show');
 }
 function askPromo(side,cb){
