@@ -299,6 +299,25 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .promo button{width:64px;height:64px;padding:0;background:#f0d9b5}
 .promo button .pc{font-size:44px}
 .card .btns{grid-template-columns:1fr 1fr}
+/* ---------- міні-ігри ---------- */
+button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
+.miniCol{display:flex;flex-direction:column;gap:10px;width:min(92vw,480px)}
+#miniBoard{width:min(92vw,480px);height:min(92vw,480px);font-size:calc(min(92vw,480px) / var(--mn,8) * .74)}
+#miniCtl{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:0}
+.miniList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.miniList button{display:flex;align-items:center;gap:6px;text-align:left;font-size:13px;padding:8px}
+.miniList button.on{outline:2px solid var(--gold);background:#4a4532}
+.miniList .mi{font-size:20px}
+.miniInfo h3{margin:10px 0 4px}.miniInfo p{margin:0;font-size:13px;opacity:.85}
+.mmsg{margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--panel2);font-size:14px}
+.mmsg.win{background:#245c34}.mmsg.lose{background:#6a2a2a}
+#miniBoard .mnum{font-size:.4em;font-weight:700;color:#333;opacity:.75}
+#miniBoard .mico{font-size:.75em}
+#miniBoard .sq.vis{background-image:linear-gradient(rgba(58,134,255,.35),rgba(58,134,255,.35))}
+#miniBoard .sq.mmark{background-image:linear-gradient(rgba(58,134,255,.5),rgba(58,134,255,.5))}
+#miniBoard .sq.mok{background-image:linear-gradient(rgba(46,204,113,.65),rgba(46,204,113,.65))}
+#miniBoard .sq.mmiss{background-image:linear-gradient(rgba(255,210,63,.7),rgba(255,210,63,.7))}
+#miniBoard .sq.mbad{background-image:linear-gradient(rgba(230,40,40,.6),rgba(230,40,40,.6))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -337,6 +356,7 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
       <button class="main big" id="startBtn">▶ Почати гру</button>
       <button class="big" id="resumeBtn">↩ Повернутися до партії</button>
       <button class="big lab" id="labBtn">🧪 Лабораторія фігур</button>
+      <button class="big mini" id="miniBtn">🎲 Міні-ігри (схожі на шахи)</button>
       <div class="btns"><button id="achBtn">🏆 Досягнення</button><button id="sndBtn">🔊 Звук</button></div>
     </div>
   </div>
@@ -381,6 +401,18 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
       </div>
       <button id="fromHere">▶ Грати з цієї позиції</button>
       <div id="moves"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= МІНІ-ІГРИ ================= -->
+<section id="mini" class="screen">
+  <div class="wrap">
+    <div class="miniCol"><div id="miniBoard" class="grid"></div><div class="btns" id="miniCtl"></div></div>
+    <div class="panel">
+      <div class="top"><button id="miniBack">← Меню</button><h2>🎲 Міні-ігри</h2></div>
+      <div class="miniInfo" id="miniInfo"></div>
+      <div class="miniList" id="miniList"></div>
     </div>
   </div>
 </section>
@@ -1339,6 +1371,9 @@ const ACH=[
   ['self','🪞','Сам собі суперник','Дограй партію удвох до кінця'],
   ['collect','🧪','Колекціонер','Відкрий усі фігури в лабораторії'],
   ['surv5','🧟','Зомбі-апокаліпсис','Проживи до 5-ї хвилі в режимі виживання'],
+  ['mini','🎲','Ігроман','Виграй будь-яку міні-гру'],
+  ['mini5','🎰','Шаховий цирк','Виграй 5 різних міні-ігор'],
+  ['mini10','🎪','Король міні-ігор','Виграй усі 10 міні-ігор'],
   ['surv10','🏰','Остання фортеця','Проживи до 10-ї хвилі в режимі виживання']
 ];
 function award(id){
@@ -2738,7 +2773,247 @@ $('duelDone').onclick=()=>{if(!duel||!duel.over)return;$('duelModal').classList.
 // ===================== СТАРТ =====================
 resetBoard();line=[];sanList=[];posKeys=[posKey()];
 renderMenu();show('menu');
-window.__chess={lab,labRender,ITEMS,ITEM_ORDER,GRPS,shotsFor,setGun(v){gunItem=v},get reload(){return reload},resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
+// ===================== МІНІ-ІГРИ (схожі на шахи) =====================
+const MPV={P:1,N:3,B:3,R:5,Q:9,K:0};
+const misW=c=>!!c&&c===c.toUpperCase();
+const mside=c=>c?(misW(c)?'w':'b'):null;
+const MD={N:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],K:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],B:[[1,1],[1,-1],[-1,1],[-1,-1]],R:[[1,0],[-1,0],[0,1],[0,-1]]};
+MD.Q=MD.K;
+const mpc=p=>p?`<span class="pc ${misW(p)?'w':'b'}"><span class="g">${G[p.toUpperCase()]}${VS}</span></span>`:'';
+function mPseudo(st,side){
+  const {w,h,c}=st,out=[];
+  for(let i=0;i<w*h;i++){
+    const p=c[i];if(!p||mside(p)!==side)continue;
+    const t=p.toUpperCase(),r=i/w|0,f=i%w;
+    if(t==='P'){
+      const d=side==='w'?-1:1,r1=r+d;if(r1<0||r1>=h)continue;
+      const last=side==='w'?r1===0:r1===h-1;
+      if(!c[r1*w+f]){out.push({f:i,t:r1*w+f,pr:last});const sr=side==='w'?h-2:1;if(st.dbl&&r===sr&&!c[(r+2*d)*w+f])out.push({f:i,t:(r+2*d)*w+f});}
+      for(const df of[-1,1]){const f1=f+df;if(f1<0||f1>=w)continue;const q=c[r1*w+f1];if(q&&mside(q)!==side)out.push({f:i,t:r1*w+f1,cap:1,pr:last});}
+      continue;
+    }
+    const slide=t==='B'||t==='R'||t==='Q';
+    for(const[dx,dy]of MD[t]){let x=f+dx,y=r+dy;while(x>=0&&x<w&&y>=0&&y<h){const q=c[y*w+x];if(q){if(mside(q)!==side)out.push({f:i,t:y*w+x,cap:1});break;}out.push({f:i,t:y*w+x});if(!slide)break;x+=dx;y+=dy;}}
+  }
+  return out;
+}
+const mAtt=(st,sq,by)=>sq>=0&&mPseudo(st,by).some(m=>m.cap&&m.t===sq);
+function mMake(st,m){const p=st.c[m.f];m.u=[p,st.c[m.t]];st.c[m.t]=m.pr?(misW(p)?'Q':'q'):p;st.c[m.f]='';st.turn=st.turn==='w'?'b':'w';st.ply++;}
+function mUnmake(st,m){st.c[m.f]=m.u[0];st.c[m.t]=m.u[1];st.turn=st.turn==='w'?'b':'w';st.ply--;}
+function mLegal(st){
+  const s=st.turn,o=s==='w'?'b':'w';let ms=mPseudo(st,s);
+  if(st.v==='anti'){const caps=ms.filter(m=>m.cap);return caps.length?caps:ms;}
+  if(st.v==='std'){const K=s==='w'?'K':'k';ms=ms.filter(m=>{mMake(st,m);const bad=mAtt(st,st.c.indexOf(K),o);mUnmake(st,m);return !bad;});}
+  return ms;
+}
+function mRes(st,ms){
+  const s=st.turn,o=s==='w'?'b':'w',c=st.c;
+  if(st.v==='std'){
+    if(!ms.length)return mAtt(st,c.indexOf(s==='w'?'K':'k'),o)?o:'draw';
+    if(c.filter(x=>x).length===2)return 'draw';
+  } else if(st.v==='anti'){
+    if(!ms.length)return s;
+  } else {
+    let qw=0,qb=0;for(const x of c){if(x==='Q')qw++;else if(x==='q')qb++;}
+    if(qw>st.q0.w)return 'w';if(qb>st.q0.b)return 'b';
+    if(!ms.length)return o;
+  }
+  return st.ply>=st.maxPly?'draw':null;
+}
+function mEval(st,s){
+  let v=0;const {w,h,c}=st;
+  for(let i=0;i<c.length;i++){
+    const p=c[i];if(!p)continue;
+    const t=p.toUpperCase(),sd=mside(p),r=i/w|0,f=i%w;let x=MPV[t];
+    if(t==='P'){const adv=sd==='w'?h-1-r:r;x+=st.v==='race'?adv*adv*.09:adv*.06;}
+    else if(t!=='K')x+=.05*(Math.min(f,w-1-f)+Math.min(r,h-1-r));
+    v+=sd===s?x:-x;
+  }
+  return st.v==='anti'?-v:v;
+}
+function mSearch(st,d,a,b){
+  const ms=mLegal(st),r=mRes(st,ms);
+  if(r){if(r==='draw')return 0;return r===st.turn?1000+d:-1000-d;}
+  if(d<=0)return mEval(st,st.turn);
+  ms.sort((x,y)=>((y.cap?1:0)+(y.pr?2:0))-((x.cap?1:0)+(x.pr?2:0)));
+  for(const m of ms){mMake(st,m);const v=-mSearch(st,d-1,-b,-a);mUnmake(st,m);if(v>a)a=v;if(a>=b)break;}
+  return a;
+}
+function mBest(st,d){
+  const ms=mLegal(st).sort(()=>Math.random()-.5);let best=ms[0],bv=-1e9;
+  for(const m of ms){mMake(st,m);const v=-mSearch(st,d-1,-1e9,-bv+.3)+Math.random()*.25;mUnmake(st,m);if(v>bv){bv=v;best=m;}}
+  return best;
+}
+function mState(rows,v,o={}){
+  const h=rows.length,w=rows[0].length,c=[];
+  for(const r of rows)for(const ch of r)c.push(ch==='.'?'':ch);
+  const st={w,h,c,v,turn:'w',ply:0,maxPly:o.maxPly||160,dbl:!!o.dbl};
+  st.q0={w:c.filter(x=>x==='Q').length,b:c.filter(x=>x==='q').length};
+  return st;
+}
+const MATES=[
+  {t:'Рятуйте, останній ряд!',rows:['......k.','.....ppp','........','........','........','........','........','R.....K.']},
+  {t:'Ферзь і король — друзі',rows:['k.......','.......Q','.K......','........','........','........','........','........']},
+  {t:'Задушений король',rows:['......rk','......pp','........','....N...','........','........','........','K.......']},
+  {t:'Слон підстраховує',rows:['......k.','.....p.p','......p.','........','........','.......Q','.B......','K.......']},
+  {t:'Сходи з тур',rows:['....k...','R.......','........','........','........','........','........','.R..K...']},
+  {t:'Король допомагає ферзю',rows:['....k...','........','....K...','........','........','........','........','Q.......']},
+  {t:'Кінь у кутку',rows:['kr......','pp......','........','.N......','........','........','........','.......K']},
+  {t:'Кінь тримає ферзя',rows:['.....r.k','......pp','........','.....N..','...Q....','........','........','......K.']}
+];
+const MSTARS=[
+  {p:'R',s:[5,0],st:[[0,0],[0,5],[5,5],[2,3]],rk:[[2,0],[5,3]]},
+  {p:'N',s:[5,0],st:[[3,1],[1,2],[0,4],[4,4]],rk:[]},
+  {p:'B',s:[5,2],st:[[2,5],[0,3],[3,0],[1,0]],rk:[[3,4]]},
+  {p:'K',s:[0,0],st:[[2,2],[5,5],[0,5],[5,0]],rk:[[1,1],[3,3],[4,4]]},
+  {p:'Q',s:[5,5],st:[[0,0],[1,3],[4,1],[2,5],[3,2]],rk:[[2,2],[3,3],[1,4],[4,4]]},
+  {p:'N',s:[0,0],st:[[5,5],[2,1],[4,4],[1,5],[3,3]],rk:[[1,2],[2,2],[0,1]]}
+];
+function mPieceMoves(p,sq,w,h,block){
+  const out=[],r=sq/w|0,f=sq%w,slide='BRQ'.includes(p);
+  for(const[dx,dy]of MD[p]){let x=f+dx,y=r+dy;while(x>=0&&x<w&&y>=0&&y<h){const i=y*w+x;if(block(i))break;out.push(i);if(!slide)break;x+=dx;y+=dy;}}
+  return out;
+}
+function starsBest(L){
+  const n=6,rk=new Set(L.rk.map(([r,c])=>r*n+c)),st=L.st.map(([r,c])=>r*n+c),full=(1<<st.length)-1;
+  const start=L.s[0]*n+L.s[1],seen=new Set([start*64]);let q=[[start,0]],d=0;
+  while(q.length){const nq=[];for(const[pos,m]of q){if(m===full)return d;for(const t of mPieceMoves(L.p,pos,n,n,i=>rk.has(i))){const k=st.indexOf(t),m2=k>=0?m|(1<<k):m,key=t*64+m2;if(!seen.has(key)){seen.add(key);nq.push([t,m2]);}}}q=nq;d++;}
+  return Infinity;
+}
+let MW=[];try{MW=JSON.parse(localStorage.getItem('chessMiniWon')||'[]');}catch(e){}
+let mg=null,mgThinking=false;
+function miniWin(id,text){
+  if(!MW.includes(id)){MW.push(id);try{localStorage.setItem('chessMiniWon',JSON.stringify(MW));}catch(e){}}
+  SND.win();mg.msg=text;mg.mcls='win';award('mini');if(MW.length>=5)award('mini5');if(MW.length>=MINI_ORDER.length)award('mini10');
+}
+const VS_INFO={
+  gardner:{rows:['rnbqk','ppppp','.....','PPPPP','RNBQK'],v:'std',d:4},
+  alamos:{rows:['rnqknr','pppppp','......','......','PPPPPP','RNQKNR'],v:'std',d:4},
+  anti:{rows:['rnbqkn','pppppp','......','......','PPPPPP','RNBQKN'],v:'anti',d:5},
+  pawns:{rows:['........','pppppppp','........','........','........','........','PPPPPPPP','........'],v:'race',d:5,dbl:1},
+  qvp:{rows:['........','pppppppp','........','........','........','........','........','...Q....'],v:'race',d:4,dbl:1}
+};
+const VS_TXT={
+  std:{w:'🏆 Мат! Ти переміг бота!',b:'😵 Бот поставив тобі мат. Реванш?',draw:'🤝 Нічия!'},
+  anti:{w:'🏆 Ти віддав усі фігури — перемога в піддавки!',b:'😅 Бот позбувся фігур першим. Ще раз?',draw:'🤝 Нічия!'},
+  race:{w:'🏆 Перемога!',b:'😵 Бот виграв. Ще раз?',draw:'🤝 Нічия — забагато ходів.'}
+};
+function vsGame(id){
+  const I=VS_INFO[id],g={kind:'vs',st:mState(I.rows,I.v,{dbl:I.dbl}),sel:null,last:null,hist:[],over:false};
+  g.w=g.st.w;g.h=g.st.h;
+  g.legal=mLegal(g.st);
+  const check=()=>{const r=mRes(g.st,g.legal);if(!r)return false;g.over=true;const T=VS_TXT[I.v];
+    if(r==='w')miniWin(id,T.w);else{g.msg=T[r];g.mcls=r==='draw'?'':'lose';r==='draw'?SND.move():SND.lose();}return true;};
+  const play=m=>{mMake(g.st,m);g.hist.push(m);g.last=m;g.sel=null;m.cap?SND.cap():SND.move();g.legal=mLegal(g.st);
+    if(I.v==='std'&&g.legal.length&&mAtt(g.st,g.st.c.indexOf(g.st.turn==='w'?'K':'k'),g.st.turn==='w'?'b':'w'))SND.check();};
+  const bot=()=>{mgThinking=true;g.msg='🤖 Бот думає…';g.mcls='';miniRender();
+    setTimeout(()=>{if(mg!==g)return;const m=mBest(g.st,I.d);play(m);mgThinking=false;g.msg='';if(!check()&&I.v==='anti'&&g.legal.some(x=>x.cap))g.msg='⚠️ Є взяття — бити обов’язково!';miniRender();},60);};
+  g.draw=i=>{const c=[];if(g.sel===i)c.push('sel');if(g.last&&(g.last.f===i||g.last.t===i))c.push('last');
+    if(g.sel!==null){const m=g.legal.find(x=>x.f===g.sel&&x.t===i);if(m)c.push(g.st.c[i]?'cap':'dot');}
+    if(I.v==='std'&&g.st.c[i]===(g.st.turn==='w'?'K':'k')&&mAtt(g.st,i,g.st.turn==='w'?'b':'w'))c.push('check');
+    return [c.join(' '),mpc(g.st.c[i])];};
+  g.click=i=>{if(g.over||mgThinking||g.st.turn!=='w')return;
+    const m=g.sel!==null&&g.legal.find(x=>x.f===g.sel&&x.t===i);
+    if(m){play(m);if(!check())bot();miniRender();return;}
+    const p=g.st.c[i];g.sel=p&&misW(p)&&g.sel!==i?i:null;
+    if(g.sel!==null&&I.v==='anti'&&!g.legal.some(x=>x.f===i))g.msg='⚠️ Ця фігура зараз не може ходити: є обов’язкове взяття!';
+    miniRender();};
+  g.ctl=[['🔄 Нова гра',()=>startMini(id)],['↶ Повернути хід',()=>{if(mgThinking)return;let n=g.st.turn==='w'?2:1;while(n--&&g.hist.length)mUnmake(g.st,g.hist.pop());g.last=g.hist.at(-1)||null;g.sel=null;g.over=false;g.msg='';g.legal=mLegal(g.st);miniRender();}]];
+  return g;
+}
+const MINI={
+  tour:{ico:'♞',name:'Хід конем',desc:'Обійди конем усю дошку, не стаючи двічі на ту саму клітинку. Почни з будь-якої клітинки!',
+    start(n=5){const g={w:n,h:n,path:[]};
+      const nxt=()=>{const all=[...Array(n*n).keys()];if(!g.path.length)return all;return mPieceMoves('N',g.path.at(-1),n,n,()=>false).filter(x=>!g.path.includes(x));};
+      g.draw=i=>{const k=g.path.indexOf(i),cur=k===g.path.length-1&&k>=0,c=[];
+        if(k>=0&&!cur)c.push('vis');if(g.path.length&&nxt().includes(i))c.push('dot');if(cur)c.push('sel');
+        return [c.join(' '),cur?mpc('N'):k>=0?`<span class="mnum">${k+1}</span>`:''];};
+      g.click=i=>{if(!nxt().includes(i)||g.done)return;g.path.push(i);SND.move();g.msg='';g.mcls='';
+        if(g.path.length===n*n){g.done=1;miniWin('tour',`🏆 Неймовірно! Кінь обійшов усі ${n*n} клітинок!`);}
+        else if(!nxt().length){g.msg=`😬 Глухий кут на ${g.path.length}-й клітинці. Натисни «Крок назад» і спробуй інакше.`;g.mcls='lose';SND.lose();}
+        miniRender();};
+      g.ctl=[['5×5',()=>startMini('tour',5)],['6×6',()=>startMini('tour',6)],['↶ Крок назад',()=>{if(g.done)return;g.path.pop();g.msg='';miniRender();}],
+        ['💡 Підказка',()=>{const ms=nxt();if(!g.path.length||!ms.length)return;const deg=x=>mPieceMoves('N',x,n,n,()=>false).filter(y=>!g.path.includes(y)&&y!==x).length;
+          const b=ms.sort((a,c)=>deg(a)-deg(c))[0];g.msg=`💡 Хитрість: ходи туди, звідки найменше виходів. Спробуй ${'abcdef'[b%n]}${n-(b/n|0)}.`;g.mcls='';miniRender();}]];
+      g.msg='Натисни на клітинку, з якої почне кінь.';return g;}},
+  queens:{ico:'♛',name:'Ферзі-миротворці',desc:'Постав стільки ферзів, скільки клітинок у ряду, щоб жоден не бив іншого.',
+    start(n=6){const g={w:n,h:n,q:new Set()};
+      const hits=(a,b)=>{const r1=a/n|0,c1=a%n,r2=b/n|0,c2=b%n;return r1===r2||c1===c2||Math.abs(r1-r2)===Math.abs(c1-c2);};
+      g.draw=i=>{const c=[];let bad=false,att=false;for(const q of g.q){if(q===i)continue;if(hits(q,i)){att=true;if(g.q.has(i))bad=true;}}
+        if(bad)c.push('check');else if(att&&!g.q.has(i))c.push('fire');return [c.join(' '),g.q.has(i)?mpc('Q'):''];};
+      g.click=i=>{if(g.done)return;g.q.has(i)?g.q.delete(i):g.q.add(i);SND.move();
+        const qs=[...g.q];let conf=0;for(let a=0;a<qs.length;a++)for(let b=a+1;b<qs.length;b++)if(hits(qs[a],qs[b]))conf++;
+        if(qs.length===n&&!conf){g.done=1;miniWin('queens',`🏆 Мир і спокій! ${n} ферзів стоять і ніхто нікого не б’є.`);}
+        else{g.msg=`Ферзів: ${qs.length} з ${n}`+(conf?` · ⚔️ сварок: ${conf}`:'');g.mcls='';}
+        miniRender();};
+      g.ctl=[['5×5',()=>startMini('queens',5)],['6×6',()=>startMini('queens',6)],['8×8',()=>startMini('queens',8)],['🧹 Очистити',()=>startMini('queens',n)]];
+      g.msg=`Червоне — клітинки під ударом. Ферзів: 0 з ${n}`;return g;}},
+  mate1:{ico:'♚',name:'Мат в 1 хід',desc:'Ти граєш білими. Знайди хід, після якого чорному королю нікуди тікати.',
+    start(k=0){const P=MATES[k],st=mState(P.rows,'std'),g={w:8,h:8,st,sel:null,legal:mLegal(st)};
+      g.draw=i=>{const c=[];if(g.sel===i)c.push('sel');if(g.last&&(g.last.f===i||g.last.t===i))c.push('last');if(g.sel!==null&&g.legal.some(m=>m.f===g.sel&&m.t===i))c.push(st.c[i]?'cap':'dot');return [c.join(' '),mpc(st.c[i])];};
+      g.click=i=>{if(g.done||g.wait)return;const m=g.sel!==null&&g.legal.find(x=>x.f===g.sel&&x.t===i);
+        if(m){mMake(st,m);g.last=m;g.sel=null;
+          if(mRes(st,mLegal(st))==='w'){g.done=1;SND.check();const sv=new Set(JSON.parse(localStorage.getItem('chessMate1')||'[]'));sv.add(k);try{localStorage.setItem('chessMate1',JSON.stringify([...sv]));}catch(e){}
+            if(sv.size>=MATES.length)miniWin('mate1','🏆 Усі задачі розв’язано! Ти мат-машина!');else{g.msg=`✅ Мат! Розв’язано ${sv.size} з ${MATES.length}. Тисни «Далі ▶».`;g.mcls='win';SND.win();}}
+          else{g.wait=1;SND.move();g.msg='🙃 Це шах, але не мат (або й не шах). Спробуй ще!';g.mcls='lose';setTimeout(()=>{if(mg!==g)return;mUnmake(st,m);g.last=null;g.wait=0;miniRender();},900);}
+          miniRender();return;}
+        const p=st.c[i];g.sel=p&&misW(p)&&g.sel!==i?i:null;miniRender();};
+      g.ctl=[['◀ Назад',()=>startMini('mate1',(k+MATES.length-1)%MATES.length)],['Далі ▶',()=>startMini('mate1',(k+1)%MATES.length)],['🔄 Спочатку',()=>startMini('mate1',k)]];
+      const sv=JSON.parse(localStorage.getItem('chessMate1')||'[]');
+      g.msg=`Задача ${k+1} з ${MATES.length}: «${P.t}»${sv.includes(k)?' ✅':''}`;return g;}},
+  stars:{ico:'⭐',name:'Збирач зірок',desc:'Збери всі зірки за найменшу кількість ходів. Каміння не перестрибнеш (хіба що конем).',
+    start(k=0){const L=MSTARS[k],n=6,g={w:n,h:n,pos:L.s[0]*n+L.s[1],left:new Set(L.st.map(([r,c])=>r*n+c)),rk:new Set(L.rk.map(([r,c])=>r*n+c)),moves:0,best:starsBest(L)};
+      const mv=()=>mPieceMoves(L.p,g.pos,n,n,i=>g.rk.has(i));
+      g.draw=i=>{const c=[];if(i===g.pos)c.push('sel');else if(!g.done&&mv().includes(i))c.push('dot');
+        return [c.join(' '),i===g.pos?mpc(L.p):g.rk.has(i)?'<span class="mico">🪨</span>':g.left.has(i)?'<span class="mico">⭐</span>':''];};
+      g.click=i=>{if(g.done||!mv().includes(i))return;g.pos=i;g.moves++;if(g.left.delete(i))SND.ach();else SND.move();
+        if(!g.left.size){g.done=1;const s=g.moves<=g.best?'⭐⭐⭐':g.moves<=g.best+2?'⭐⭐':'⭐';
+          if(k===MSTARS.length-1)miniWin('stars',`🏆 Усі рівні пройдено! Цей: ${g.moves} ходів (рекорд ${g.best}) ${s}`);
+          else{g.msg=`✅ Зібрано за ${g.moves} ходів (найкраще можливо: ${g.best}) ${s}. Тисни «Далі ▶».`;g.mcls='win';SND.win();}}
+        else{g.msg=`Ходів: ${g.moves} · зірок лишилось: ${g.left.size} · найкраще можливо: ${g.best}`;g.mcls='';}
+        miniRender();};
+      g.ctl=[['◀ Рівень',()=>startMini('stars',(k+MSTARS.length-1)%MSTARS.length)],['Рівень ▶',()=>startMini('stars',(k+1)%MSTARS.length)],['🔄 Заново',()=>startMini('stars',k)]];
+      g.msg=`Рівень ${k+1} з ${MSTARS.length}: ${{R:'тура',N:'кінь',B:'слон',K:'король',Q:'ферзь'}[L.p]}. Найкраще можливо: ${g.best} ходів.`;return g;}},
+  attack:{ico:'👀',name:'Під ударом',desc:'Познач усі клітинки, які б’є біла фігура. Чорні пішаки заважають, але їх теж можна бити. 5 раундів!',
+    start(){const g={w:8,h:8,round:1,score:0};
+      const deal=()=>{g.p=pick(['N','B','R','Q','K','N','B']);g.pos=Math.random()*64|0;g.bl=new Set();while(g.bl.size<3){const x=Math.random()*64|0;if(x!==g.pos)g.bl.add(x);}
+        g.ans=new Set(mPieceMoves(g.p,g.pos,8,8,()=>false).length?(()=>{const out=[],r=g.pos>>3,f=g.pos&7,sl='BRQ'.includes(g.p);for(const[dx,dy]of MD[g.p]){let x=f+dx,y=r+dy;while(x>=0&&x<8&&y>=0&&y<8){out.push(y*8+x);if(g.bl.has(y*8+x)||!sl)break;x+=dx;y+=dy;}}return out;})():[]);
+        g.mark=new Set();g.shown=false;g.msg=`Раунд ${g.round} з 5 · ${{N:'кінь',B:'слон',R:'тура',Q:'ферзь',K:'король'}[g.p]}. Познач і тисни «✔ Перевірити».`;g.mcls='';};
+      deal();
+      g.draw=i=>{const c=[];if(i===g.pos)c.push('sel');
+        if(g.shown){if(g.ans.has(i)&&g.mark.has(i))c.push('mok');else if(g.ans.has(i))c.push('mmiss');else if(g.mark.has(i))c.push('mbad');}
+        else if(g.mark.has(i))c.push('mmark');
+        return [c.join(' '),i===g.pos?mpc(g.p):g.bl.has(i)?mpc('p'):''];};
+      g.click=i=>{if(g.shown||i===g.pos)return;g.mark.has(i)?g.mark.delete(i):g.mark.add(i);SND.move();miniRender();};
+      g.ctl=[['✔ Перевірити',()=>{if(g.shown){if(g.round>=5)return;g.round++;deal();miniRender();return;}
+          g.shown=true;const ok=g.ans.size===g.mark.size&&[...g.ans].every(x=>g.mark.has(x));if(ok){g.score++;SND.ach();}else SND.lose();
+          if(g.round>=5){if(g.score>=4)miniWin('attack',`🏆 ${g.score} з 5! Орлине око!`);else{g.msg=`Підсумок: ${g.score} з 5. Для перемоги треба 4. Ще раз?`;g.mcls='lose';}}
+          else{g.msg=(ok?'✅ Ідеально!':'❌ Майже! Зелене — правильно, жовте — пропущено, червоне — зайве.')+' Тисни ще раз «✔», щоб далі.';g.mcls=ok?'win':'lose';}
+          miniRender();}],['🔄 Заново',()=>startMini('attack')]];
+      return g;}},
+  gardner:{ico:'🏰',name:'Мінішахи 5×5',desc:'Справжні шахи на крихітній дошці 5×5 проти бота. Без рокіровки, пішаки ходять на 1 клітинку.',start(){return vsGame('gardner');}},
+  alamos:{ico:'🏯',name:'Шахи 6×6',desc:'Шахи без слонів на дошці 6×6 — як грали перші комп’ютери в Лос-Аламосі. Постав мат боту!',start(){return vsGame('alamos');}},
+  anti:{ico:'🙃',name:'Піддавки',desc:'Навпаки! Хто перший віддасть усі фігури — той переміг. Бити обов’язково, короля теж можна з’їсти.',start(){return vsGame('anti');}},
+  pawns:{ico:'♙',name:'Пішакова війна',desc:'Тільки пішаки! Хто першим доведе пішака до кінця дошки — той і переміг.',start(){return vsGame('pawns');}},
+  qvp:{ico:'👑',name:'Ферзь проти пішаків',desc:'Твій один ферзь проти 8 чорних пішаків. З’їж їх усіх, поки жоден не дійшов до кінця!',start(){return vsGame('qvp');}}
+};
+const MINI_ORDER=Object.keys(MINI);
+function startMini(id,arg){mgThinking=false;mg=MINI[id].start(arg);mg.id=id;miniRender();}
+function miniRender(){
+  $('miniList').innerHTML=MINI_ORDER.map(id=>`<button data-id="${id}" class="${mg&&mg.id===id?'on':''}"><span class="mi">${MINI[id].ico}</span><span>${MINI[id].name}${MW.includes(id)?' ✅':''}</span></button>`).join('');
+  if(!mg)return;
+  const b=$('miniBoard');b.style.gridTemplateColumns=`repeat(${mg.w},1fr)`;b.style.gridTemplateRows=`repeat(${mg.h},1fr)`;b.style.setProperty('--mn',mg.w);
+  let h='';for(let i=0;i<mg.w*mg.h;i++){const r=i/mg.w|0,f=i%mg.w,[cls,inner]=mg.draw(i);h+=`<div class="sq ${(r+f)%2?'d':'l'} ${cls}" data-sq="${i}">${inner}</div>`;}
+  b.innerHTML=h;
+  $('miniInfo').innerHTML=`<h3>${MINI[mg.id].ico} ${MINI[mg.id].name}</h3><p>${MINI[mg.id].desc}</p>${mg.msg?`<div class="mmsg ${mg.mcls||''}">${mg.msg}</div>`:''}`;
+  const c=$('miniCtl');c.innerHTML='';for(const[l,fn]of mg.ctl||[]){const x=document.createElement('button');x.textContent=l;x.onclick=fn;c.appendChild(x);}
+}
+$('miniList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startMini(b.dataset.id);});
+$('miniBoard').addEventListener('click',e=>{const d=e.target.closest('.sq');if(d&&mg)mg.click(+d.dataset.sq);});
+$('miniBtn').onclick=()=>{show('mini');if(!mg)startMini('tour');else miniRender();};
+$('miniBack').onclick=()=>show('menu');
+
+window.__chess={mState,mLegal,mRes,mMake,mUnmake,mBest,MATES,MSTARS,starsBest,startMini,get mg(){return mg},lab,labRender,ITEMS,ITEM_ORDER,GRPS,shotsFor,setGun(v){gunItem=v},get reload(){return reload},resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
 }
 </script>
 </body>
