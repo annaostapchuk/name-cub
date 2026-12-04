@@ -67,6 +67,7 @@ select{width:100%;background:var(--panel2);color:var(--text)}
 .chip.gold{background:#5a4a14;color:#ffe48a}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .btns .wide{grid-column:span 2}
+#mergeBtn.on{background:#5a4a14;box-shadow:0 0 0 2px #ffd23f88}
 .status{margin-top:14px;font-weight:700;font-size:16px;min-height:22px}
 .sub2{font-size:13px;opacity:.8;margin-top:4px;min-height:18px}
 .bot{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
@@ -245,6 +246,35 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .goal .gz:hover{background:#ffffff14}
 .goal .kp{font-size:46px}.goal .bl{position:absolute;font-size:30px;animation:popup .25s}
 .pitch{width:min(80vw,320px);height:26px;margin:0 auto;background:#2e7d32;border-radius:0 0 8px 8px}
+.agrid.ag{grid-template-columns:repeat(var(--c),1fr);gap:3px}
+.agrid.ag .ac{font-size:calc(var(--w) / var(--c) * .55);border-radius:8px}
+.agrid.ag .ac.big{font-size:calc(var(--w) / var(--c) * .45)}
+.agrid .ac.hl{background:#ffd23f;box-shadow:0 0 14px #ffd23f}
+.agrid .ac.sky{background:rgba(120,180,255,.10);border-radius:4px}
+.agrid .ac.cell,.agrid .ac.cellm{background:rgba(255,255,255,.12)}
+.agrid .ac.okc{background:#2ecc71}
+.agrid .ac.sn{border-radius:3px;background:rgba(80,200,120,.08)}
+.agrid .ac.ground{background:#7a5a2e}.agrid .ac.grass{background:#2e7d32}.agrid .ac.road2{background:#44474f}
+.agrid .ac.empty{background:transparent}.agrid .ac.lit{background:#5a4a14}.agrid .ac.num{font-weight:800;font-size:calc(var(--w) / 9)}
+.quizQ{text-align:center;font-size:24px;margin:16px 0 4px;line-height:1.3}
+.quizFb{text-align:center;min-height:1.4em;font-size:14px;opacity:.9;margin-top:8px}
+.cnt{font-size:26px;letter-spacing:2px;max-width:260px;margin:0 auto 8px;line-height:1.3}
+.rpsBox{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0}.rpsHand{font-size:64px}.vs{font-weight:800;opacity:.7}
+.react{margin:14px auto 0;width:min(80vw,320px);height:170px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:800;cursor:pointer;text-align:center;user-select:none}
+.react small{font-size:14px;font-weight:400}.react .pc{font-size:56px}
+.react.wait{background:#5a1f1f}.react.go{background:#1f7a3a;animation:popup .15s}.react.ok{background:#1f5a7a}.react.bad{background:#3a3d44}
+.diceBox{text-align:center;font-size:64px;margin-top:14px;min-height:80px}
+.pcard{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:90px;height:124px;background:#fff;color:#222;border-radius:10px;font-size:40px;font-weight:800}.pcard small{font-size:26px;color:#d6331f}
+.guessRow{display:flex;gap:8px;justify-content:center;margin-top:12px}.guessRow input{width:90px;font-size:22px;padding:6px;border-radius:8px;border:0;text-align:center}
+.nimRow{text-align:center;font-size:28px;margin-top:14px;line-height:1.4;word-break:break-all}
+.tbar{position:relative;width:min(80vw,320px);height:46px;margin:22px auto 0;border-radius:23px;background:linear-gradient(90deg,#fff 0 20%,#e33 20% 35%,#3a86ff 35% 45%,#ffd23f 45% 55%,#3a86ff 55% 65%,#e33 65% 80%,#fff 80%);cursor:pointer}
+.tbar.pow{background:#2a2c33;border:2px solid #555}.tbar .zone{position:absolute;top:0;bottom:0;background:#2ecc71aa}
+.tbar .mark{position:absolute;top:-8px;bottom:-8px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 8px #000}
+.tug{display:flex;align-items:center;gap:6px;margin:30px auto 0;width:min(84vw,340px);font-size:34px;cursor:pointer;user-select:none}
+.tug .rope{flex:1;height:8px;background:#b08550;border-radius:4px;position:relative}.tug .knot{position:absolute;top:-8px;width:12px;height:24px;margin-left:-6px;background:#e33;border-radius:4px}
+.track{width:min(84vw,340px);margin:14px auto 0}.track .lane{position:relative;height:52px;background:#7a4e2a;border-bottom:2px dashed #fff8;font-size:30px;text-align:right;line-height:52px;padding-right:4px}
+.track .lane span{position:absolute;top:0;font-size:34px}
+.lamp{text-align:center;font-size:20px;font-weight:800;margin-top:8px;padding:8px;border-radius:10px;background:#3a2020}.lamp.g{background:#1f7a3a}
 /* ---------- досягнення, тости, конфеті ---------- */
 #toasts{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;width:min(92vw,380px);pointer-events:none}
 .toast{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#5a4a14,#2a2c33);border:1px solid #ffd23f;border-radius:14px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:13px;animation:tin .35s ease-out}
@@ -337,6 +367,7 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
         <button id="hintBtn">💡 Підказка</button>
         <button id="flipBtn">⇅ Перевернути</button>
         <button id="resignBtn">🏳 Здатися</button>
+        <button id="mergeBtn" class="wide">🔗 Злиття фігур</button>
       </div>
       <button id="shootBtn">🎯 Стрільба: вимкнена</button>
       <div class="status" id="status"></div>
@@ -760,6 +791,69 @@ const EFX={f:n=>'фігура завмирає на '+plural(n,'хід','ход�
   mir:()=>'фігура перелітає в дзеркальну клітинку на другому боці дошки',sw:()=>'ти міняєшся з нею місцями',rm:()=>'фігура зникає',jump:()=>'ворог зникає, а ти стрибаєш на його місце',
   recoil:()=>'ворог зникає, а тебе відкидає на клітинку назад',splash:()=>'ворог зникає, а всі вороги поруч із ним завмирають на хід',shove:()=>'ворог зникає, а його сусідів-ворогів відкидає на клітинку'};
 const descEff=e=>e.split('+').map(t=>{const m=t.match(/^([a-z]+?)(\d*)$/);return(EFX[t]||EFX[m[1]])(+m[2]);}).join(', а потім ');
+// список 59 порталів: id, емодзі, назва, двигун, варіант (sub — правила)
+const PORTALS2=[
+ ['pmemA','🐾','Пари звірят','memory',{set:['🐶','🐱','🐭','🐰','🦊','🐻','🐼','🐨'],pairs:6,cols:4,sub:'Гра «Пам’ять» проти ворога: відкривай по дві картки й шукай пари. Знайшов пару — ходиш ще. Хто збере більше пар — переміг.'}],
+ ['pmemF','🍓','Фруктові пари','memory',{set:['🍎','🍌','🍇','🍓','🍒','🍍','🥝','🍉'],pairs:8,cols:4,sub:'Велика «Пам’ять» 4×4 з фруктами проти ворога. Ворог пам’ятає не все — користуйся цим!'}],
+ ['pmemB','🎴','Пари з бомбою','memory',{set:['⭐','🌙','☀️','⚡','❄️','🔥','🌈','☁️'],pairs:6,cols:4,bomb:1,sub:'«Пам’ять» проти ворога, але серед карток захована 💣: хто її відкриє — втрачає пару й хід.'}],
+ ['pmemT','⏳','Пари на час','memory',{set:['🚗','🚕','🚌','🚑','🚒','🚜','🚲','✈️'],pairs:6,cols:4,time:40,sub:'Знайди всі 6 пар самостійно за 40 секунд.'}],
+ ['psimC','🚦','Повтори кольори','simon',{btns:['🟥','🟦','🟩','🟨'],goal:6,sub:'Кольори спалахують по черзі — повтори послідовність. Щораунду вона довшає. Дійди до 6-го раунду!'}],
+ ['psimN','🎹','Мелодія','simon',{btns:['🎵','🎶','🎼','🥁','🎺','🎸'],goal:5,sub:'Шість інструментів грають мелодію — повтори її. Дійди до 5-го раунду!'}],
+ ['psimR','🔁','Задом наперед','simon',{btns:['🍎','🍌','🍇','🍊'],goal:5,reverse:1,sub:'Фрукти спалахують по черзі, а ти повторюєш ЗАДОМ НАПЕРЕД. Дійди до 5-го раунду!'}],
+ ['prps','✊','Камінь-ножиці-папір','rps',{opts:['✊','✌️','✋'],beats:[[1],[2],[0]],need:3,sub:'Класика: до трьох перемог.'}],
+ ['prpsS','🖖','Камінь-ножиці-папір-ящірка-Спок','rps',{opts:['✊','✌️','✋','🦎','🖖'],beats:[[1,3],[2,3],[0,4],[4,2],[1,0]],need:3,sub:'П’ять жестів: камінь б’є ножиці й ящірку, ножиці — папір і ящірку, папір — камінь і Спока, ящірка — Спока й папір, Спок — ножиці й камінь. До трьох перемог.'}],
+ ['prpsP','🤔','Хитрий суперник','rps',{opts:['✊','✌️','✋'],beats:[[1],[2],[0]],need:4,pattern:1,sub:'Камінь-ножиці-папір до 4 перемог. У ворога є улюблений жест — розгадай його!'}],
+ ['pplus','➕','Швидке додавання','quiz',{gen:'plus',bot:.45,sub:'30 секунд прикладів на додавання. Правильно +1, помилка −1. Ворог теж рахує!'}],
+ ['ptimes','✖️','Таблиця множення','quiz',{gen:'times',bot:.4,sub:'30 секунд таблиці множення наперегони з ворогом.'}],
+ ['pcmp','⚖️','Більше чи менше','quiz',{gen:'compare',bot:.5,sub:'Порівняй суму з числом: >, < чи =. 30 секунд наперегони з ворогом.'}],
+ ['peng','🇬🇧','English Words','quiz',{gen:'eng',bot:.4,sub:'Перекладай англійські слова українською! 30 секунд наперегони з ворогом.'}],
+ ['pengA','🔤','Animals in English','quiz',{gen:'engA',bot:.45,sub:'Яка це тваринка англійською? 30 секунд наперегони з ворогом.'}],
+ ['pchess','📜','Шахова вікторина','quiz',{gen:'chess',bot:.4,sub:'Питання про шахові фігури. 30 секунд наперегони з ворогом.'}],
+ ['pstroop','🎨','Кольори-обманки','quiz',{gen:'stroop',bot:.45,sub:'Слово «СИНІЙ» написане червоним? Обирай КОЛІР літер, а не слово! 30 секунд.'}],
+ ['pcount','🧮','Порахуй!','quiz',{gen:'count',bot:.35,sub:'Порахуй потрібні фрукти в купці. 30 секунд наперегони з ворогом.'}],
+ ['pwest','🐎','Дикий Захід','reaction',{wait:'🤠 Чекай…',go:'💥 ВОГОНЬ!',btn:'🔫 Постріл',bot:[260,420],sub:'Ковбойська дуель на швидкість: стріляй, щойно побачиш «ВОГОНЬ!». Раніше — фальстарт. До двох перемог.'}],
+ ['pstart','🏁','Старт перегонів','reaction',{wait:'🔴 🔴 🔴',go:'🟢 🟢 🟢 ЖМИ!',btn:'🚀 Газ!',bot:[230,380],sub:'Світлофор на старті: тисни, щойно спалахне зелене. Раніше — фальстарт. До двох перемог.'}],
+ ['pfruit','🧺','Збери фрукти','catch',{basket:'🧺',good:['🍎','🍐','🍊','🍓'],bad:['🪨'],badP:.25,goal:12,speed:330,what:'Фруктів',winTxt:'Повний кошик!',loseTxt:'Каміння розбило кошик!',sub:'Лови фрукти кошиком ⬅️ ➡️, ухиляйся від каміння 🪨. Збери 12.'}],
+ ['peggs','🥚','Лови яйця','catch',{basket:'🍳',good:['🥚'],bad:[],badP:0,goal:12,speed:300,miss:1,what:'Яєць',winTxt:'Жодне не розбилося… майже!',loseTxt:'Забагато розбитих яєць!',sub:'Курка несе яйця — лови все! Пропустив три — програв. Злови 12.'}],
+ ['pcoins','🪙','Монетний дощ','catch',{basket:'👛',good:['🪙','💰','💎'],bad:['💣'],badP:.3,goal:14,speed:260,what:'Скарбів',winTxt:'Ти багатій!',loseTxt:'Бомби все підірвали!',sub:'Лови монети й діаманти, але не бомби 💣. Збери 14.'}],
+ ['psnowc','⛄','Сніжинки','catch',{basket:'🧤',good:['❄️','🌨️'],bad:['🔥'],badP:.3,goal:12,speed:300,what:'Сніжинок',winTxt:'Вистачить на сніговика!',loseTxt:'Вогонь розтопив рукавички!',sub:'Лови сніжинки рукавичкою, ухиляйся від вогню 🔥. Збери 12.'}],
+ ['pballoon','🎊','Лопни кульки','pop',{good:['🎈'],goal:15,esc:5,speed:330,rate:.6,sub:'Кульки злітають угору — тисни, щоб лопнути! Лопни 15, поки не втекло 5.'}],
+ ['pred','🔴','Тільки червоні','pop',{good:['🔴'],bad:['🔵','🟢','🟡'],goal:12,esc:5,speed:340,rate:.75,sub:'Лопай лише червоні кульки! Не той колір — мінус життя. Лопни 12.'}],
+ ['pbub','💭','Мильні бульбашки','pop',{good:['🫧'],goal:20,esc:6,speed:230,rate:.7,sub:'Бульбашки летять швидко! Лопни 20, поки не втекло 6.'}],
+ ['pttt','⭕','Хрестики-нулики','ttt',{n:3,k:3,sub:'Класичні хрестики-нулики 3×3 проти ворога. Твої знаки — твоя фігура.'}],
+ ['pmis','❌','Навпаки','ttt',{n:3,k:3,misere:1,sub:'Хрестики-нулики навпаки: хто ПЕРШИЙ складе 3 в ряд — програє!'}],
+ ['pttt5','🔲','Чотири в ряд','ttt',{n:5,k:4,sub:'Поле 5×5: склади 4 в ряд раніше за ворога.'}],
+ ['pc4','🟡','Падаючі фішки','ttt',{n:6,rows:5,k:4,grav:1,sub:'Фішки падають на дно стовпчика. Склади 4 в ряд — по горизонталі, вертикалі чи діагоналі.'}],
+ ['psnake','🍏','Змійка','snake',{goal:8,speed:280,sub:'Керуй змійкою, з’їж 8 яблук і не врізайся у стіни та в себе.'}],
+ ['psnakeR','🗻','Змійка в горах','snake',{goal:7,speed:300,rocks:8,sub:'Змійка серед каміння: з’їж 7 яблук і обминай скелі 🪨.'}],
+ ['psnakeF','💨','Швидка змійка','snake',{goal:6,speed:170,sub:'Дуже швидка змійка! З’їж 6 яблук.'}],
+ ['ppig','🐖','Жадібне порося','dice',{mode:'pig',sub:'Кидай кубик і накопичуй очки, але якщо випаде 1 — очки за хід згорають! Вчасно забирай. Перший до 20 — переміг.'}],
+ ['p21','🎰','Двадцять одне','dice',{mode:'21',sub:'Кидай кубик і набирай суму якнайближче до 21, але не більше. Потім кидає ворог.'}],
+ ['pdice2','♦️','Кістяна дуель','dice',{mode:'duel',sub:'5 раундів: кидаєш два кубики, можна раз перекинути. Більша сума виграє раунд.'}],
+ ['phl','🀄','Більше-менше','cards',{goal:5,sub:'Вгадуй, чи наступна карта буде більша чи менша. 5 правильних — перемога, 3 помилки — поразка.'}],
+ ['pguess','❓','Вгадай число','guess',{sub:'Ви по черзі вгадуєте числа одне одного від 1 до 50 з підказками «більше / менше». Хто перший — той переміг.'}],
+ ['pjump','👟','Біг з перешкодами','runner',{mode:'jump',hero:'🏃',obs:['🪨','🌵','🚧'],speed:230,air:4,time:20,sub:'Біжиш уперед — стрибай через перешкоди (тап, пробіл або ⬆️). Протримайся 20 секунд.'}],
+ ['pbunny','🐇','Швидкий кролик','runner',{mode:'jump',hero:'🐇',obs:['🦔','🍄','🪵'],speed:160,air:3,time:15,sub:'Кролик мчить дуже швидко! Стрибай через перешкоди 15 секунд.'}],
+ ['pflap','🕊️','Пташка між трубами','runner',{mode:'flap',hero:'🐦',speed:230,time:20,sub:'Пташка падає вниз — тисни, щоб злетіти, і пролітай між трубами. Протримайся 20 секунд.'}],
+ ['proad','🛣️','Перейди дорогу','frogger',{cars:2,slow:2,speed:420,lives:3,time:40,sub:'Перейди через 5 смуг машин до прапорця 🏁. Є 3 життя й 40 секунд.'}],
+ ['pnight','🌃','Нічна дорога','frogger',{cars:3,slow:1,speed:330,lives:2,time:40,sub:'Нічна траса: машин більше, їдуть швидше, а життів лише 2.'}],
+ ['pslide','🗃️','П’ятнашки','slide',{time:90,sub:'Розклади плитки від 1 до 8, пересуваючи їх у порожню клітинку. Є 90 секунд.'}],
+ ['plights','🕯️','Вимкни світло','lights',{n:3,presses:4,time:60,sub:'Кожне натискання перемикає лампочку й сусідів хрестиком. Вимкни всі за 60 секунд.'}],
+ ['pnim1','🥢','Сірники','nim',{n:15,max:3,lastLoses:1,e:'🥢',sub:'15 паличок, берете по черзі від 1 до 3. Хто візьме ОСТАННЮ — програв.'}],
+ ['pnim2','🍫','Шоколадка','nim',{n:21,max:3,lastLoses:0,e:'🍫',sub:'21 шматочок, берете від 1 до 3. Хто з’їсть ОСТАННІЙ — переміг.'}],
+ ['pnim3','🌰','Горішки','nim',{n:25,max:4,lastLoses:1,e:'🌰',sub:'25 горішків, берете від 1 до 4. Останній горішок — гнилий: хто його візьме, той програв.'}],
+ ['parch','🥇','Стрільба з лука','timing',{mode:'archery',sub:'Стрілка бігає по мішені — зупини її якомога ближче до центру. 3 стріли проти рахунку ворога.'}],
+ ['pbask','⛹️','Кидок у кошик','timing',{mode:'basket',sub:'Шкала сили бігає туди-сюди — зупини її в зеленій зоні. 5 кидків, треба 3 влучання.'}],
+ ['pclock','⏱️','Зупини час','timing',{mode:'clock',sub:'Секундомір біжить, а через 2 секунди ховається. Зупини рівно на 5.00! Хто точніший — той виграв раунд. До двох перемог.'}],
+ ['podd','🔍','Знайди зайве','odd',{goal:6,time:30,sub:'Серед однакових емодзі сховалося одне інше. Знайди 6 за 30 секунд.'}],
+ ['pcells','🧠','Запам’ятай клітинки','cells',{sub:'Клітинки спалахують на мить — натисни їх усі. З кожним раундом їх більше. Пройди 4 раунди.'}],
+ ['ptug','💪','Перетягування каната','tug',{bot:.8,sub:'Тисни якомога швидше й перетягни вузол на свій бік!'}],
+ ['psprint','🏃','Спринт','race',{goal:40,bot:.55,sub:'Біг наввипередки: тисни ⬅️ і ➡️ ПО ЧЕРЗІ. Двічі одне й те саме — спотикаєшся.'}],
+ ['phorse','🏇','Скачки','race',{mode:'horse',goal:30,bot:.35,sub:'Скачки: тисни «Гоп!» лише тоді, коли горить 🟢. Помилився — кінь спіткнувся.'}],
+ ['pwhack','🕳️','Бий кротів','whack',{goal:12,sub:'Кроти 🐹 визирають з нірок — бий їх! Кроликів 🐰 не чіпай. 12 кротів за 25 секунд.'}],
+ ['psort','🔟','Цифри по порядку','sort',{time:20,sub:'Натискай числа від 1 до 12 по порядку. Встигни за 20 секунд!'}]
+];
+
 function initItems3(){
 for(const line of ITEMS3.split('\n')){
   const [cat,id,em,name,inst,spec,e]=line.split('|');const g=parseSpec(spec);
@@ -781,6 +875,9 @@ for(const [id,em,name,inst,pg,game,desc] of [
   ['pmaze','🧭','Портал «Лабіринт»','порталом «Лабіринт»','j:R2','maze','Влучає в будь-якого ворога на відстані до 2. Тебе закидає в лабіринт: добіжи до виходу 🚪, поки ворожа фігура тебе не спіймала!'],
   ['ppen','🥅','Портал «Пенальті»','порталом «Пенальті»','r:F3','penalty','Б’є вперед і навскіс уперед. Серія пенальті: 5 ударів ти, 5 — суперник. Більше голів — повертаєшся на дошку ⚽']])
   ITEMS[id]={toy:1,portal:1,em,ico:em,name,inst,rl:2,pg:parseSpec(pg),game,desc,snd:'portal'};
+{const used=new Set(['r:O','r:D','r:F3','r:A','r:N/l1']),pool=[];
+  for(const D of ['F','B','S','FD','BD','F3','B3','FS','BS','FB','O','D','A','N'])for(const l of [0,1,2,3,4]){const x='r:'+D+(l?'/l'+l:'');if(!used.has(x))pool.push(x);}
+  PORTALS2.forEach(([id,em,nm,game,gv],k)=>{const pg=parseSpec(pool[k]);ITEMS[id]={toy:1,portal:1,em,ico:em,name:'Портал «'+nm+'»',inst:'порталом «'+nm+'»',rl:2,pg,game,gv:{...gv,title:em+' '+nm},desc:descTarget(pg)+'. '+gv.sub,snd:'portal'};});}
 // автоматична перезарядка: що більше може зачепити — то довше
 for(const [id,it] of Object.entries(ITEMS))if(it.auto){
   const gr=genGroups(it.g,27,'w',q=>1),mx=Math.max(1,...gr.map(x=>x.hits.length));
@@ -1171,9 +1268,9 @@ const $=id=>document.getElementById(id);
 const FILES='abcdefgh';
 const sqName=s=>FILES[s&7]+(8-(s>>3));
 const posKey=()=>board.join(',')+turn+castle+ep+'r'+reload.w+reload.b;
-let S={mode:'bot',level:1,color:'w',merge:false,sound:true};
+let S={mode:'bot',level:1,color:'w',merge:true,sound:true};
 let disc=new Set();
-try{Object.assign(S,JSON.parse(localStorage.getItem('chessS')||'{}'));disc=new Set(JSON.parse(localStorage.getItem('chessDisc')||'[]'));}catch(e){}
+try{Object.assign(S,JSON.parse(localStorage.getItem('chessS')||'{}'));if(S.mergeV!==2){S.merge=true;S.mergeV=2;}disc=new Set(JSON.parse(localStorage.getItem('chessDisc')||'[]'));}catch(e){}
 let got=new Set();try{got=new Set(JSON.parse(localStorage.getItem('chessAch')||'[]'));}catch(e){}
 const save=()=>{try{localStorage.setItem('chessS',JSON.stringify(S));localStorage.setItem('chessDisc',JSON.stringify([...disc]));localStorage.setItem('chessAch',JSON.stringify([...got]));}catch(e){}};
 
@@ -1370,6 +1467,7 @@ function render(){
   const chips=[mode==='bot'?'🤖 Проти бота':'👥 Удвох'];
   let ch=chips.map(t=>`<span class="chip">${t}</span>`).join('');
   if(mergeOn)ch+='<span class="chip gold">🔗 Злиття увімкнено</span>';
+  $('mergeBtn').textContent=mergeOn?'🔗 Злиття: УВІМКНЕНО (натисни, щоб вимкнути)':'🔗 Злиття: вимкнено (натисни, щоб увімкнути)';$('mergeBtn').classList.toggle('on',mergeOn);
   if(custom)ch+=`<span class="chip gold">🧪 ${custom===P?'Пішак d2':nameOf(custom)[0]+' замість ферзя'} ${withI(gunItem)}</span>`;
   $('chips').innerHTML=ch;
 }
@@ -1661,6 +1759,7 @@ $('levelSeg').onclick=e=>{const b=e.target.closest('button');if(b){S.level=+b.da
 $('colorSeg').onclick=e=>{const b=e.target.closest('button');if(b){S.color=b.dataset.v;save();renderMenu();}};
 $('mergeChk').onchange=e=>{S.merge=e.target.checked;save();};
 $('startBtn').onclick=()=>{custom=0;newGame();};
+$('mergeBtn').onclick=()=>{if(thinking||busyFx)return;mergeOn=!mergeOn;S.merge=mergeOn;save();$('mergeChk').checked=mergeOn;selected=null;render();};
 $('resumeBtn').onclick=()=>{show('game');render();if(mode==='bot'&&turn!==player&&!gameOver&&!viewing()&&!thinking)botMove();};
 $('labBtn').onclick=()=>{show('lab');labRender(true);};
 $('menuBtn').onclick=()=>{stopBot();renderMenu();show('menu');};
@@ -2093,14 +2192,14 @@ function dBot(){
   return best;
 }
 // ===================== ПОРТАЛИ: МІНІ-ІГРИ =====================
-const startPortal=(w,o)=>ITEMS[w].game?startArcade(ITEMS[w].game,o):startDuel(o);
+const startPortal=(w,o)=>ITEMS[w].game?startArcade(ITEMS[w],o):startDuel(o);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const ARCRES={win:'🏆 Перемога! Твоя фігура повертається на дошку, а ворожа зникає.',lose:'💀 Поразка… На дошку повертається ворожа фігура, а твоя зникає.',draw:'🤝 Нічия — обидві фігури лишаються в тому світі.'};
 let arc=null;const ARC={};
-function startArcade(kind,o){return new Promise(res=>{
-  const G=ARC[kind];arc={kind,res,over:null,timers:[],key:null};
+function startArcade(it,o){return new Promise(res=>{
+  const kind=it.game,G=ARC[kind],v=it.gv||{};arc={kind,res,over:null,timers:[],key:null};
   $('arcModal').className='modal show arc-'+kind;
-  $('arcTitle').textContent=G.title;$('arcSub').textContent=G.sub;
+  $('arcTitle').textContent=v.title||G.title;$('arcSub').textContent=v.sub||G.sub;
   $('arcStage').innerHTML='';$('arcStage').onclick=null;$('arcPad').innerHTML='';$('arcDone').style.display='none';$('arcStatus').textContent='';
   const api={stage:$('arcStage'),me:pieceHTML(col(o.meSide)|o.meMask),en:pieceHTML(col(o.enSide)|o.enMask),
     status:t=>{if(!arc.over)$('arcStatus').innerHTML=t;},
@@ -2108,13 +2207,17 @@ function startArcade(kind,o){return new Promise(res=>{
     every:(ms,fn)=>{arc.timers.push(setInterval(()=>{if(!arc.over)fn();},ms));},
     after:(ms,fn)=>{arc.timers.push(setTimeout(()=>{if(arc&&!arc.over)fn();},ms));},
     onKey:fn=>{arc.key=fn;},
+    grid:(cols,cells,cls)=>{api.stage.innerHTML=`<div class="agrid ag" style="--c:${cols}">`+cells.map((c,i)=>`<div class="ac ${cls&&cls[i]||''}" data-i="${i}">${c}</div>`).join('')+'</div>';},
+    tap:fn=>{api.stage.onclick=e=>{const el=e.target.closest('[data-i]');if(el&&arc&&!arc.over)fn(+el.dataset.i);};},
+    fin:(m,b,why)=>api.end(m>b?'win':m<b?'lose':'draw',(why?why+' ':'')+`Рахунок ${m} : ${b}`),
+    html:h=>{api.stage.innerHTML=h;},
     end:(r,why)=>{if(arc.over)return;arc.over=r;arc.timers.forEach(t=>{clearInterval(t);clearTimeout(t);});
       (r==='win'?SND.win:r==='lose'?SND.lose:SND.ach)();if(r==='win')celebrate();
       $('arcStatus').innerHTML=(why?'<b>'+why+'</b><br>':'')+ARCRES[r];$('arcPad').innerHTML='';$('arcDone').style.display='';}};
-  G.start(api);
+  G.start(api,v);
 });}
 $('arcPad').onclick=e=>{const b=e.target.closest('button');if(b&&arc&&arc.key&&!arc.over)arc.key(b.dataset.k);};
-document.addEventListener('keydown',e=>{if(!arc||arc.over||!$('arcModal').classList.contains('show'))return;const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key];if(k&&arc.key){e.preventDefault();arc.key(k);}});
+document.addEventListener('keydown',e=>{if(!arc||arc.over||!$('arcModal').classList.contains('show'))return;if(e.target.tagName==='INPUT')return;const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',' ':'U'}[e.key];if(k&&arc.key){e.preventDefault();arc.key(k);}});
 $('arcDone').onclick=()=>{$('arcModal').classList.remove('show');const r=arc.res,v=arc.over;arc=null;r(v);};
 
 ARC.chase={title:'🚨 Погоня з поліцією',sub:'Ти втікаєш на машині! Перемикай смуги ⬅️ ➡️ (стрілки, кнопки або тап по дорозі). Протримайся 20 секунд — і ти вільний. ⭐ додає відриву. Три аварії — і поліція тебе спіймала!',
@@ -2219,6 +2322,356 @@ start(a){
   $('goal').onclick=e=>{const el=e.target.closest('.gz');if(el&&arc.key&&!arc.over)arc.key(el.dataset.z);};
   a.pad([['0','↖️ Ліво'],['1','⬆️ Центр'],['2','↗️ Право']]);show(1,-1,a.en);status();
 }};
+
+// ---------- ще 59 порталів: двигуни міні-ігор з варіантами ----------
+const RN=n=>Math.floor(Math.random()*n);
+function lineWin(b,n,rows,k,who){for(let r=0;r<rows;r++)for(let c=0;c<n;c++)for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let ok=true;for(let t=0;t<k;t++){const rr=r+dr*t,cc=c+dc*t;if(rr<0||rr>=rows||cc<0||cc>=n||b[rr*n+cc]!==who){ok=false;break;}}if(ok)return true;}return false;}
+
+ARC.memory={start(a,v){
+  const em=shuffle([...v.set]).slice(0,v.pairs);const cards=shuffle([...em,...em].map(e=>({e})));if(v.bomb)cards.splice(RN(cards.length+1),0,{e:'💣',bomb:1});
+  let me=0,bot=0,turn='me',open=[],busy=false,left=v.time||0;const mem=new Map();
+  const draw=()=>{a.grid(v.cols,cards.map((c,i)=>c.done||open.includes(i)?c.e:'❓'),cards.map((c,i)=>c.done?'seen':open.includes(i)?'hl':''));
+    a.status(v.time?`Знайдено пар: <b>${me}</b> з ${v.pairs} · ⏱ ${left} с`:`${turn==='me'?'Твій хід — відкрий дві картки':'Ходить ворог…'} · Ти <b>${me}</b> : <b>${bot}</b> ворог`);};
+  const finished=()=>{if(cards.some(c=>!c.done&&!c.bomb))return false;v.time?a.end('win','Усі пари знайдено!'):a.fin(me,bot);return true;};
+  const flip=(i,who)=>{const c=cards[i];if(c.done||open.includes(i))return null;
+    if(Math.random()<.75)mem.set(i,c.e);
+    if(c.bomb){c.done=1;SND.boom();if(who==='me')me=Math.max(0,me-1);else bot=Math.max(0,bot-1);open=[];turn=who==='me'?'bot':'me';draw();
+      a.status('💣 Бабах! Мінус пара й перехід ходу.');if(!finished()&&turn==='bot')a.after(900,botTurn);return 'bomb';}
+    open.push(i);SND.move();draw();
+    if(open.length===2){const [x,y]=open;busy=true;
+      a.after(800,()=>{if(cards[x].e===cards[y].e){cards[x].done=cards[y].done=1;if(who==='me')me++;else bot++;SND.ach();}
+        else if(!v.time)turn=who==='me'?'bot':'me';
+        open=[];busy=false;draw();if(finished())return;if(turn==='bot')a.after(600,botTurn);});}
+    return 'ok';};
+  const botTurn=()=>{
+    const live=i=>!cards[i].done;const all=cards.map((c,i)=>i).filter(live);
+    let pair=null;const seen={};for(const [i,e] of mem){if(!live(i)||e==='💣')continue;if(seen[e]!=null){pair=[seen[e],i];break;}seen[e]=i;}
+    const unk=all.filter(i=>!mem.has(i));
+    const f=pair?pair[0]:pick(unk.length?unk:all.filter(i=>mem.get(i)!=='💣').length?all.filter(i=>mem.get(i)!=='💣'):all);
+    if(flip(f,'bot')!=='ok'||open.length!==1)return;
+    a.after(700,()=>{const e=cards[f].e;let s=pair?pair[1]:[...mem].find(([i,x])=>i!==f&&live(i)&&x===e)?.[0];
+      if(s==null){const u=all.filter(i=>i!==f&&!mem.has(i));s=pick(u.length?u:all.filter(i=>i!==f));}flip(s,'bot');});};
+  a.tap(i=>{if(busy||turn!=='me'||open.length>=2)return;flip(i,'me');});
+  if(v.time)a.every(1000,()=>{left--;if(left<=0){draw();a.end('lose','Час вийшов!');}else draw();});
+  draw();
+}};
+
+ARC.simon={start(a,v){
+  const n=v.btns.length;let seq=[],pos=0,showing=true;
+  const draw=(hl=-1)=>a.grid(n<=4?2:3,v.btns,v.btns.map((_,i)=>i===hl?'hl big':'big'));
+  const play=()=>{showing=true;seq.push(RN(n));a.status(`Запам’ятовуй! Раунд ${seq.length} з ${v.goal}`);let k=0;
+    const step=()=>{if(k>=seq.length){draw();showing=false;pos=0;a.status(v.reverse?'Тепер повтори ЗАДОМ НАПЕРЕД!':'Тепер повтори!');return;}
+      const x=seq[k++];draw(x);tone(300+x*110,.25,'sine',.12);a.after(480,()=>{draw();a.after(160,step);});};
+    a.after(600,step);};
+  a.tap(i=>{if(showing)return;const want=v.reverse?seq[seq.length-1-pos]:seq[pos];draw(i);a.after(180,()=>draw());tone(300+i*110,.2,'sine',.12);
+    if(i!==want)return a.end('lose','Помилка в послідовності!');pos++;
+    if(pos===seq.length){if(seq.length>=v.goal)return a.end('win','Пам’ять як у слона!');showing=true;a.status('✅ Правильно!');a.after(700,play);}});
+  draw();play();
+}};
+
+ARC.rps={start(a,v){
+  const O=v.opts;let me=0,bot=0,round=0;const fav=RN(O.length);
+  a.html('<div class="rpsBox"><div id="rpsMe" class="rpsHand">❔</div><div class="vs">VS</div><div id="rpsEn" class="rpsHand">❔</div></div>');
+  const st=t=>a.status((t?t+' · ':'')+`До ${v.need} перемог · Ти <b>${me}</b> : <b>${bot}</b> ворог`+(v.pattern?' · 🤔 у ворога є улюблений жест…':''));
+  a.pad(O.map((o,i)=>[String(i),o]));
+  a.onKey(k=>{const x=+k;if(isNaN(x))return;const y=v.pattern&&Math.random()<.6?fav:RN(O.length);round++;
+    $('rpsMe').textContent=O[x];$('rpsEn').textContent=O[y];let t;
+    if(x===y)t='Нічия в раунді';else if(v.beats[x].includes(y)){me++;SND.ach();t='✅ Твій раунд';}else{bot++;SND.cap();t='❌ Раунд ворога';}
+    if(me>=v.need||bot>=v.need||round>=v.need*4)return a.fin(me,bot);st(t);});
+  st();
+}};
+
+const Q4=(ans,wr)=>{const s=new Set([ans]);for(const w of shuffle([...wr]))if(s.size<4)s.add(w);return shuffle([...s]);};
+const ENW=[['cat','кіт'],['dog','собака'],['house','будинок'],['apple','яблуко'],['water','вода'],['book','книжка'],['sun','сонце'],['tree','дерево'],['friend','друг'],['school','школа'],['bread','хліб'],['milk','молоко'],['red','червоний'],['big','великий'],['happy','щасливий'],['run','бігти'],['sleep','спати'],['window','вікно'],['chair','стілець'],['moon','місяць'],['bird','птах'],['fish','риба'],['car','машина'],['family','родина']];
+const ENA=[['🐶','dog'],['🐱','cat'],['🐭','mouse'],['🐰','rabbit'],['🦊','fox'],['🐻','bear'],['🐼','panda'],['🐸','frog'],['🐵','monkey'],['🐔','chicken'],['🐧','penguin'],['🐴','horse'],['🐮','cow'],['🐷','pig'],['🦁','lion'],['🐯','tiger'],['🐘','elephant'],['🦒','giraffe'],['🐢','turtle'],['🐝','bee']];
+const CHQ=[['Хто ходить буквою «Г»?','Кінь'],['Хто ходить тільки по діагоналях?','Слон'],['Хто ходить по прямих на будь-яку відстань?','Тура'],['Хто ходить і як тура, і як слон?','Ферзь'],['Кого не можна з’їсти, але можна заматувати?','Король'],['Хто б’є навскіс, а ходить прямо?','Пішак'],['Хто може перетворитися на ферзя?','Пішак'],['Хто бере участь у рокіровці разом із королем?','Тура'],['Хто може перестрибувати через фігури?','Кінь'],['Хто ходить на одну клітинку в будь-який бік?','Король']];
+const PIECES=['Король','Ферзь','Тура','Слон','Кінь','Пішак'];
+const STC=[['червоний','#ff4d4d'],['синій','#4d8dff'],['зелений','#3ccf5a'],['жовтий','#ffd23f'],['фіолетовий','#b36bff']];
+const QGEN={
+  plus:()=>{const x=1+RN(20),y=1+RN(20),s=x+y;return{q:`${x} + ${y} = ?`,ans:String(s),opts:Q4(String(s),[1,2,3,-1,-2,-3,10,-10].map(d=>String(s+d)))};},
+  times:()=>{const x=2+RN(8),y=2+RN(8),s=x*y;return{q:`${x} × ${y} = ?`,ans:String(s),opts:Q4(String(s),[x,y,-x,-y,1,-1,10].map(d=>String(s+d)))};},
+  compare:()=>{const x=2+RN(15),y=2+RN(15),z=x+y+RN(5)-2;const ans=x+y>z?'>':x+y<z?'<':'=';return{q:`${x} + ${y} &nbsp;?&nbsp; ${z}`,ans,opts:['<','=','>']};},
+  eng:()=>{const [e,u]=pick(ENW);return{q:`Як перекласти <b>${e}</b>?`,ans:u,opts:Q4(u,ENW.map(x=>x[1]))};},
+  engA:()=>{const [e,w]=pick(ENA);return{q:`<span style="font-size:64px">${e}</span><br>What is it?`,ans:w,opts:Q4(w,ENA.map(x=>x[1]))};},
+  chess:()=>{const [q,ans]=pick(CHQ);return{q,ans,opts:Q4(ans,PIECES)};},
+  stroop:()=>{const w=pick(STC),c=pick(STC.filter(x=>x!==w));return{q:`<span style="font-size:42px;font-weight:800;color:${c[1]}">${w[0].toUpperCase()}</span><br><small>Якого КОЛЬОРУ написано слово?</small>`,ans:c[0],opts:Q4(c[0],STC.map(x=>x[0]))};},
+  count:()=>{const t=['🍎','🍌','🍇'],g=Array.from({length:16},()=>pick(t)),f=pick(t),n=g.filter(x=>x===f).length;
+    return{q:`<div class="cnt">${g.join('')}</div>Скільки тут ${f}?`,ans:String(n),opts:Q4(String(n),[1,2,-1,-2,3].map(d=>String(Math.max(0,n+d))))};}};
+ARC.quiz={start(a,v){
+  let me=0,bot=0,left=v.time||30,q=null;
+  const st=()=>a.status(`⏱ ${left} с · Ти <b>${me}</b> : <b>${bot}</b> ворог`);
+  const next=fb=>{q=QGEN[v.gen]();a.html(`<div class="quizFb">${fb||'&nbsp;'}</div><div class="quizQ">${q.q}</div>`);a.pad(q.opts.map((o,i)=>[String(i),o]));st();};
+  a.onKey(k=>{const i=+k;if(isNaN(i)||!q||!q.opts[i])return;if(q.opts[i]===q.ans){me++;SND.ach();next('✅ Так!');}else{me=Math.max(0,me-1);SND.cap();next('❌ Правильно було: '+q.ans);}});
+  a.every(1000,()=>{left--;if(Math.random()<v.bot)bot++;if(left<=0)a.fin(me,bot);else st();});
+  next();
+}};
+
+ARC.reaction={start(a,v){
+  let me=0,bot=0,round=0,state='wait',t0=0;
+  const show=(t,cls)=>a.html(`<div class="react ${cls}" data-i="0">${t}</div>`);
+  const next=()=>{round++;if(round>=3||me>=2||bot>=2)return a.after(1000,()=>a.fin(me,bot));a.after(1400,go);};
+  const go=()=>{state='wait';show(v.wait,'wait');a.status(`Раунд ${round+1} з 3 · Ти <b>${me}</b> : <b>${bot}</b> ворог · Тисни, коли буде сигнал!`);
+    a.after(1500+Math.random()*2500,()=>{if(state!=='wait')return;state='go';t0=performance.now();show(v.go,'go');SND.shot('rifle');
+      a.after(v.bot[0]+Math.random()*(v.bot[1]-v.bot[0]),()=>{if(state==='go'){state='done';bot++;show(`${a.en}<br><small>Ворог був швидший!</small>`,'bad');next();}});});};
+  a.tap(()=>{if(state==='wait'){state='done';bot++;show('😬 Фальстарт!','bad');SND.cap();next();}
+    else if(state==='go'){state='done';me++;show(`${a.me}<br><small>${Math.round(performance.now()-t0)} мс — ти швидший!</small>`,'ok');SND.ach();next();}});
+  a.pad([['0',v.btn]]);a.onKey(k=>{if(k==='0')a.stage.onclick({target:a.stage.querySelector('[data-i]')});});
+  go();
+}};
+
+ARC.catch={start(a,v){
+  const C=5,RW=7;let x=2,items=[],score=0,lives=3,tick=0;
+  const draw=()=>{const cells=[];for(let r=0;r<RW;r++)for(let c=0;c<C;c++){const o=items.find(o=>o.r===r&&o.c===c);cells.push(r===RW-1&&c===x?v.basket+(o?o.e:''):o?o.e:'');}
+    a.grid(C,cells,cells.map(()=>'sky'));a.status(`${v.what}: <b>${score}</b> з ${v.goal} · ${'❤️'.repeat(Math.max(0,lives))}`);};
+  const catchNow=()=>{for(const o of items)if(o.r===RW-1&&o.c===x&&!o.got){o.got=1;if(o.bad){lives--;SND.boom();}else{score++;SND.ach();}}items=items.filter(o=>!o.got);};
+  const over=()=>{if(score>=v.goal){draw();a.end('win',v.winTxt);return true;}if(lives<=0){draw();a.end('lose',v.loseTxt);return true;}return false;};
+  a.onKey(k=>{if(k==='L'&&x>0)x--;if(k==='R'&&x<C-1)x++;catchNow();if(!over())draw();});
+  a.tap(i=>{const c=i%C;if(c<x)arc.key('L');else if(c>x)arc.key('R');});
+  a.every(v.speed,()=>{for(const o of items)o.r++;for(const o of items)if(o.r>=RW&&!o.bad&&v.miss){lives--;SND.cap();}items=items.filter(o=>o.r<RW);catchNow();
+    if(tick++%2===0)items.push({r:0,c:RN(C),...(Math.random()<v.badP?{e:pick(v.bad),bad:1}:{e:pick(v.good)})});if(!over())draw();});
+  a.pad([['L','⬅️'],['R','➡️']]);draw();
+}};
+
+ARC.pop={start(a,v){
+  const C=5,RW=7;let items=[],score=0,esc=0,lives=3;
+  const draw=()=>{const cells=[];for(let r=0;r<RW;r++)for(let c=0;c<C;c++){const o=items.find(o=>o.r===r&&o.c===c);cells.push(o?o.e:'');}
+    a.grid(C,cells,cells.map(()=>'sky'));a.status(`Лопнуто: <b>${score}</b> з ${v.goal} · утекло ${esc} з ${v.esc}`+(v.bad?` · ${'❤️'.repeat(Math.max(0,lives))}`:''));};
+  const over=()=>{if(score>=v.goal){draw();a.end('win','Усі кульки лопнули!');return true;}if(esc>=v.esc||lives<=0){draw();a.end('lose',lives<=0?'Ти лопнув не ті!':'Забагато кульок утекло!');return true;}return false;};
+  a.tap(i=>{const r=i/C|0,c=i%C,o=items.find(o=>o.r===r&&o.c===c);if(!o)return;items=items.filter(x=>x!==o);if(o.bad){lives--;SND.cap();}else{score++;SND.boom();}if(!over())draw();});
+  a.every(v.speed,()=>{for(const o of items)o.r--;for(const o of items)if(o.r<0&&!o.bad)esc++;items=items.filter(o=>o.r>=0);
+    if(Math.random()<v.rate){const c=RN(C);if(!items.some(o=>o.r===RW-1&&o.c===c))items.push({r:RW-1,c,...(v.bad&&Math.random()<.4?{e:pick(v.bad),bad:1}:{e:pick(v.good)})});}
+    if(!over())draw();});
+  draw();
+}};
+
+ARC.ttt={start(a,v){
+  const n=v.n,rows=v.rows||n;const b=Array(n*rows).fill(0);let busy=false;
+  const legal=()=>{if(!v.grav)return b.map((x,i)=>x?-1:i).filter(i=>i>=0);const o=[];for(let c=0;c<n;c++)for(let r=rows-1;r>=0;r--)if(!b[r*n+c]){o.push(r*n+c);break;}return o;};
+  const draw=()=>a.grid(n,b.map(x=>x===1?a.me:x===2?a.en:''),b.map(()=>'cell'));
+  const check=who=>{if(lineWin(b,n,rows,v.k,who)){draw();if(v.misere)a.end(who===1?'lose':'win',who===1?'Ти склав лінію — тут це програш!':'Ворог склав лінію й програв!');
+      else a.end(who===1?'win':'lose',who===1?'Лінія! Ти переміг.':'Ворог склав лінію.');return true;}
+    if(!legal().length){draw();a.end('draw','Поле заповнене.');return true;}return false;};
+  const wins=(i,who)=>{b[i]=who;const w=lineWin(b,n,rows,v.k,who);b[i]=0;return w;};
+  const botMove=()=>{const L=legal();let mv;
+    if(v.misere){const safe=L.filter(i=>!wins(i,2));mv=pick(safe.length?safe:L);}
+    else{if(Math.random()<.85)mv=L.find(i=>wins(i,2))??L.find(i=>wins(i,1));if(mv==null){const mid=Math.floor(rows/2)*n+Math.floor(n/2);mv=L.includes(mid)&&Math.random()<.7?mid:pick(L);}}
+    b[mv]=2;SND.move();draw();if(!check(2))busy=false;};
+  a.tap(i=>{if(busy)return;if(v.grav){const c=i%n;i=legal().find(q=>q%n===c);if(i==null)return;}else if(b[i])return;
+    b[i]=1;SND.move();draw();if(check(1))return;busy=true;a.after(450,botMove);});
+  draw();a.status(v.misere?'Хто складе 3 в ряд — ПРОГРАЄ! Ти ходиш першим.':`Склади ${v.k} в ряд!`+(v.grav?' Фішки падають донизу — тисни на стовпчик.':'')+' Ти ходиш першим.');
+}};
+
+ARC.snake={start(a,v){
+  const N=10;let sn=[[5,4],[5,3],[5,2]],dir=[0,1],nd=dir,score=0;const rocks=new Set();
+  if(v.rocks)while(rocks.size<v.rocks){const q=RN(N*N);if((q/N|0)!==5)rocks.add(q);}
+  const free=()=>{let q;do q=RN(N*N);while(rocks.has(q)||sn.some(s=>s[0]*N+s[1]===q));return q;};let apple=free();
+  const draw=()=>{const cells=Array(N*N).fill('');rocks.forEach(q=>cells[q]='🪨');cells[apple]='🍎';sn.forEach((s,i)=>cells[s[0]*N+s[1]]=i?'🟩':a.me);a.grid(N,cells,cells.map(()=>'sn'));a.status(`🍎 ${score} з ${v.goal}`);};
+  a.onKey(k=>{const d={L:[0,-1],R:[0,1],U:[-1,0],D:[1,0]}[k];if(d&&!(d[0]===-dir[0]&&d[1]===-dir[1]))nd=d;});
+  a.tap(i=>{const dr=(i/N|0)-sn[0][0],dc=i%N-sn[0][1];if(Math.abs(dr)>Math.abs(dc))arc.key(dr<0?'U':'D');else if(dc)arc.key(dc<0?'L':'R');});
+  a.every(v.speed,()=>{dir=nd;const h=[sn[0][0]+dir[0],sn[0][1]+dir[1]],q=h[0]*N+h[1];
+    if(h[0]<0||h[0]>=N||h[1]<0||h[1]>=N||rocks.has(q)||sn.some(s=>s[0]===h[0]&&s[1]===h[1])){draw();return a.end('lose','Змійка врізалась!');}
+    sn.unshift(h);if(q===apple){score++;SND.ach();if(score>=v.goal){draw();return a.end('win','Змійка наїлася!');}apple=free();}else sn.pop();draw();});
+  a.pad([['L','⬅️'],['U','⬆️'],['D','⬇️'],['R','➡️']]);draw();
+}};
+
+const DF=['⚀','⚁','⚂','⚃','⚄','⚅'];
+ARC.dice={start(a,v){
+  const roll=()=>1+RN(6);const box=(t,d)=>a.html(`<div class="diceBox">${d||''}</div><div class="quizFb">${t||'&nbsp;'}</div>`);
+  if(v.mode==='pig'){let me=0,bot=0,turn=0;const G=20;
+    const st=()=>a.status(`До ${G} очок · Ти <b>${me}</b> : <b>${bot}</b> ворог · у цьому ході: ${turn}`);
+    const botPlay=()=>{let t=0;a.pad([]);const step=()=>{const d=roll();box(`Ворог кинув ${d}`,DF[d-1]);SND.move();
+      if(d===1){a.status(`Ворогу випала 1 — він усе втратив! Ти <b>${me}</b> : <b>${bot}</b>`);return a.after(1000,myTurn);}
+      t+=d;if(bot+t>=G){bot+=t;return a.fin(me,bot,'Ворог дійшов до 20!');}
+      if(t>=8){bot+=t;a.status(`Ворог забрав ${t}. Ти <b>${me}</b> : <b>${bot}</b>`);return a.after(1000,myTurn);}a.after(800,step);};a.after(700,step);};
+    const myTurn=()=>{turn=0;box('Твій хід!','🎲');a.pad([['roll','🎲 Кинути'],['hold','✋ Забрати']]);st();};
+    a.onKey(k=>{if(k==='roll'){const d=roll();SND.move();if(d===1){turn=0;box('Випала 1 — усе згоріло 😩',DF[0]);a.pad([]);return a.after(1000,botPlay);}
+        turn+=d;box(`+${d}`,DF[d-1]);if(me+turn>=G){me+=turn;return a.fin(me,bot,'Ти дійшов до 20!');}st();}
+      else if(k==='hold'){me+=turn;turn=0;box('Забрав!','✋');st();a.after(500,botPlay);}});
+    a.status('Кидай кубик скільки хочеш, але якщо випаде 1 — очки за хід згорають! Перший до 20 перемагає.');myTurn();}
+  else if(v.mode==='21'){let me=0;
+    a.pad([['roll','🎲 Кинути'],['stop','✋ Досить']]);box('Набери якомога ближче до 21, але не більше!','🎲');a.status('Твоя сума: 0');
+    const botPlay=()=>{a.pad([]);let b=0;const step=()=>{const d=roll();b+=d;box(`Ворог: ${b}`,DF[d-1]);SND.move();
+      if(b>21)return a.end('win',`У ворога перебір (${b})! Твоє: ${me}`);if(b>=17)return a.fin(me,b,'');a.after(700,step);};a.after(600,step);};
+    a.onKey(k=>{if(k==='roll'){const d=roll();me+=d;SND.move();box(`Твоя сума: ${me}`,DF[d-1]);a.status('Твоя сума: '+me);if(me>21)return a.end('lose',`Перебір: ${me}!`);if(me===21)botPlay();}
+      else if(k==='stop')botPlay();});}
+  else{let me=0,bot=0,round=0,cur=null,rer=false;
+    const st=()=>a.status(`Раунд ${round+1} з 5 · Ти <b>${me}</b> : <b>${bot}</b> ворог`);
+    const start=()=>{cur=null;rer=false;box('Кинь два кубики!','🎲🎲');a.pad([['roll','🎲 Кинути']]);st();};
+    const finishR=()=>{let x=roll(),y=roll();if(x+y<7){x=roll();y=roll();}const mine=cur[0]+cur[1],his=x+y;
+      if(mine>his)me++;else if(his>mine)bot++;box(`Ти ${mine} : ${his} ворог`,DF[cur[0]-1]+DF[cur[1]-1]+' vs '+DF[x-1]+DF[y-1]);a.pad([]);round++;
+      if(round>=5)return a.after(1200,()=>a.fin(me,bot));a.after(1500,start);};
+    a.onKey(k=>{if(k==='roll'){cur=[roll(),roll()];SND.move();box(`Сума ${cur[0]+cur[1]}`,DF[cur[0]-1]+DF[cur[1]-1]);a.pad([['keep','✅ Залишити'],['re','🔁 Перекинути (раз)']]);}
+      else if(k==='re'&&!rer&&cur){rer=true;cur=[roll(),roll()];SND.move();box(`Сума ${cur[0]+cur[1]}`,DF[cur[0]-1]+DF[cur[1]-1]);a.pad([['keep','✅ Далі']]);}
+      else if(k==='keep'&&cur)finishR();});
+    start();}
+}};
+
+ARC.cards={start(a,v){
+  const NM=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];let cur=1+RN(13),ok=0,bad=0;
+  const card=(x,s)=>`<div class="pcard">${NM[x-1]}<small>${s}</small></div>`;
+  const show=t=>{a.html(`<div class="diceBox">${card(cur,pick(['♠','♥','♦','♣']))}</div><div class="quizFb">${t||'Наступна карта буде більша чи менша?'}</div>`);a.status(`Вгадано ${ok} з ${v.goal} · помилок ${bad} з 3`);};
+  a.pad([['hi','⬆️ Більша'],['lo','⬇️ Менша']]);
+  a.onKey(k=>{if(k!=='hi'&&k!=='lo')return;const nx=1+RN(13),good=k==='hi'?nx>=cur:nx<=cur;const was=cur;cur=nx;
+    if(good){ok++;SND.ach();}else{bad++;SND.cap();}show(`${NM[was-1]} → ${NM[nx-1]}: ${good?'✅ вгадав!':'❌ не вгадав'}`);
+    if(ok>=v.goal)a.end('win','Ти читаєш карти, як книжку!');else if(bad>=3)a.end('lose','Три помилки…');});
+  show();
+}};
+
+ARC.guess={start(a,v){
+  const sec=1+RN(50),mine=1+RN(50);let lo=1,hi=50,tries=0;
+  a.html(`<div class="quizQ">Ворог загадав число від 1 до 50.<br><small>Твоє число: <b>${mine}</b> — ворог теж його вгадує!</small></div><div class="guessRow"><input id="gIn" type="number" min="1" max="50" inputmode="numeric"><button id="gBtn" class="main">Перевірити</button></div><div class="quizFb" id="gFb">&nbsp;</div><div class="quizFb" id="gBot">&nbsp;</div>`);
+  const botGuess=()=>{const g=Math.max(lo,Math.min(hi,Math.round((lo+hi)/2+(Math.random()-.5)*(hi-lo)*.6)));
+    if(g===mine){$('gBot').textContent=`🤖 Ворог: «${g}?» — ВГАДАВ!`;return a.end('lose','Ворог вгадав твоє число першим.');}
+    if(g<mine)lo=g+1;else hi=g-1;$('gBot').textContent=`🤖 Ворог: «${g}?» — ні, твоє ${g<mine?'більше':'менше'}.`;};
+  const go=()=>{const x=+$('gIn').value;if(!x||x<1||x>50)return;tries++;
+    if(x===sec){$('gFb').textContent=`🎉 ${x} — так!`;return a.end('win',`Ти вгадав за ${tries} спроб!`);}
+    $('gFb').textContent=`${x}? Ні — загадане число ${x<sec?'БІЛЬШЕ ⬆️':'МЕНШЕ ⬇️'}`;SND.move();$('gIn').value='';botGuess();if(!arc.over)$('gIn').focus();};
+  $('gBtn').onclick=go;$('gIn').onkeydown=e=>{if(e.key==='Enter')go();};a.status('Хто перший вгадає число суперника — той переміг. Ходите по черзі.');
+}};
+
+ARC.runner={start(a,v){
+  const C=10,RW=v.mode==='flap'?6:4;let y=v.mode==='flap'?2:0,jt=0,obs=[],tick=0,left=v.time;
+  const draw=()=>{const cells=Array(C*RW).fill('');
+    if(v.mode==='flap'){for(const o of obs)for(let r=0;r<RW;r++)if(r<o.gap||r>o.gap+1)cells[r*C+o.c]='🟩';cells[y*C+2]=v.hero;}
+    else{for(const o of obs)cells[(RW-1-o.h)*C+o.c]=o.e;cells[(RW-1-y)*C+1]=v.hero;}
+    a.grid(C,cells,cells.map((_,i)=>v.mode!=='flap'&&(i/C|0)===RW-1?'ground':'sky'));a.status(`⏱ ${left} с · ${v.mode==='flap'?'тисни, щоб злетіти вгору':'тисни, щоб стрибнути'}`);};
+  const hit=()=>v.mode==='flap'?(y<0||y>=RW||obs.some(o=>o.c===2&&(y<o.gap||y>o.gap+1))):obs.some(o=>o.c===1&&o.h===y);
+  const H=v.air===3?[1,2,1]:[1,2,2,1];
+  const act=()=>{if(arc.over)return;if(v.mode==='flap'){y=Math.max(0,y-2);}else if(jt===0){jt=1;y=H[0];}SND.move();draw();};
+  a.onKey(act);a.tap(act);
+  a.every(v.speed,()=>{tick++;
+    if(v.mode==='flap'){if(tick%2===0)y++;for(const o of obs)o.c--;obs=obs.filter(o=>o.c>=0);if(tick%6===0)obs.push({c:C-1,gap:RN(RW-2)});}
+    else{if(jt>0){if(jt<H.length){y=H[jt];jt++;}else{jt=0;y=0;}}for(const o of obs)o.c--;obs=obs.filter(o=>o.c>=0);
+      const last=obs.length?obs[obs.length-1].c:-9;if(C-1-last>=4&&Math.random()<.45)obs.push({c:C-1,h:0,e:pick(v.obs)});}
+    if(hit()){draw();return a.end('lose','Бабах! Не вдалося перестрибнути.');}draw();});
+  a.every(1000,()=>{left--;if(left<=0){draw();a.end('win','Ти дійшов до фінішу!');}});
+  a.pad([['U',v.mode==='flap'?'🪽 Вгору':'⬆️ Стрибок']]);draw();
+}};
+
+ARC.frogger={start(a,v){
+  const C=7,RW=7;let pr=6,pc=3,lives=v.lives,left=v.time,tick=0;
+  const lanes=[1,2,3,4,5].map(r=>({r,dir:r%2?1:-1,cars:shuffle([0,1,2,3,4,5,6]).slice(0,v.cars),every:1+RN(v.slow)}));
+  const draw=()=>{const cells=Array(C*RW).fill('');for(const l of lanes)for(const c of l.cars)cells[l.r*C+c]=l.dir>0?'🚗':'🚙';cells[pr*C+pc]=a.me;for(let c=0;c<C;c++)if(!cells[c])cells[c]='🏁';
+    a.grid(C,cells,cells.map((_,i)=>{const r=i/C|0;return r===0||r===6?'grass':'road2';}));a.status(`⏱ ${left} с · ${'❤️'.repeat(Math.max(0,lives))} · дійди до 🏁`);};
+  const crash=()=>lanes.some(l=>l.r===pr&&l.cars.includes(pc));
+  const hitNow=()=>{if(crash()){lives--;SND.boom();pr=6;pc=3;if(lives<=0){draw();a.end('lose','Тебе збила машина!');return true;}}return false;};
+  a.onKey(k=>{if(arc.over)return;if(k==='U')pr--;if(k==='D'&&pr<6)pr++;if(k==='L'&&pc>0)pc--;if(k==='R'&&pc<C-1)pc++;SND.move();
+    if(pr===0){draw();return a.end('win','Ти перейшов дорогу!');}if(!hitNow())draw();});
+  a.tap(i=>{const r=i/C|0,c=i%C;if(r<pr)arc.key('U');else if(r>pr)arc.key('D');else if(c<pc)arc.key('L');else if(c>pc)arc.key('R');});
+  a.every(v.speed,()=>{tick++;for(const l of lanes)if(tick%l.every===0)l.cars=l.cars.map(c=>(c+l.dir+C)%C);if(!hitNow())draw();});
+  a.every(1000,()=>{left--;if(left<=0){draw();a.end('lose','Час вийшов!');}});
+  a.pad([['L','⬅️'],['U','⬆️'],['D','⬇️'],['R','➡️']]);draw();
+}};
+
+ARC.slide={start(a,v){
+  let t=[1,2,3,4,5,6,7,8,0],left=v.time;const NUM=['','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣'];
+  const nb=i=>[i-3,i+3,i%3?i-1:-1,i%3<2?i+1:-1].filter(j=>j>=0&&j<9);
+  for(let k=0;k<60;k++){const e=t.indexOf(0),j=pick(nb(e));[t[e],t[j]]=[t[j],t[e]];}
+  if(t.join()==='1,2,3,4,5,6,7,8,0'){const e=t.indexOf(0),j=nb(e)[0];[t[e],t[j]]=[t[j],t[e]];}
+  const draw=()=>{a.grid(3,t.map(x=>NUM[x]),t.map(x=>x?'big':'empty'));a.status(`⏱ ${left} с · розклади від 1 до 8`);};
+  a.tap(i=>{const e=t.indexOf(0);if(!nb(e).includes(i))return;[t[e],t[i]]=[t[i],t[e]];SND.move();draw();if(t.join()==='1,2,3,4,5,6,7,8,0')a.end('win','Головоломку розв’язано!');});
+  a.every(1000,()=>{left--;if(left<=0){draw();a.end('lose','Час вийшов!');}else draw();});draw();
+}};
+
+ARC.lights={start(a,v){
+  const N=v.n;let L=Array(N*N).fill(0),left=v.time;
+  const press=i=>{for(const j of [i,i-N,i+N,i%N?i-1:-1,i%N<N-1?i+1:-1])if(j>=0&&j<N*N)L[j]^=1;};
+  while(!L.some(x=>x))for(let k=0;k<v.presses;k++)press(RN(N*N));
+  const draw=()=>{a.grid(N,L.map(x=>x?'💡':'⚫'),L.map(x=>x?'lit':''));a.status(`⏱ ${left} с · вимкни всі лампочки (натискання перемикає хрестик)`);};
+  a.tap(i=>{press(i);SND.move();draw();if(!L.some(x=>x))a.end('win','Темрява! Ти вимкнув усе.');});
+  a.every(1000,()=>{left--;if(left<=0){draw();a.end('lose','Час вийшов!');}else draw();});draw();
+}};
+
+ARC.nim={start(a,v){
+  let n=v.n,busy=false;
+  const draw=t=>{a.html(`<div class="nimRow">${v.e.repeat(n)}</div><div class="quizFb">${t||'&nbsp;'}</div>`);
+    a.status(`Лишилось: <b>${n}</b> · бери від 1 до ${v.max} · ${v.lastLoses?'хто бере останнього — програє':'хто бере останнього — перемагає'}`);
+    a.pad(busy?[]:Array.from({length:Math.min(v.max,n)},(_,i)=>[String(i+1),'Взяти '+(i+1)]));};
+  const take=(k,who)=>{n-=k;if(n<=0){draw();const lastWho=who;const iWin=v.lastLoses?lastWho==='bot':lastWho==='me';a.end(iWin?'win':'lose',`${lastWho==='me'?'Ти взяв':'Ворог узяв'} останнього!`);return true;}return false;};
+  a.onKey(k=>{const x=+k;if(busy||!x||x>v.max||x>n)return;SND.move();if(take(x,'me'))return;busy=true;draw(`Ти взяв ${x}`);
+    a.after(900,()=>{const m=v.max+1;let t=v.lastLoses?(n-1)%m:n%m;if(!t||Math.random()<.25)t=1+RN(Math.min(v.max,n));t=Math.min(t,n);
+      busy=false;if(take(t,'bot'))return;SND.move();draw(`Ворог узяв ${t}`);});});
+  draw('Ти ходиш першим.');
+}};
+
+ARC.timing={start(a,v){
+  if(v.mode==='clock'){let me=0,bot=0,round=0,t0=0,run=false;
+    const go=()=>{a.html('<div class="react wait" data-i="0">⏱ 0.00</div>');a.status(`Раунд ${round+1} з 3 · Зупини рівно на 5.00 с! (через 2 с цифри сховаються) · Ти <b>${me}</b> : <b>${bot}</b>`);
+      a.after(800,()=>{t0=performance.now();run=true;a.every(40,()=>{if(!run)return;const t=(performance.now()-t0)/1000;const el=a.stage.querySelector('.react');if(el)el.textContent=t<2?'⏱ '+t.toFixed(2):'⏱ ??? 🙈';});});};
+    a.tap(()=>{if(!run)return;run=false;const t=(performance.now()-t0)/1000,e=Math.abs(t-5),be=.03+Math.random()*.45;
+      if(e<be)me++;else bot++;a.html(`<div class="react ${e<be?'ok':'bad'}" data-i="0">${t.toFixed(2)} с<br><small>ворог: ${(5+(Math.random()<.5?-be:be)).toFixed(2)} с</small></div>`);
+      round++;if(round>=3||me>=2||bot>=2)a.after(1100,()=>a.fin(me,bot));else a.after(1500,go);});
+    a.pad([['0','⏹ Стоп!']]);a.onKey(k=>{if(k==='0')a.stage.onclick({target:a.stage.querySelector('[data-i]')});});go();return;}
+  let shots=0,score=0,hits=0,t0=performance.now(),run=true;
+  const N=v.mode==='archery'?3:5,zone=v.mode==='archery'?null:[62,78];
+  a.html(`<div class="tbar${zone?' pow':''}" data-i="0">${zone?`<div class="zone" style="left:${zone[0]}%;width:${zone[1]-zone[0]}%"></div>`:'<div class="bull"></div>'}<div class="mark" id="tmark"></div></div><div class="quizFb" id="tfb">&nbsp;</div>`);
+  const pos=()=>{const ph=(performance.now()-t0)/(v.mode==='archery'?900:700);return 50+50*Math.sin(ph*Math.PI);};
+  const st=()=>a.status(v.mode==='archery'?`Стріла ${Math.min(shots+1,N)} з ${N} · очки: <b>${score}</b> (ворог набере 14–26)`:`Кидок ${Math.min(shots+1,N)} з ${N} · влучань: <b>${hits}</b> (треба 3)`);
+  a.every(30,()=>{if(run&&$('tmark'))$('tmark').style.left=pos()+'%';});
+  a.tap(()=>{if(!run)return;const p=pos();run=false;shots++;
+    if(v.mode==='archery'){const s=Math.max(0,10-Math.round(Math.abs(p-50)/5));score+=s;$('tfb').textContent=s>=9?`🎯 ${s}! В яблучко!`:`🏹 ${s} очок`;SND.shot('bow');}
+    else{const ok=p>=zone[0]&&p<=zone[1];if(ok)hits++;$('tfb').textContent=ok?'🏀 Влучив!':'😬 Мимо';(ok?SND.ach:SND.cap)();}
+    st();if(shots>=N){const bot=14+RN(13);return a.after(900,()=>v.mode==='archery'?a.fin(score,bot,`Твої ${score} проти ${bot} у ворога.`):a.end(hits>=3?'win':'lose',`Влучань: ${hits} з 5`));}
+    a.after(700,()=>{run=true;t0=performance.now()-Math.random()*900;});});
+  a.pad([['0',v.mode==='archery'?'🏹 Постріл':'🏀 Кидок']]);a.onKey(k=>{if(k==='0')a.stage.onclick({target:a.stage.querySelector('[data-i]')});});st();
+}};
+
+const ODD=[['😀','😃'],['🍎','🍅'],['🐱','🐯'],['🌕','🌝'],['🐟','🐠'],['🌲','🌳'],['🚗','🚙'],['⭐','🌟'],['🐶','🐕'],['🍋','🍊'],['🔵','🟣'],['🐻','🐨']];
+ARC.odd={start(a,v){
+  let found=0,left=v.time,odd=0,set=null;
+  const deal=()=>{set=pick(ODD);if(Math.random()<.5)set=[set[1],set[0]];odd=RN(25);a.grid(5,Array.from({length:25},(_,i)=>i===odd?set[1]:set[0]),[]);};
+  const st=()=>a.status(`Знайдено: <b>${found}</b> з ${v.goal} · ⏱ ${left} с · помилка — мінус 2 с`);
+  a.tap(i=>{if(i===odd){found++;SND.ach();if(found>=v.goal)return a.end('win','Око як у сокола!');deal();}else{left=Math.max(0,left-2);SND.cap();}st();});
+  a.every(1000,()=>{left--;if(left<=0)a.end('lose','Час вийшов!');else st();});deal();st();
+}};
+
+ARC.cells={start(a,v){
+  let round=0,target=new Set(),got=new Set(),showing=true;const N=4;
+  const draw=(show)=>a.grid(N,Array(N*N).fill(''),Array.from({length:N*N},(_,i)=>show&&target.has(i)?'hl':got.has(i)?'okc':'cellm'));
+  const next=()=>{round++;if(round>4)return a.end('win','Фотографічна пам’ять!');target=new Set();while(target.size<round+2)target.add(RN(N*N));got=new Set();showing=true;draw(true);
+    a.status(`Раунд ${round} з 4 · запам’ятай ${target.size} клітинок!`);a.after(1300+round*150,()=>{showing=false;draw(false);a.status('Тепер натисни їх усі!');});};
+  a.tap(i=>{if(showing||got.has(i))return;if(!target.has(i)){draw(true);return a.end('lose','Не та клітинка!');}got.add(i);SND.move();draw(false);if(got.size===target.size){SND.ach();showing=true;a.after(600,next);}});
+  next();
+}};
+
+ARC.tug={start(a,v){
+  let p=0,left=20;
+  const draw=()=>{a.html(`<div class="tug" data-i="0"><span>${a.en}</span><div class="rope"><div class="knot" style="left:${50+p*3}%"></div></div><span>${a.me}</span></div>`);a.status(`⏱ ${left} с · тисни якнайшвидше! Перетягни вузол до себе`);};
+  const tap=()=>{p++;if(p>=15){draw();return a.end('win','Ти перетягнув!');}draw();};
+  a.tap(tap);a.pad([['T','💪 Тягни!']]);a.onKey(k=>{if(k==='T'||k==='R')tap();});
+  a.every(150,()=>{if(Math.random()<v.bot){p--;if(p<=-15){draw();return a.end('lose','Ворог перетягнув канат!');}draw();}});
+  a.every(1000,()=>{left--;if(left<=0)a.end(p>0?'win':p<0?'lose':'draw','Час вийшов!');});draw();
+}};
+
+ARC.race={start(a,v){
+  let me=0,bot=0,last='',green=false;const G=v.goal;
+  const draw=t=>{a.html(`<div class="track"><div class="lane"><span style="left:${me/G*88}%">${a.me}</span>🏁</div><div class="lane"><span style="left:${bot/G*88}%">${a.en}</span>🏁</div></div><div class="quizFb">${t||'&nbsp;'}</div>${v.mode==='horse'?`<div class="lamp ${green?'g':''}">${green?'🟢 ЗАРАЗ!':'🔴 чекай'}</div>`:''}`);
+    a.status(v.mode==='horse'?'Тисни, лише коли горить 🟢! Інакше кінь спіткнеться.':'Тисни ⬅️ і ➡️ по черзі — так біжиш!');};
+  const step=k=>{if(arc.over)return;
+    if(v.mode==='horse'){if(k!=='G')return;if(green){me+=3;green=false;SND.move();}else{me=Math.max(0,me-1);SND.cap();}}
+    else{if(k!=='L'&&k!=='R')return;if(k!==last){me++;last=k;}else{draw('Спіткнувся! Чергуй кнопки.');return;}}
+    if(me>=G){draw();return a.end('win','Перший на фініші!');}draw();};
+  a.onKey(step);
+  if(v.mode==='horse'){a.pad([['G','🏇 Гоп!']]);a.tap(()=>step('G'));a.every(350,()=>{green=Math.random()<.4;draw();});}else a.pad([['L','⬅️'],['R','➡️']]);
+  a.every(130,()=>{if(Math.random()<v.bot){bot++;if(bot>=G){draw();return a.end('lose','Ворог фінішував першим!');}}});
+  a.every(400,()=>{if(v.mode!=='horse')draw();});draw();
+}};
+
+ARC.whack={start(a,v){
+  const holes=Array(9).fill(null);let score=0,left=25;
+  const draw=()=>{a.grid(3,holes.map(h=>h?h:'🕳️'),holes.map(h=>h?'up':''));a.status(`Кротів: <b>${score}</b> з ${v.goal} · ⏱ ${left} с · 🐰 не чіпай (−2)`);};
+  a.every(560,()=>{const f=holes.map((h,i)=>h?-1:i).filter(i=>i>=0);if(!f.length)return;const i=pick(f),e=Math.random()<.22?'🐰':'🐹';holes[i]=e;draw();a.after(820,()=>{if(holes[i]===e){holes[i]=null;draw();}});});
+  a.tap(i=>{const h=holes[i];if(!h)return;holes[i]=null;if(h==='🐹'){score++;SND.boom();}else{score=Math.max(0,score-2);SND.cap();}if(score>=v.goal)return a.end('win','Усі кроти втекли під землю!');draw();});
+  a.every(1000,()=>{left--;if(left<=0)a.end('lose','Час вийшов!');else draw();});draw();
+}};
+
+ARC.sort={start(a,v){
+  const nums=shuffle(Array.from({length:12},(_,i)=>i+1));let want=1,left=v.time;
+  const draw=()=>{a.grid(4,nums.map(n=>n<want?'✔️':String(n)),nums.map(n=>n<want?'seen':'num'));a.status(`Шукай <b>${want}</b> · ⏱ ${left} с · помилка — мінус 2 с`);};
+  a.tap(i=>{if(nums[i]===want){want++;SND.move();if(want>12)return a.end('win','Блискавична швидкість!');}else if(nums[i]>want){left=Math.max(0,left-2);SND.cap();}draw();});
+  a.every(1000,()=>{left--;if(left<=0){draw();a.end('lose','Час вийшов!');}else draw();});draw();
+}};
+
 
 function startDuel(o){
   return new Promise(res=>{
