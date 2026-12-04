@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кубосвіт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, a kids' adventure in a wooden toy box
+   IDEA: a crafting chest - the game window sits in a carved wooden frame
+   PICTURE: the living block world itself, big, right under the title
+   COLOUR and TYPE: dark walnut ground, grass green, gold for gems; Rubik Mono One + Rubik
+   LAYOUT: title row, game stage, then HUD (health, hotbar, items); touch pads on phones */
+:root{color-scheme:dark;--bg:#1b1612;--wood:#3b2a1e;--wood2:#4d3727;--edge:#6b4b32;--ink:#f4ead8;--dim:#c9b89c;--grass:#7bc043;--gold:#ffcf3f;--red:#e5484d}
+:root[data-theme=light]{color-scheme:light;--bg:#efe3cf;--ink:#2a1d12;--dim:#5e4a35}
+:root[data-theme=light] .chest,:root[data-theme=light] .panel{--ink:#f4ead8;--dim:#c9b89c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:14px max(3vw,12px) 10px}
+h1{margin:0;font:400 clamp(26px,4.5vw,40px)/1.05 "Rubik Mono One",Rubik,sans-serif;color:var(--grass);text-shadow:0 3px 0 #2f5a14}
+.sub{color:var(--dim);font-size:14px;margin-top:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px Rubik,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid #2a1c12;background:var(--wood2);color:#f4ead8;cursor:pointer;box-shadow:0 3px 0 #2a1c12}
+button:hover{background:#5d432f}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #2a1c12}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.go{background:var(--grass);color:#1d3309;border-color:#2f5a14;box-shadow:0 3px 0 #2f5a14}
+button:disabled{opacity:.45;cursor:default}
+.chest{max-width:1240px;margin:0 auto 24px;padding:10px;background:linear-gradient(#4d3727,#3b2a1e);border:3px solid #2a1c12;border-radius:16px;box-shadow:inset 0 2px 0 #6b4b32,0 10px 30px rgba(0,0,0,.35);color:var(--ink)}
+@media(min-width:700px){.chest{margin-inline:max(3vw,12px)}}
+@media(min-width:1300px){.chest{margin-inline:auto}}
+.stage{position:relative;height:min(64vh,640px);min-height:300px;border-radius:10px;overflow:hidden;border:3px solid #2a1c12;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;image-rendering:pixelated}
+.msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:92%;background:rgba(20,14,10,.82);color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;font-size:15px;text-align:center;pointer-events:none;transition:opacity .4s}
+.hud{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 4px 4px}
+.hearts{display:flex;gap:2px}.hearts svg{width:20px;height:20px}
+.stat{font-weight:600;color:var(--dim);font-size:15px;white-space:nowrap}.stat b{color:#fff}
+.hotbar{display:flex;gap:6px;flex-wrap:wrap;padding:6px 4px}
+.slot{position:relative;width:52px;height:52px;padding:0;background:#2a1c12;border:3px solid #6b4b32;border-radius:8px;box-shadow:none;display:grid;place-items:center}
+.slot img{width:32px;height:32px;image-rendering:pixelated}
+.slot.on{border-color:var(--gold);background:#4a3420}
+.slot .n{position:absolute;left:4px;top:1px;font-size:11px;color:var(--dim)}
+.slot .c{position:absolute;right:4px;bottom:1px;font-size:13px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+.slot.zero img{opacity:.35}
+.items{display:flex;flex-wrap:wrap;gap:6px 14px;padding:2px 4px 4px;font-size:15px;color:var(--dim)}
+.items span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.items img{width:20px;height:20px;image-rendering:pixelated}
+.items b{color:#fff}
+.keys{font-size:13px;color:var(--dim);padding:4px}
+.pad{position:absolute;bottom:10px;display:none;gap:8px}
+.pad button{width:60px;height:60px;font-size:24px;background:rgba(43,30,20,.7);border-color:rgba(0,0,0,.5);touch-action:none}
+.pad.l{left:10px}.pad.r{right:10px}
+.mode{position:absolute;top:10px;right:10px;display:none}
+@media(pointer:coarse){.pad,.mode{display:flex}.keys{display:none}}
+.panel{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,7,5,.6);padding:12px;overflow:auto}
+.panel.on{display:grid}
+.card{background:linear-gradient(#4d3727,#3b2a1e);border:3px solid #2a1c12;border-radius:14px;padding:18px 20px;max-width:560px;width:100%;box-shadow:inset 0 2px 0 #6b4b32,0 12px 30px rgba(0,0,0,.5)}
+.card h2{margin:0 0 10px;font:400 22px/1.2 "Rubik Mono One",Rubik,sans-serif;color:var(--gold)}
+.card p{margin:6px 0;color:var(--ink)}
+.rec{display:flex;align-items:center;gap:10px;width:100%;margin:5px 0;text-align:left;justify-content:flex-start;background:#2a1c12;border-color:#6b4b32;box-shadow:none}
+.rec img{width:28px;height:28px;image-rendering:pixelated;flex:none}
+.rec small{display:block;font-weight:400;color:var(--dim);font-size:13px}
+.rec.ok{border-color:var(--grass)}
+.rec.ok:hover{background:#3a2a1a}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.help li{margin:3px 0}
+.big{font:400 clamp(30px,6vw,48px)/1.05 "Rubik Mono One",sans-serif;color:var(--grass);text-shadow:0 4px 0 #2f5a14;margin:0 0 6px}
+@media(prefers-reduced-motion:reduce){.msg{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Кубосвіт</h1><div class="sub">Світ із блоків: копай, будуй, крафти й знайди самоцвіти для Корони</div></div>
+  <div class="acts">
+    <button id="bCraft">Верстак (C)</button>
+    <button id="bEat">З'їсти яблуко (Z)</button>
+    <button id="bSave">Зберегти</button>
+    <button id="bHelp">Допомога (H)</button>
+  </div>
+</header>
+<main class="chest">
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="msg" id="msg" style="opacity:0"></div>
+    <button class="mode" id="bMode">Режим: копати</button>
+    <div class="pad l"><button id="tL" aria-label="Ліворуч">◀</button><button id="tR" aria-label="Праворуч">▶</button></div>
+    <div class="pad r"><button id="tJ" aria-label="Стрибок">▲</button></div>
+    <div class="panel" id="panel"><div class="card" id="card"></div></div>
+  </div>
+  <div class="hud">
+    <div class="hearts" id="hearts"></div>
+    <div class="stat" id="clock"></div>
+    <div class="stat" id="tool"></div>
+    <div class="stat" id="kills"></div>
+  </div>
+  <div class="hotbar" id="hotbar"></div>
+  <div class="items" id="items"></div>
+  <div class="keys">A / D або стрілки — іти · W або пробіл — стрибок · ліва кнопка миші — копати або бити · права — поставити блок · 1–9 — вибрати блок · C — верстак · Z — яблуко</div>
+</main>
+<script>
+{
+const W=300,H=80,SEA=36,DAY=240,NIGHT=160,REACH=5.3,KEY='cubeworld-save-v1';
+const A=0,GRASS=1,DIRT=2,STONE=3,COAL=4,IRON=5,GEM=6,WOOD=7,LEAVES=8,SAND=9,WATER=10,PLANKS=11,BRICKS=12,GLASS=13,TORCH=14,BEDROCK=15;
+const I_COAL=16,I_IRON=17,I_GEM=18,STICK=19,APPLE=20,WPICK=21,SPICK=22,IPICK=23,SWORD=24,CROWN=25;
+const NAMES=['Повітря','Трава','Земля','Камінь','Вугільна руда','Залізна руда','Самоцвітна руда','Деревина','Листя','Пісок','Вода','Дошки','Цегла','Скло','Факел','Корінна порода','Вугілля','Залізо','Самоцвіт','Паличка','Яблуко',"Дерев'яна кирка","Кам'яна кирка",'Залізна кирка','Меч','Самоцвітна Корона'];
+const TIER=[99,0,0,1,1,2,3,0,0,0,99,0,1,0,0,99];
+const HOT=[DIRT,STONE,WOOD,PLANKS,SAND,GLASS,BRICKS,TORCH,LEAVES];
+const RECIPES=[[PLANKS,4,[[WOOD,1]]],[STICK,4,[[PLANKS,2]]],[WPICK,1,[[PLANKS,3],[STICK,2]]],[SPICK,1,[[STONE,3],[STICK,2]]],[IPICK,1,[[I_IRON,3],[STICK,2]]],[TORCH,4,[[I_COAL,1],[STICK,1]]],[BRICKS,2,[[STONE,2]]],[GLASS,1,[[SAND,2]]],[SWORD,1,[[I_IRON,2],[STICK,1]]],[CROWN,1,[[I_GEM,5],[I_IRON,3]]]];
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+
+/* ---------- textures ---------- */
+const TEX=[],ICON=[];
+function makeTex(id){
+  const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
+  let s=id*7919+17;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const px=(x,y,col)=>{g.fillStyle=col;g.fillRect(x,y,1,1)};
+  const fill=col=>{g.fillStyle=col;g.fillRect(0,0,16,16)};
+  const noise=(base,cols,d)=>{fill(base);for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(r()<d)px(x,y,cols[(r()*cols.length)|0])};
+  const ore=(col,dark)=>{noise('#8d8f94',['#74767b','#a3a5aa'],.4);for(let k=0;k<5;k++){const x=2+(r()*11|0),y=2+(r()*11|0);px(x,y,col);px(x+1,y,col);px(x,y+1,dark);px(x+1,y+1,col)}};
+  const stick=(x0,y0,n)=>{for(let i=0;i<n;i++){px(x0-i,y0+i,'#8a5a33');px(x0-i+1,y0+i,'#5e3d22')}};
+  switch(id){
+    case GRASS:noise('#8a5a33',['#6f4527','#9c6a40'],.35);for(let x=0;x<16;x++){const h=3+(r()*3|0);for(let y=0;y<h;y++)px(x,y,r()<.3?'#4e9a2e':'#62b23a')}break;
+    case DIRT:noise('#8a5a33',['#6f4527','#9c6a40'],.35);break;
+    case STONE:noise('#8d8f94',['#74767b','#a3a5aa'],.4);break;
+    case COAL:ore('#1e1e1e','#000');break;
+    case IRON:ore('#e8b48a','#b07850');break;
+    case GEM:ore('#4af0f8','#1aa6b8');break;
+    case WOOD:noise('#7a5230',['#86603a'],.3);for(let y=0;y<16;y++){px(3,y,'#5e3d22');px(8,y,'#5e3d22');px(12,y,'#5e3d22')}break;
+    case LEAVES:noise('#3f8f2f',['#2f7022','#57a842','#2a5e1d'],.55);break;
+    case SAND:noise('#e3d08a',['#d4bf74','#efe0a6'],.4);break;
+    case WATER:g.fillStyle='rgba(50,110,220,.72)';g.fillRect(0,0,16,16);g.fillStyle='rgba(160,210,255,.5)';g.fillRect(2,3,5,1);g.fillRect(9,9,5,1);break;
+    case PLANKS:noise('#c08b4e',['#b07c42','#cc9a5c'],.3);g.fillStyle='#8f6434';for(const y of[3,7,11,15])g.fillRect(0,y,16,1);for(let k=0;k<4;k++)px((k%2?11:4),k*4+1,'#8f6434');break;
+    case BRICKS:fill('#b04a3a');g.fillStyle='#d8c8b8';for(let y=0;y<16;y+=4){g.fillRect(0,y+3,16,1);const o=(y/4)%2?4:0;for(let x=o;x<16;x+=8)g.fillRect(x,y,1,3)}break;
+    case GLASS:g.fillStyle='rgba(200,235,255,.18)';g.fillRect(0,0,16,16);g.fillStyle='#e8f6ff';g.fillRect(0,0,16,1);g.fillRect(0,15,16,1);g.fillRect(0,0,1,16);g.fillRect(15,0,1,16);px(4,4,'#fff');px(5,5,'#fff');px(6,6,'#fff');px(9,4,'#fff');px(10,5,'#fff');break;
+    case TORCH:g.fillStyle='#7a5230';g.fillRect(7,7,2,9);g.fillStyle='#ffd23f';g.fillRect(6,3,4,4);g.fillStyle='#ff8c1a';g.fillRect(7,4,2,3);px(7,2,'#fff2a0');break;
+    case BEDROCK:noise('#3a3a3a',['#1f1f1f','#575757'],.6);break;
+    case I_COAL:g.fillStyle='#1e1e1e';g.fillRect(4,5,8,7);g.fillRect(5,4,6,9);px(6,6,'#555');px(9,8,'#444');break;
+    case I_IRON:g.fillStyle='#d9d9de';g.fillRect(2,6,12,5);g.fillStyle='#f4f4f8';g.fillRect(3,6,10,1);g.fillStyle='#9a9aa2';g.fillRect(2,10,12,1);break;
+    case I_GEM:g.fillStyle='#4af0f8';g.beginPath();g.moveTo(8,2);g.lineTo(14,7);g.lineTo(8,14);g.lineTo(2,7);g.fill();g.fillStyle='#c8fcff';g.fillRect(6,5,2,2);break;
+    case STICK:stick(11,3,10);break;
+    case APPLE:g.fillStyle='#d8262e';g.fillRect(3,5,10,9);g.fillRect(4,4,8,11);g.fillStyle='#ff6b70';g.fillRect(5,6,2,2);g.fillStyle='#5e3d22';g.fillRect(8,2,1,3);g.fillStyle='#4e9a2e';g.fillRect(9,2,3,2);break;
+    case WPICK:case SPICK:case IPICK:{stick(10,5,10);const col=id===WPICK?'#c08b4e':id===SPICK?'#8d8f94':'#e4e4ea';g.fillStyle=col;g.fillRect(3,2,11,3);g.fillRect(2,4,2,3);g.fillRect(13,4,2,3);break}
+    case SWORD:for(let i=0;i<9;i++){px(12-i,2+i,'#e4e4ea');px(13-i,2+i,'#a8a8b0')}g.fillStyle='#5e3d22';g.fillRect(2,11,4,3);g.fillStyle='#c08b4e';g.fillRect(3,9,1,6);g.fillRect(1,12,6,1);break;
+    case CROWN:g.fillStyle='#ffcf3f';g.fillRect(2,7,12,6);for(const x of[2,7,12]){g.fillRect(x,3,2,4)}g.fillStyle='#4af0f8';px(4,9,'#4af0f8');px(8,9,'#4af0f8');px(11,9,'#e5484d');g.fillStyle='#c89a10';g.fillRect(2,12,12,1);break;
+  }
+  return c;
+}
+for(let i=1;i<=25;i++){TEX[i]=makeTex(i);ICON[i]=TEX[i].toDataURL()}
+
+/* ---------- world ---------- */
+let world=new Uint8Array(W*H),inv=new Array(26).fill(0);
+const idx=(x,y)=>y*W+x;
+const get=(x,y)=>(x<0||x>=W)?BEDROCK:y<0?A:y>=H?BEDROCK:world[idx(x,y)];
+const set=(x,y,b)=>{if(x>=0&&x<W&&y>=0&&y<H)world[idx(x,y)]=b};
+const solid=b=>b!==A&&b!==WATER&&b!==TORCH;
+const opaque=b=>!(b===A||b===WATER||b===TORCH||b===GLASS||b===LEAVES);
+function skyTop(x){if(x<0||x>=W)return H;for(let y=0;y<H;y++)if(opaque(world[idx(x,y)]))return y;return H}
+let spawn={x:0,y:0};
+function gen(){
+  world=new Uint8Array(W*H);const hg=[];let walk=0;const ph=Math.random()*100;
+  for(let x=0;x<W;x++){walk=Math.max(-7,Math.min(7,walk+(Math.random()-.5)*1.4));hg[x]=Math.max(18,Math.min(48,Math.round(31+5*Math.sin(x/17+ph)+3*Math.sin(x/6.3+ph*2)+walk)))}
+  for(let x=0;x<W;x++){const h=hg[x],beach=h>=SEA-1;for(let y=0;y<H;y++){let b=A;
+    if(y<h)b=y>=SEA?WATER:A;else if(y===h)b=beach?SAND:GRASS;else if(y<h+4)b=beach?SAND:DIRT;else b=STONE;
+    if(y===H-1||(y===H-2&&Math.random()<.5))b=BEDROCK;world[idx(x,y)]=b}}
+  for(let i=0;i<36;i++){let fx=Math.random()*W,x0=fx|0,fy=hg[x0]+5+Math.random()*(H-hg[x0]-10),ang=Math.random()*Math.PI*2;const len=30+Math.random()*60;
+    for(let j=0;j<len;j++){for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)if(dx*dx+dy*dy<=2+j%3){const x=Math.round(fx)+dx,y=Math.round(fy)+dy;
+        if(x>=0&&x<W&&y>0&&y<H-2&&get(x,y)!==BEDROCK&&get(x,y)!==WATER&&!(hg[x]>=SEA-1&&y<=hg[x]+3))set(x,y,A)}
+      ang+=(Math.random()-.5)*.8;fx+=Math.cos(ang);fy=Math.max(8,Math.min(H-4,fy+Math.sin(ang)*.6));if(fx<2||fx>W-3)break}}
+  for(let x=0;x<W;x++)for(let y=0;y<H;y++)if(get(x,y)===STONE){const r=Math.random()*1000;
+    if(r<14&&y>hg[x]+3)set(x,y,COAL);else if(r>=14&&r<23&&y>hg[x]+10)set(x,y,IRON);else if(r>=23&&r<30&&y>H-25)set(x,y,GEM)}
+  let last=-10;
+  for(let x=3;x<W-3;x++)if(get(x,hg[x])===GRASS&&x-last>4&&Math.random()<.12){last=x;const th=4+(Math.random()*2|0),top=hg[x]-th;
+    for(let y=top;y<hg[x];y++)set(x,y,WOOD);
+    for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=1;dy++)if(Math.abs(dx)+Math.abs(dy)<=3&&get(x+dx,top+dy)===A)set(x+dx,top+dy,LEAVES)}
+  let sx=W>>1;while(sx<W-2&&hg[sx]>=SEA-1)sx++;
+  spawn={x:sx,y:skyTop(sx)};set(sx,spawn.y-1,A);set(sx,spawn.y-2,A);
+}
+
+/* ---------- state ---------- */
+const P={x:0,y:0,w:.6,h:1.75,vx:0,vy:0,ground:false,face:1};
+let hp=10,hurtT=0,tod=10,day=1,kills=0,sel=0,mobs=[],parts=[],paused=true,touchMode='dig',spawnT=0,regenT=0,saveT=0,started=false;
+const keys={};
+function newGame(){gen();inv.fill(0);mobs=[];hp=10;tod=10;day=1;kills=0;sel=0;placeAtSpawn();started=true;say('Вітаю в Кубосвіті! Підійди до дерева й клацни по ньому, щоб добути деревину.');ui()}
+function placeAtSpawn(){P.x=spawn.x+.2;P.y=spawn.y-1.8;P.vx=P.vy=0}
+
+/* ---------- messages ---------- */
+let msgT=0;
+function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;msgT=4.5}
+
+/* ---------- physics ---------- */
+function hits(e){const x0=Math.floor(e.x),x1=Math.floor(e.x+e.w-1e-6),y0=Math.floor(e.y),y1=Math.floor(e.y+e.h-1e-6);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(solid(get(x,y)))return true;return false}
+function moveX(e,d){e.x+=d;if(hits(e)){e.x=d>0?Math.floor(e.x+e.w)-e.w-1e-4:Math.floor(e.x)+1+1e-4;e.vx=0;return true}return false}
+function moveY(e,d){e.y+=d;if(hits(e)){e.y=d>0?Math.floor(e.y+e.h)-e.h-1e-4:Math.floor(e.y)+1+1e-4;const v=e.vy;e.vy=0;return v}return false}
+const wet=e=>get(Math.floor(e.x+e.w/2),Math.floor(e.y+e.h*.6))===WATER;
+
+function hurt(n,why){if(n<=0)return;hp-=n;hurtT=.8;say(why);if(hp<=0){hp=10;placeAtSpawn();say('Ти знепритомнів і прокинувся вдома. Рюкзак цілий!')}ui()}
+
+function updPlayer(dt){
+  const dir=(keys.R?1:0)-(keys.L?1:0),inW=wet(P);
+  if(dir)P.face=dir;
+  const sp=inW?2.8:4.6;P.vx+=(dir*sp-P.vx)*Math.min(1,dt*14);
+  if(keys.J){if(P.ground)P.vy=-9.2;else if(inW)P.vy=Math.max(P.vy-30*dt,-3.6)}
+  P.vy=Math.min(P.vy+(inW?9:28)*dt,inW?3:20);
+  if(moveX(P,P.vx*dt)&&P.ground&&dir&&!solid(get(Math.floor(P.x+P.w/2)+dir,Math.floor(P.y)-1)))P.vy=-9.2;
+  P.ground=false;const v=moveY(P,P.vy*dt);
+  if(v!==false&&v>0){P.ground=true;if(v>15&&!inW)hurt(Math.floor((v-15)/2.2)+1,'Ой! Високо падати.')}
+  if(P.y>H)placeAtSpawn();
+  if(hurtT>0)hurtT-=dt;
+  regenT+=dt;if(regenT>10){regenT=0;if(hp<10){hp++;ui()}}
+}
+
+/* ---------- glooms ---------- */
+function updMobs(dt){
+  const night=tod>=NIGHT;
+  if(night){spawnT+=dt;if(spawnT>3&&mobs.length<6){spawnT=0;const x=Math.floor(P.x+(Math.random()<.5?-1:1)*(14+Math.random()*16)),y=skyTop(x)-1;
+    if(x>0&&x<W-1&&y>1&&get(x,y)===A)mobs.push({x:x+.1,y:y+.1,w:.8,h:.9,vx:0,vy:0,ground:false,hp:4,burn:0,t:Math.random()*6})}}
+  for(const m of mobs){
+    const dx=P.x-m.x,dir=Math.abs(dx)>.3?Math.sign(dx):0;m.t+=dt;
+    m.vx+=(dir*2.4-m.vx)*Math.min(1,dt*6);
+    const inW=wet(m);m.vy=Math.min(m.vy+(inW?9:28)*dt,inW?3:20);
+    if(moveX(m,m.vx*dt)&&m.ground)m.vy=-8.6;
+    m.ground=false;const v=moveY(m,m.vy*dt);if(v!==false&&v>0)m.ground=true;
+    if(inW&&Math.random()<.05)m.vy=-4;
+    if(Math.abs(P.x+P.w/2-m.x-m.w/2)<.75&&m.y+m.h>P.y&&m.y<P.y+P.h&&hurtT<=0)hurt(1,'Морок кусається! Клацни по ньому, щоб відбитися.');
+    if(!night&&m.y<skyTop(Math.floor(m.x+.4))){m.burn+=dt;if(m.burn>1.2){m.hp=0;puff(m.x+.4,m.y+.4,'#a070e0')}}
+    if(Math.abs(dx)>60||m.y>H)m.hp=0;
+  }
+  mobs=mobs.filter(m=>m.hp>0);
+}
+
+/* ---------- particles ---------- */
+const COL={1:'#62b23a',2:'#8a5a33',3:'#8d8f94',4:'#333',5:'#e8b48a',6:'#4af0f8',7:'#7a5230',8:'#3f8f2f',9:'#e3d08a',11:'#c08b4e',12:'#b04a3a',13:'#cfeaff',14:'#ffd23f'};
+function puff(x,y,c){for(let i=0;i<8;i++)parts.push({x,y,vx:(Math.random()-.5)*5,vy:-Math.random()*5,t:.6,c})}
+function updParts(dt){for(const p of parts){p.t-=dt;p.vy+=20*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}parts=parts.filter(p=>p.t>0)}
+
+/* ---------- actions ---------- */
+const tier=()=>inv[IPICK]?3:inv[SPICK]?2:inv[WPICK]?1:0;
+const toolName=()=>['Руки',"Дерев'яна кирка","Кам'яна кирка",'Залізна кирка'][tier()];
+function inReach(tx,ty){const cx=P.x+P.w/2,cy=P.y+.6;return Math.hypot(tx+.5-cx,ty+.5-cy)<=REACH}
+function mobAtPoint(wx,wy){return mobs.find(m=>wx>=m.x-.15&&wx<=m.x+m.w+.15&&wy>=m.y-.15&&wy<=m.y+m.h+.15)}
+function attack(m){const d=inv[SWORD]?3:1;m.hp-=d;m.vx=Math.sign(m.x-P.x||1)*9;m.vy=-5;puff(m.x+.4,m.y+.4,'#a070e0');
+  if(m.hp<=0){kills++;if(Math.random()<.35){inv[I_COAL]++;say('Морок розтанув і залишив вугілля!')}else say('Пуф! Морок розтанув.');ui()}else say(inv[SWORD]?'Дзинь мечем!':'Бац! (з мечем було б сильніше)')}
+function dig(tx,ty){
+  if(!inReach(tx,ty))return say('Задалеко. Підійди ближче.');
+  const b=get(tx,ty);if(b===A||b===WATER)return;
+  if(TIER[b]===99)return say('Корінну породу не пробити. Це дно світу!');
+  if(tier()<TIER[b])return say(['','Надто твердо! Потрібна дерев\'яна кирка (верстак, C).','Потрібна кам\'яна кирка.','Самоцвіти здобуває лише залізна кирка!'][TIER[b]]);
+  const drop=b===GRASS?DIRT:b===COAL?I_COAL:b===IRON?I_IRON:b===GEM?I_GEM:b;
+  set(tx,ty,(get(tx,ty-1)===WATER||get(tx-1,ty)===WATER||get(tx+1,ty)===WATER)?WATER:A);
+  inv[drop]++;puff(tx+.5,ty+.5,COL[b]||'#999');
+  if(b===LEAVES&&Math.random()<.2){inv[APPLE]++;say('Листя і соковите яблуко! (Z, щоб з\'їсти)')}
+  else if(b===GEM)say('САМОЦВІТ! Уже '+inv[I_GEM]+' з 5 для Корони.');
+  else say('+1 '+NAMES[drop]);
+  ui();
+}
+function place(tx,ty){
+  if(!inReach(tx,ty))return say('Задалеко. Підійди ближче.');
+  const b=HOT[sel],cur=get(tx,ty);
+  if(inv[b]<=0)return say('Немає: '+NAMES[b]+'.');
+  if(cur!==A&&cur!==WATER)return;
+  if(b===TORCH&&cur===WATER)return say('Факел у воді не горить!');
+  const box={x:tx,y:ty,w:1,h:1},ov=e=>e.x<box.x+1&&e.x+e.w>box.x&&e.y<box.y+1&&e.y+e.h>box.y;
+  if(solid(b)&&(ov(P)||mobs.some(ov)))return;
+  if(![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>get(tx+dx,ty+dy)!==A)&&cur!==WATER)return say('Блок має за щось триматися.');
+  set(tx,ty,b);inv[b]--;ui();
+}
+function eat(){if(!inv[APPLE])return say('Яблук немає. Ламай листя, щоб знайти.');if(hp>=10)return say('Ти й так повний сил!');inv[APPLE]--;hp=Math.min(10,hp+3);say('Хрум! +3 здоров\'я.');ui()}
+
+/* ---------- save ---------- */
+function save(quiet){if(!started)return;try{let s='';for(let i=0;i<world.length;i+=8192)s+=String.fromCharCode.apply(null,world.subarray(i,i+8192));
+  localStorage.setItem(KEY,JSON.stringify({w:btoa(s),inv,x:P.x,y:P.y,hp,tod,day,kills,spawn}));if(!quiet)say('Світ збережено в цьому браузері.')}catch(e){if(!quiet)say('Не вдалося зберегти :(')}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return false;const s=atob(d.w);world=new Uint8Array(W*H);for(let i=0;i<s.length;i++)world[i]=s.charCodeAt(i);
+  inv=d.inv;P.x=d.x;P.y=d.y;P.vx=P.vy=0;hp=d.hp;tod=d.tod;day=d.day;kills=d.kills;spawn=d.spawn;mobs=[];started=true;say('З поверненням у твій світ!');ui();return true}catch(e){return false}}
+const hasSave=()=>{try{return !!localStorage.getItem(KEY)}catch(e){return false}};
+
+/* ---------- panels ---------- */
+function openPanel(html){$('card').innerHTML=html;$('panel').classList.add('on');paused=true}
+function closePanel(){$('panel').classList.remove('on');paused=!started;cv.focus()}
+function canCraft(r){return r[2].every(([i,n])=>inv[i]>=n)}
+function craftPanel(){
+  openPanel('<h2>Верстак</h2><p>Зелена рамка — вистачає матеріалів. Клацни, щоб зробити.</p>'+RECIPES.map((r,i)=>
+    `<button class="rec ${canCraft(r)?'ok':''}" data-r="${i}"><img src="${ICON[r[0]]}" alt=""><span>${NAMES[r[0]]} ×${r[1]}<small>${r[2].map(([it,n])=>n+' '+NAMES[it]+' (є '+inv[it]+')').join(' + ')}</small></span></button>`).join('')+
+    '<div class="row"><button class="go" data-close>Готово</button></div>');
+}
+function craft(i){const r=RECIPES[i];if(!canCraft(r)){say('Не вистачає матеріалів для: '+NAMES[r[0]]);return}
+  r[2].forEach(([it,n])=>inv[it]-=n);inv[r[0]]+=r[1];ui();
+  if(r[0]===CROWN){openPanel(`<div class="big">Перемога!</div><img src="${ICON[CROWN]}" alt="" style="width:64px;image-rendering:pixelated"><p>Самоцвітна Корона твоя! Ти здобув її за ${day} ${day===1?'день':'дні(в)'}.</p><p>Світ тепер твій — будуй далі!</p><div class="row"><button class="go" data-close>Грати далі</button></div>`);return}
+  say('Зроблено: '+NAMES[r[0]]+' ×'+r[1]);craftPanel()}
+function helpPanel(){openPanel(`<h2>Як грати</h2><ul class="help">
+<li><b>A / D</b> або стрілки — іти, <b>W</b> чи пробіл — стрибок (у воді — плисти)</li>
+<li><b>Ліва кнопка миші</b> — копати блок або бити Морока</li>
+<li><b>Права кнопка</b> — поставити вибраний блок, <b>1–9</b> — вибрати блок</li>
+<li>На телефоні: кнопки ◀ ▶ ▲ і перемикач «копати / будувати», потім торкайся блоків</li>
+<li><b>C</b> — верстак, <b>Z</b> — з'їсти яблуко</li></ul>
+<p><b>Шлях до перемоги:</b> деревина → дошки → палички → дерев'яна кирка → камінь → кам'яна кирка → залізо (глибше) → залізна кирка → самоцвіти біля дна. Корона = 5 самоцвітів + 3 залізо.</p>
+<p>Уночі виходять <b>Мороки</b>. Збудуй хатинку або бийся. Під землею темно: зроби факели (вугілля + паличка).</p>
+<div class="row"><button class="go" data-close>Грати</button></div>`)}
+function titlePanel(){openPanel(`<div class="big">Кубосвіт</div><p>Твій власний світ із блоків. Копай, будуй, переживи ніч і скрафти Самоцвітну Корону.</p>
+<div class="row"><button class="go" id="pNew">Новий світ</button>${hasSave()?'<button id="pLoad">Продовжити збережений</button>':''}<button id="pHelp">Як грати</button></div>`)}
+$('panel').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.r!==undefined)craft(+t.dataset.r);else if(t.hasAttribute('data-close'))closePanel();
+  else if(t.id==='pNew'){newGame();closePanel()}else if(t.id==='pLoad'){if(load())closePanel()}else if(t.id==='pHelp')helpPanel()});
+
+/* ---------- HUD ---------- */
+const heart=(on)=>`<svg viewBox="0 0 8 7" aria-hidden="true"><path d="M1 0h2v1h2V0h2v1h1v2H7v1H6v1H5v1H4v1H4V6H3V5H2V4H1V3H0V1h1z" fill="${on?'#e5484d':'#4a3a30'}"/></svg>`;
+function clock(){const t=tod/DAY*1440,h=(6+Math.floor(t/60))%24,m=Math.floor(t%60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+function ui(){
+  $('hearts').innerHTML=Array.from({length:10},(_,i)=>heart(i<hp)).join('');$('hearts').title='Здоров\'я '+hp+' з 10';
+  $('tool').innerHTML='Інструмент: <b>'+toolName()+'</b>'+(inv[SWORD]?' + <b>меч</b>':'');
+  $('kills').innerHTML='Мороків переможено: <b>'+kills+'</b>';
+  $('hotbar').innerHTML=HOT.map((b,i)=>`<button class="slot ${i===sel?'on':''} ${inv[b]?'':'zero'}" data-s="${i}" title="${NAMES[b]}"><span class="n">${i+1}</span><img src="${ICON[b]}" alt="${NAMES[b]}"><span class="c">${inv[b]}</span></button>`).join('');
+  $('items').innerHTML=[I_COAL,I_IRON,I_GEM,STICK,APPLE,CROWN].filter(i=>i!==CROWN||inv[i]).map(i=>`<span title="${NAMES[i]}"><img src="${ICON[i]}" alt="">${NAMES[i]} <b>${inv[i]}</b></span>`).join('');
+}
+$('hotbar').addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(t){sel=+t.dataset.s;ui();say('Вибрано: '+NAMES[HOT[sel]])}});
+$('bCraft').onclick=()=>started&&craftPanel();$('bHelp').onclick=helpPanel;$('bEat').onclick=()=>started&&eat();$('bSave').onclick=()=>save(false);
+$('bMode').onclick=()=>{touchMode=touchMode==='dig'?'build':'dig';$('bMode').textContent='Режим: '+(touchMode==='dig'?'копати':'будувати')};
+
+/* ---------- input ---------- */
+const KM={KeyA:'L',ArrowLeft:'L',KeyD:'R',ArrowRight:'R',KeyW:'J',ArrowUp:'J',Space:'J'};
+addEventListener('keydown',e=>{
+  if($('panel').classList.contains('on')){if(e.code==='Escape'&&started)closePanel();return}
+  if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault()}
+  if(/^Digit[1-9]$/.test(e.code)){sel=+e.code.slice(5)-1;ui();say('Вибрано: '+NAMES[HOT[sel]])}
+  if(e.code==='KeyC')craftPanel();if(e.code==='KeyH')helpPanel();if(e.code==='KeyZ')eat();
+});
+addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false});
+addEventListener('blur',()=>{keys.L=keys.R=keys.J=false});
+for(const[id,k]of[['tL','L'],['tR','R'],['tJ','J']]){const b=$(id);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[k]=false)}
+let ts=32,camX=0,camY=0,hover=null;
+function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/ts+camX,y:(e.clientY-r.top)/ts+camY}}
+cv.addEventListener('pointermove',e=>{const p=toWorld(e);hover={x:Math.floor(p.x),y:Math.floor(p.y)}});
+cv.addEventListener('pointerleave',()=>hover=null);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{
+  if(paused)return;e.preventDefault();const p=toWorld(e),tx=Math.floor(p.x),ty=Math.floor(p.y);hover={x:tx,y:ty};
+  const build=e.pointerType==='touch'?touchMode==='build':e.button===2;
+  const m=mobAtPoint(p.x,p.y);
+  if(m&&!build){if(Math.hypot(m.x-P.x,m.y-P.y)<3.5)attack(m);else say('Морок задалеко.');return}
+  build?place(tx,ty):dig(tx,ty);
+});
+
+/* ---------- drawing ---------- */
+function skyL(){const t=tod;if(t<10)return .5+t/20;if(t<NIGHT-15)return 1;if(t<NIGHT)return(NIGHT-t)/15;if(t<DAY-10)return 0;return(t-(DAY-10))/20}
+const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+function resize(){const dpr=devicePixelRatio||1,w=stage.clientWidth,h=stage.clientHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ts=Math.max(20,Math.min(40,Math.round(w/34)))}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+function drawPlayer(sx,sy){const u=ts/16,f=P.face,hurtC=hurtT>.5;
+  const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+(f>0?x:16-x-w)*u*.6,sy+y*u,w*u*.6,h*u)};
+  r(3,0,10,8,'#f2c49b');r(3,0,10,3,'#5b3a1e');r(f>0?3:3,0,3,6,'#5b3a1e');r(9,4,2,2,'#222');
+  r(2,8,12,10,hurtC?'#ff6b6b':'#f28c28');r(0,9,3,8,'#f2c49b');r(13,9,3,8,'#f28c28');r(4,18,4,10,'#2f5aa8');r(9,18,4,10,'#2f5aa8');}
+function drawMob(m,sx,sy){const u=ts,b=Math.sin(m.t*8)*.04*u;ctx.fillStyle='#5a3290';ctx.beginPath();ctx.roundRect(sx,sy+b,m.w*u,m.h*u-b,[u*.35,u*.35,u*.12,u*.12]);ctx.fill();
+  ctx.fillStyle='#7a4fc0';ctx.fillRect(sx+u*.12,sy+b+u*.1,m.w*u*.5,u*.12);ctx.fillStyle='#d8ff5a';const ex=m.x<P.x?.1:-.1;ctx.fillRect(sx+u*(.18+ex),sy+u*.3,u*.14,u*.14);ctx.fillRect(sx+u*(.48+ex),sy+u*.3,u*.14,u*.14)}
+function draw(){
+  const w=stage.clientWidth,h=stage.clientHeight,vw=w/ts,vh=h/ts,L=skyL();
+  camX=Math.max(0,Math.min(W-vw,P.x-vw/2));camY=Math.max(0,Math.min(H-vh,P.y-vh/2));
+  const top=mix([10,14,40],[110,190,240],L),bot=mix([25,25,60],mix([240,150,110],[200,235,250],L),L>.15?1:L/.15);
+  const gr=ctx.createLinearGradient(0,0,0,h);gr.addColorStop(0,`rgb(${top})`);gr.addColorStop(1,`rgb(${bot})`);ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+  if(L<1){ctx.fillStyle=`rgba(255,255,255,${(1-L)*.9})`;for(let i=0;i<70;i++){ctx.fillRect((i*137.5%1)*0+((i*97)%w),(i*53)%(h*.6),2,2)}}
+  const night=tod>=NIGHT,k=night?(tod-NIGHT)/(DAY-NIGHT):tod/NIGHT,ox=w*(.05+.9*k),oy=h*(.42-.32*Math.sin(Math.PI*k));
+  ctx.fillStyle=night?'#f4f1e0':'#ffe066';ctx.fillRect(ox-ts*.7,oy-ts*.7,ts*1.4,ts*1.4);
+  ctx.imageSmoothingEnabled=false;
+  const x0=Math.floor(camX),y0=Math.floor(camY),x1=Math.ceil(camX+vw),y1=Math.ceil(camY+vh);
+  const torches=[];for(let y=y0-8;y<=y1+8;y++)for(let x=x0-8;x<=x1+8;x++)if(get(x,y)===TORCH&&y>=0&&y<H&&x>=0&&x<W)torches.push([x,y]);
+  const cx0=Math.round(camX*ts),cy0=Math.round(camY*ts),pcx=P.x+P.w/2,pcy=P.y+.6,sl=.32+.68*L;
+  for(let x=x0;x<=x1;x++){const st=skyTop(x);for(let y=y0;y<=y1;y++){
+    const b=get(x,y),sx=x*ts-cx0,sy=y*ts-cy0;
+    let lv=y<=st?sl:sl*Math.max(0,1-(y-st)/5);
+    lv=Math.max(lv,1-Math.hypot(x+.5-pcx,y+.5-pcy)/6);
+    for(const[tx,ty]of torches)lv=Math.max(lv,1-Math.hypot(x-tx,y-ty)/8);
+    if(y>st&&(b===A||b===WATER||b===TORCH||b===GLASS)){ctx.fillStyle='#120d0a';ctx.fillRect(sx,sy,ts,ts)}
+    if(b!==A)ctx.drawImage(TEX[b],sx,sy,ts,ts);
+    const a=(1-Math.min(1,lv))*.94;if(a>.02){ctx.fillStyle=`rgba(6,5,12,${a})`;ctx.fillRect(sx,sy,ts,ts)}
+  }}
+  for(const m of mobs)drawMob(m,(m.x-camX)*ts,(m.y-camY)*ts);
+  drawPlayer((P.x-camX)*ts,(P.y-camY)*ts);
+  for(const p of parts){ctx.fillStyle=p.c;ctx.fillRect((p.x-camX)*ts,(p.y-camY)*ts,ts/6,ts/6)}
+  if(hover&&!paused){const ok=inReach(hover.x,hover.y);ctx.strokeStyle=ok?'rgba(255,255,255,.9)':'rgba(255,90,90,.6)';ctx.lineWidth=2;ctx.strokeRect((hover.x-camX)*ts+1,(hover.y-camY)*ts+1,ts-2,ts-2)}
+}
+
+/* ---------- loop ---------- */
+let last=performance.now(),acc=0,lastClock='';
+function frame(now){
+  acc+=Math.min(.25,(now-last)/1000);last=now;
+  while(acc>=1/60){const dt=1/60;acc-=dt;
+    if(!paused){updPlayer(dt);updMobs(dt);updParts(dt);
+      const prev=tod;tod+=dt;if(prev<NIGHT&&tod>=NIGHT)say('Сонце сідає… Уночі виходять Мороки. Збудуй укриття!');
+      if(tod>=DAY){tod=0;day++;say('Добрий ранок! День '+day+'.')}
+      saveT+=dt;if(saveT>30){saveT=0;save(true)}}
+    if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.opacity=0}}
+  const c=(tod>=NIGHT?'Ніч':'День')+' '+day+' · '+clock();if(c!==lastClock){lastClock=c;$('clock').innerHTML='<b>'+c+'</b>'}
+  if(started)draw();else{drawTitleBg()}
+  requestAnimationFrame(frame);
+}
+function drawTitleBg(){const w=stage.clientWidth,h=stage.clientHeight;const gr=ctx.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#6ebef0');gr.addColorStop(1,'#c8ebfa');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+  ctx.imageSmoothingEnabled=false;const t=36;for(let x=0;x*t<w+t;x++){const g=Math.round(h/t-3+Math.sin(x/3)*1.2);for(let y=g;y*t<h+t;y++)ctx.drawImage(TEX[y===g?GRASS:y<g+3?DIRT:STONE],x*t,y*t,t,t)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save(true)});
+ui();titlePanel();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
