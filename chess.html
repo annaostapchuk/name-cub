@@ -543,10 +543,10 @@ KE:[-50,-40,-30,-20,-20,-30,-40,-50,-30,-20,-10,0,0,-10,-20,-30,-30,-10,20,30,30
 };
 const VALM=new Array(64).fill(0),PSTM=[];
 for(let m=1;m<64;m++){
-  if(m&K)VALM[m]=0;else if(m&P)VALM[m]=100;
+  if(m===P)VALM[m]=100;
   else{let v=0,c=0;const q=(m&B)&&(m&R);
-    if(m&N){v+=320;c++}if(m&B){v+=330;c++}if(m&R){v+=500;c++}if((m&W)&&!q){v+=220;c++}
-    if(q)v+=70;else if(c>=2)v-=30;VALM[m]=v;}
+    if(m&N){v+=320;c++}if(m&B){v+=330;c++}if(m&R){v+=500;c++}if((m&W)&&!q&&!(m&K)){v+=220;c++}
+    if(q)v+=70;else if(c>=2)v-=30;if(m&P)v+=60;VALM[m]=v;}
 }
 for(let m=0;m<64;m++)PSTM[m]=m===N?PST.N:m===B?PST.B:m===R?PST.R:(m&P)?PST.P:m===W?PST.KE:PST.Q;
 const MATE=100000,INF=1e9;
@@ -1106,7 +1106,7 @@ function attacked(sq,by){
   return false;
 }
 const inCheck=s=>attacked(kingSq[s],other(s));
-function canMerge(a,b){return !((a|b)&(K|P));}
+function canMerge(a,b){return !((a&K)&&(b&K));}
 
 function genMoves(side,caps){
   const ms=[],me=col(side),en=me^BL;
@@ -1115,8 +1115,10 @@ function genMoves(side,caps){
     const k=p&63,r=sq>>3,c=sq&7;
     if((p&GUN)&&!rlOf(p))genShots(sq,side,ms);
     if(k&P){
-      const d=side==='w'?-1:1,r1=r+d;if(r1<0||r1>7)continue;
-      const promo=r1===0||r1===7,fwd=r1*8+c;
+      const d=side==='w'?-1:1,r1=r+d;
+      if(r1>=0&&r1<=7){
+      const promo=(r1===0||r1===7)&&k===P,fwd=r1*8+c;
+      if(board[fwd]&&(board[fwd]&BL)===me&&mergeOn&&!caps&&canMerge(k,board[fwd]&63))ms.push({f:sq,t:fwd,mg:1});
       if(!board[fwd]){
         if(promo){for(const q of (caps?[Q]:PROMOS))ms.push({f:sq,t:fwd,pr:q});}
         else if(!caps){ms.push({f:sq,t:fwd});const st=side==='w'?6:1;if(r===st&&!board[fwd+8*d])ms.push({f:sq,t:fwd+8*d,dbl:1});}
@@ -1127,7 +1129,8 @@ function genMoves(side,caps){
         if(tp&&(tp&BL)!==me){if(promo){for(const q of (caps?[Q]:PROMOS))ms.push({f:sq,t:to,pr:q,cap:tp});}else ms.push({f:sq,t:to,cap:tp});}
         else if(to===ep&&!tp)ms.push({f:sq,t:to,epc:1,cap:en|P});
       }
-      continue;
+      }
+      if(k===P)continue;
     }
     const add=to=>{
       const tp=board[to];
@@ -1308,7 +1311,7 @@ function findBest(cfg){
 // ===================== ВИГЛЯД ФІГУР =====================
 const G={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'},VS='︎';
 function look(k){
-  if(k&K)return{main:G.K,b:[],fairy:false};
+  if(k&K){const b=[];if((k&B)&&(k&R))b.push(G.Q);else{if(k&R)b.push(G.R);if(k&B)b.push(G.B);}if(k&N)b.push(G.N);if(k&P)b.push(G.P);return{main:G.K,b,fairy:b.length>0};}
   if(k===P)return{main:G.P,b:[],fairy:false};
   k=norm(k);
   const q=(k&B)&&(k&R),b=[];
@@ -1338,7 +1341,7 @@ const NAMES={
   [N|B|W]:['Грифон','Слон + кінь + крок короля.'],
   [N|R|W]:['Мантикора','Тура + кінь + крок короля. Страшна, як понеділок.']
 };
-const pname=k=>(NAMES[norm(k)]||['Фігура'])[0];
+const pname=k=>(NAMES[norm(k)]||[k&K?'Суперкороль':k&P?'Пішак-мутант':'Фігура'])[0];
 
 // ===================== СТАН ГРИ =====================
 const $=id=>document.getElementById(id);
@@ -1606,7 +1609,7 @@ function toSan(m,legal){
   if(m.cs)s=m.cs==='K'?'O-O':'O-O-O';
   else{
     s='';
-    if(!(k&P)){
+    if(k!==P||m.mg){
       s=lookText(k);
       const others=legal.filter(o=>o.t===m.t&&o.f!==m.f&&board[o.f]===p);
       if(others.length){
@@ -1624,7 +1627,7 @@ function toSan(m,legal){
   return s+(mate?'#':chk?'+':'');
 }
 function insufficient(){
-  const rest=board.filter(p=>p&&!(p&K));
+  const rest=board.filter(p=>p&&(p&63)!==K);
   if(!rest.length)return true;
   return rest.length===1&&((rest[0]&63)===N||(rest[0]&63)===B);
 }
@@ -1725,7 +1728,7 @@ $('board').addEventListener('click',e=>{
       return;
     }
   }
-  const why=selected!==null&&p&&sideOf(p)===turn&&sq!==selected&&mergeOn?((board[selected]|p)&K?'👑 Короля зливати не можна — він і так головний.':(board[selected]|p)&P?'♟ Пішаки не зливаються. Доведи пішака до кінця дошки — він стане фігурою, і тоді зливай!':'🔗 Злитися можна, тільки якщо обрана фігура може сходити на клітинку іншої (як звичайним ходом) і король не потрапить під шах. Підведи її ближче!'):'';
+  const why=selected!==null&&p&&sideOf(p)===turn&&sq!==selected&&mergeOn?('🔗 Злитися можна, тільки якщо обрана фігура може сходити на клітинку іншої (як звичайним ходом; пішак — на 1 клітинку вперед) і король не потрапить під шах. Підведи її ближче!'):'';
   selected=(p&&sideOf(p)===turn&&sq!==selected)?sq:null;
   render();
   if(why)$('sub2').textContent=why+' Обрано іншу фігуру.';
@@ -2944,25 +2947,29 @@ function mShots(st,i,side,id,out){
   else if(id==='boomer'){for(const[dx,dy]of MD.N){const x=f+dx,y=r+dy;if(inb(x,y)&&en(y*w+x))add([y*w+x]);}}
   else if(id==='grenade'){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=f+dx,y=r+dy;if((dx||dy)&&inb(x,y)&&en(y*w+x)){const hits=[y*w+x];for(const[ex,ey]of MD.K){const x2=x+ex,y2=y+ey;if(inb(x2,y2)&&en(y2*w+x2))hits.push(y2*w+x2);}add(hits);}}}
 }
-const mCanMerge=(a,b)=>!/[KP]/.test(a.toUpperCase()+b.toUpperCase());
+const mCanMerge=(a,b)=>!(a.toUpperCase()==='K'&&b.toUpperCase()==='K');
 function mPseudo(st,side){
   const {w,h,c}=st,out=[],X=st.x,inb=(x,y)=>x>=0&&x<w&&y>=0&&y<h;
   for(let i=0;i<w*h;i++){
     const p=c[i];if(!p||mside(p)!==side)continue;
     const base=p.toUpperCase(),r=i/w|0,f=i%w;
-    if(base==='P'){
-      const d=side==='w'?-1:1,r1=r+d;if(r1<0||r1>=h)continue;
-      const last=side==='w'?r1===0:r1===h-1;
-      if(!c[r1*w+f]){out.push({f:i,t:r1*w+f,pr:last});const sr=side==='w'?h-2:1;if(st.dbl&&r===sr&&!c[(r+2*d)*w+f])out.push({f:i,t:(r+2*d)*w+f});}
-      for(const df of[-1,1]){const f1=f+df;if(f1<0||f1>=w)continue;const q=c[r1*w+f1];if(q&&mside(q)!==side)out.push({f:i,t:r1*w+f1,cap:1,pr:last});}
-      continue;
-    }
     const xi=X&&X[i],types=base+(xi?xi.k:''),seen=new Set();
+    if(types.includes('P')){
+      const d=side==='w'?-1:1,r1=r+d,pure=types==='P';
+      if(r1>=0&&r1<h){
+        const last=pure&&(side==='w'?r1===0:r1===h-1),fw=r1*w+f,qf=c[fw];
+        if(!qf){seen.add(fw);out.push({f:i,t:fw,pr:last});const sr=side==='w'?h-2:1;if(st.dbl&&r===sr&&!c[(r+2*d)*w+f]){seen.add((r+2*d)*w+f);out.push({f:i,t:(r+2*d)*w+f});}}
+        else if(mside(qf)===side&&st.mergeOn&&mCanMerge(base,qf)){seen.add(fw);out.push({f:i,t:fw,mg:1});}
+        for(const df of[-1,1]){const f1=f+df;if(f1<0||f1>=w)continue;const q=c[r1*w+f1];if(q&&mside(q)!==side){seen.add(r1*w+f1);out.push({f:i,t:r1*w+f1,cap:1,pr:last});}}
+      }
+      if(pure){if(xi&&xi.it&&W9[xi.it]&&!xi.rl)mShots(st,i,side,xi.it,out);continue;}
+    }
     const to=(x,y)=>{const j=y*w+x;if(seen.has(j))return;const q=c[j];
       if(!q){seen.add(j);out.push({f:i,t:j});}
       else if(mside(q)!==side){seen.add(j);out.push({f:i,t:j,cap:1});}
       else if(st.mergeOn&&mCanMerge(base,q)){seen.add(j);out.push({f:i,t:j,mg:1});}};
     for(const t of types){
+      if(t==='P')continue;
       if(t==='H'){for(const[dx,dy]of MD.K){let x=f+dx,y=r+dy;while(inb(x,y)&&!c[y*w+x]){x+=dx;y+=dy;}if(!inb(x,y))continue;x+=dx;y+=dy;if(inb(x,y))to(x,y);}continue;}
       if(t==='Z'){for(const[dx,dy]of MD.B)for(let k=1;k<=2;k++){const x=f+dx*k,y=r+dy*k;if(!inb(x,y))break;to(x,y);if(c[y*w+x])break;}}
       const slide=t==='B'||t==='R'||t==='Q';
@@ -2975,7 +2982,7 @@ function mPseudo(st,side){
 const mAtt=(st,sq,by)=>sq>=0&&mPseudo(st,by).some(m=>m.cap&&m.t===sq);
 function mMergeX(a,xa,b,xb,gi,pid){
   const all=[...new Set([...(a.toUpperCase()+(xa?xa.k:'')),...(b.toUpperCase()+(xb?xb.k:''))])];
-  const base=all.reduce((s,t)=>MPV[t]>MPV[s]?t:s,all[0]);
+  const base=all.includes('K')?'K':all.reduce((s,t)=>MPV[t]>MPV[s]?t:s,all[0]);
   const it=gi||(xa&&xa.it)||(xb&&xb.it)||'?';const pd=gi?pid:((xa&&xa.it===it&&xa.pid)||(xb&&xb.it===it&&xb.pid));
   return {c:misW(a)?base:base.toLowerCase(),x:{k:all.filter(t=>t!==base).sort().join(''),it,pid:it==='portal'?pd||'portal':undefined,rl:0}};
 }
