@@ -190,7 +190,7 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .portalb{background:radial-gradient(circle,#fff,#b36bff 45%,#3a86ff)!important;box-shadow:0 0 12px #b36bff!important}
 .arsenal .tag.kill{background:#d6331f;color:#fff}
 .arsenal .tag.port{background:#6a3fd1;color:#fff}
-.mchoice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mchoice{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .mchoice button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;background:var(--panel2);font-weight:700}
 .mchoice .big{font-size:34px}.mchoice small{font-weight:400;opacity:.7;font-size:11px}
 .mres{display:flex;gap:12px;align-items:center;margin:12px 0;text-align:left}.mres .ico{width:64px;height:64px;flex:none}.mres .ico .emo{font-size:52px;line-height:64px}.mres .ico svg{width:100%;height:100%}
@@ -319,6 +319,13 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .promo button .pc{font-size:44px}
 .card .btns{grid-template-columns:1fr 1fr}
 /* ---------- міні-ігри ---------- */
+#miniBoard .m9{position:relative;display:inline-flex;align-items:center;justify-content:center}
+#miniBoard .m9k{position:absolute;right:-.25em;top:-.2em;font-size:.32em;background:var(--gold);color:#111;border-radius:8px;padding:0 .15em;line-height:1.35;box-shadow:0 1px 2px #0008;white-space:nowrap}
+#miniBoard .m9w{position:absolute;left:-.25em;top:-.2em;font-size:.34em}
+#miniBoard .m9r{position:absolute;left:-.25em;bottom:-.15em;font-size:.27em;background:#000a;color:#fff;border-radius:6px;padding:0 .12em}
+.w9opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.w9opts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:12px}
+.w9opts button span{font-size:26px}.w9opts small{font-weight:400;opacity:.8;font-size:10px}
 button.big9{background:linear-gradient(90deg,#c0392b,#8e44ad);color:#fff}
 #miniBoard .pc.em{display:flex;align-items:center;justify-content:center;width:.95em;height:.95em;border-radius:50%}
 #miniBoard .pc.em .g{font-size:.62em;text-shadow:none;filter:none}
@@ -1661,7 +1668,7 @@ function doMove(m,byBot){
     const chk=inCheck(turn);
     if(chk)SND.check();
     if(mode==='bot'){
-      if(m.sh&&ITEMS[m.w].toy)$('bubble').textContent=pick(m.duel?(mode==='2p'?DUEL2:DUELRES)[m.duel]:toyLine(m.w));
+      if(m.sh&&ITEMS[m.w].toy)$('bubble').textContent=pick(m.duel?(m.bp?DUELBOT:mode==='2p'?DUEL2:DUELRES)[m.duel]:toyLine(m.w));
       else if(m.sh)say(m.hits.length>1?'youVolley':byBot?'botCap':'youShot',plural(m.hits.length,'фігуру','фігури','фігур'));
       else if(m.mg)say(byBot?'botMerge':'youMerge',mname);
       else if(chk)say(byBot?'botCheck':'youCheck');
@@ -1670,7 +1677,7 @@ function doMove(m,byBot){
       else if(m.cap)say(byBot?'botCap':'youCap');
       else if(byBot&&Math.random()<.4)say('quiet');
     } else {
-      if(m.sh&&ITEMS[m.w].toy)$('bubble').textContent=pick(m.duel?(mode==='2p'?DUEL2:DUELRES)[m.duel]:toyLine(m.w));else if(m.sh)say(m.hits.length>1?'volley':'shot',plural(m.hits.length,'фігуру','фігури','фігур'));else if(m.mg)say('merge',mname);else if(chk)say('check');else if(m.cap)say('cap');
+      if(m.sh&&ITEMS[m.w].toy)$('bubble').textContent=pick(m.duel?(m.bp?DUELBOT:mode==='2p'?DUEL2:DUELRES)[m.duel]:toyLine(m.w));else if(m.sh)say(m.hits.length>1?'volley':'shot',plural(m.hits.length,'фігуру','фігури','фігур'));else if(m.mg)say('merge',mname);else if(chk)say('check');else if(m.cap)say('cap');
       else if(m.cs)say('castle');else if(m.pr)say('promo');else if(Math.random()<.2)say('quiet');
     }
   }
@@ -1684,8 +1691,9 @@ function botMove(){
     requestAnimationFrame(()=>{
       let m=findBest(LEVELS[S.level]);
       thinking=false;botTimer=null;
-      if(m&&m.mg){const g=GRPS[Math.floor(Math.random()*3)];m={...m,gi:ITEM_ORDER.indexOf(pick(g[2]))+1};}
-      if(m&&!gameOver)doMove(m,true);else render();
+      if(m&&m.mg){const g=GRPS[Math.floor(Math.random()*4)];m={...m,gi:ITEM_ORDER.indexOf(pick(g[2]))+1};}
+      if(m&&!gameOver&&m.sh&&ITEMS[m.w].portal)botPortal(m);
+      else if(m&&!gameOver)doMove(m,true);else render();
     });
   },350);
 }
@@ -1725,6 +1733,21 @@ $('board').addEventListener('contextmenu',e=>{
   $('sub2').textContent=!armed?'🖱 Права кнопка стріляє, але в тебе ще немає озброєних фігур. Злий дві фігури 🔗!'
     :board.some(p=>p&&(p&GUN)&&sideOf(p)===turn&&!rlOf(p))?'🖱 Сюди жодна твоя зброя не дістає. Наведи праву кнопку на червоний приціл 🎯.':'🔄 Уся твоя зброя перезаряджається — поки тільки ходи.';
 });
+// бот стріляє з порталу: ти граєш міні-гру за свою фігуру
+async function botPortal(m){
+  busyFx=true;render();
+  const shP=board[m.f],tgP=board[m.t];
+  try{fxCtx={fx:'gfx',wrap:'boardWrap',flip:flipped};await fire({w:m.w,from:m.f,hits:m.hits,end:m.end,ops:m.ops});}
+  finally{fxCtx=LABFX;}
+  $('bubble').textContent=`🌀 Бот затягнув твою фігуру в ${ITEMS[m.w].name}! Грай за неї — виграєш, і зникне його фігура!`;
+  const r=await startPortal(m.w,{meMask:tgP&63,meSide:sideOf(tgP),enMask:shP&63,enSide:sideOf(shP),two:false});
+  let m2={...m,bp:1,duel:r==='win'?'lose':r==='lose'?'win':'draw'};
+  if(m2.duel==='win')m2.ops=[['rm',m.t]];else if(m2.duel==='lose')m2.ops=[['rm',m.f]];
+  const sd=turn;make(m2);const bad=attacked(kingSq[sd],turn);unmake();
+  if(bad)m2={...m,bp:1,duel:'draw'};
+  if(r==='win')award('spacewin');
+  busyFx=false;doMove(m2,true);
+}
 async function gameShot(m){
   busyFx=true;selected=null;render();
   const meP=board[m.f],enP=board[m.t];
@@ -1746,7 +1769,7 @@ function askMergeItem(cb){
   const box=$('mergeBtns'),res=$('mergeRes');res.innerHTML='';box.style.display='';
   let swaps=1,prev=null;
   const show=()=>{box.style.display='';res.innerHTML=swaps?'':`<div class="desc" style="text-align:center;margin-top:8px">🔄 Обміняй на нове — це вже остання спроба!</div>`;};
-  box.innerHTML=GRPS.slice(0,3).map(g=>`<button data-g="${g[0]}"><span class="big">${g[1].split(' ')[0]}</span>${g[1].split(' ').slice(1).join(' ')}<small>${g[2].length} на вибір долі</small></button>`).join('');
+  box.innerHTML=GRPS.slice(0,4).map(g=>`<button data-g="${g[0]}"><span class="big">${g[1].split(' ')[0]}</span>${g[1].split(' ').slice(1).join(' ')}<small>${g[2].length} на вибір долі</small></button>`).join('');
   box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=GRPS.find(x=>x[0]===b.dataset.g);let id=pick(g[2]);if(id===prev&&g[2].length>1)while(id===prev)id=pick(g[2]);const it=ITEMS[id];
     box.style.display='none';SND.ach();
     res.innerHTML=`<div class="mres"><span class="ico">${ICON[id]}</span><div><b>${it.name}</b><div class="desc">${it.desc}</div><div class="desc">Перезарядка: ${plural(it.rl,'хід','ходи','ходів')}</div></div></div><div class="btns">${swaps?'<button id="mergeSwap">🔄 Поміняти (лише 1 раз)</button>':'<button disabled title="Обмін уже використано">🔒 Більше не міняється</button>'}<button class="main" id="mergeOk">Беру! 🔗</button></div>`;
@@ -2238,6 +2261,7 @@ $('achClose').onclick=()=>$('achModal').classList.remove('show');
 
 // ===================== ДУЕЛЬ В ІНШОМУ ВСЕСВІТІ (5×5) =====================
 const DUEL_START=["Ласкаво просимо в мій всесвіт. Тут я граю краще 👾","5×5, астероїди і ми двоє. Романтика 🌌","Тут немає королів, немає правил… ну, майже. Бийся!"];
+const DUELBOT={win:['Моя фігура виграла в порталі й повернулася з трофеєм 😎','Хе-хе, в іншому всесвіті я сильніший 🌀'],lose:['Ти переміг мене в порталі! Моя фігура не повернулася 😭','Ну як так?! Я сам тебе туди затягнув… і програв 🙈'],draw:['Нічия в порталі — обидві фігури повернулися на місця 🤝','Портал закрився, ніхто не переміг. Чесно 🤝']};
 const DUELRES={win:["Моя фігура програла в іншому всесвіті… А твоя повернулася з перемогою 🏆","Ти переміг мене навіть у космосі. Я подаю скаргу в міжгалактичний суд 🏆"],
   lose:["Ха! У паралельному всесвіті я сильніший 😎 Твоя фігура не повернулася.","Моя фігура повернулася з космосу із сувенірами. Твоя — ні 👾"],
   draw:["Нічия в космосі: обидві фігури залишилися там назавжди 🌌","Вони так довго билися, що вирішили жити разом на астероїді 🪨"]};
@@ -2881,30 +2905,82 @@ const mside=c=>c?(misW(c)?'w':'b'):null;
 const MD={N:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],K:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],B:[[1,1],[1,-1],[-1,1],[-1,-1]],R:[[1,0],[-1,0],[0,1],[0,-1]]};
 MD.Q=MD.K;
 const mpc=p=>{if(!p)return '';const t=p.toUpperCase();if(typeof FAIRY9!=='undefined'&&FAIRY9[t])return `<span class="pc em ${misW(p)?'w':'b'}"><span class="g">${FAIRY9[t][0]}</span></span>`;return `<span class="pc ${misW(p)?'w':'b'}"><span class="g">${G[t]}${VS}</span></span>`;};
+const W9={
+  pistol:{ico:'🔫',name:'Пістолет',rl:2,desc:'б’є першого ворога по прямій (4 напрямки) на відстані до 3'},
+  sniper:{ico:'🎯',name:'Снайперка',rl:4,desc:'б’є першу фігуру в будь-якому з 8 напрямків на будь-яку відстань, якщо це ворог'},
+  bow:{ico:'🏹',name:'Лук',rl:2,desc:'б’є першого ворога по діагоналі на відстані до 4'},
+  shotgun:{ico:'💥',name:'Дробовик',rl:3,desc:'зносить УСІХ ворогів на сусідніх клітинках'},
+  laser:{ico:'⚡',name:'Блискавка',rl:5,desc:'пробиває наскрізь усіх ворогів на прямій лінії, поки не впреться у свого'},
+  flame:{ico:'🔥',name:'Вогнемет',rl:3,desc:'обпікає всіх ворогів на 2 клітинки по прямій, крізь будь-кого'},
+  boomer:{ico:'🪃',name:'Бумеранг',rl:1,desc:'влучає у ворога на відстані ходу коня'},
+  grenade:{ico:'💣',name:'Граната',rl:5,desc:'летить до ворога на відстані до 2 — вибух зачіпає й усіх ворогів поруч'}
+};
+function mShots(st,i,side,id,out){
+  const {w,h,c}=st,r=i/w|0,f=i%w,inb=(x,y)=>x>=0&&x<w&&y>=0&&y<h;
+  const en=j=>{const q=c[j];return q&&mside(q)!==side&&q.toUpperCase()!=='K';};
+  const add=hits=>{if(hits.length)out.push({f:i,t:hits[0],sh:1,hits,w:id});};
+  const ray=(dirs,len,pierce,through)=>{for(const[dx,dy]of dirs){const hits=[];for(let k=1;k<=len;k++){const x=f+dx*k,y=r+dy*k;if(!inb(x,y))break;const j=y*w+x;if(!c[j])continue;if(en(j)){hits.push(j);if(!pierce)break;}else if(!through)break;}add(hits);}};
+  if(id==='pistol')ray(MD.R,3,0,0);
+  else if(id==='sniper')ray(MD.K,99,0,0);
+  else if(id==='bow')ray(MD.B,4,0,0);
+  else if(id==='laser')ray(MD.R,99,1,0);
+  else if(id==='flame')ray(MD.R,2,1,1);
+  else if(id==='shotgun'){const hits=[];for(const[dx,dy]of MD.K){const x=f+dx,y=r+dy;if(inb(x,y)&&en(y*w+x))hits.push(y*w+x);}add(hits);}
+  else if(id==='boomer'){for(const[dx,dy]of MD.N){const x=f+dx,y=r+dy;if(inb(x,y)&&en(y*w+x))add([y*w+x]);}}
+  else if(id==='grenade'){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=f+dx,y=r+dy;if((dx||dy)&&inb(x,y)&&en(y*w+x)){const hits=[y*w+x];for(const[ex,ey]of MD.K){const x2=x+ex,y2=y+ey;if(inb(x2,y2)&&en(y2*w+x2))hits.push(y2*w+x2);}add(hits);}}}
+}
+const mCanMerge=(a,b)=>!/[KP]/.test(a.toUpperCase()+b.toUpperCase());
 function mPseudo(st,side){
-  const {w,h,c}=st,out=[];
+  const {w,h,c}=st,out=[],X=st.x,inb=(x,y)=>x>=0&&x<w&&y>=0&&y<h;
   for(let i=0;i<w*h;i++){
     const p=c[i];if(!p||mside(p)!==side)continue;
-    const t=p.toUpperCase(),r=i/w|0,f=i%w;
-    if(t==='P'){
+    const base=p.toUpperCase(),r=i/w|0,f=i%w;
+    if(base==='P'){
       const d=side==='w'?-1:1,r1=r+d;if(r1<0||r1>=h)continue;
       const last=side==='w'?r1===0:r1===h-1;
       if(!c[r1*w+f]){out.push({f:i,t:r1*w+f,pr:last});const sr=side==='w'?h-2:1;if(st.dbl&&r===sr&&!c[(r+2*d)*w+f])out.push({f:i,t:(r+2*d)*w+f});}
       for(const df of[-1,1]){const f1=f+df;if(f1<0||f1>=w)continue;const q=c[r1*w+f1];if(q&&mside(q)!==side)out.push({f:i,t:r1*w+f1,cap:1,pr:last});}
       continue;
     }
-    const to=(x,y)=>{const q=c[y*w+x];if(!q)out.push({f:i,t:y*w+x});else if(mside(q)!==side)out.push({f:i,t:y*w+x,cap:1});};
-    const inb=(x,y)=>x>=0&&x<w&&y>=0&&y<h;
-    if(t==='H'){for(const[dx,dy]of MD.K){let x=f+dx,y=r+dy;while(inb(x,y)&&!c[y*w+x]){x+=dx;y+=dy;}if(!inb(x,y))continue;x+=dx;y+=dy;if(inb(x,y))to(x,y);}continue;}
-    if(t==='Z'){for(const[dx,dy]of MD.B)for(let k=1;k<=2;k++){const x=f+dx*k,y=r+dy*k;if(x<0||x>=w||y<0||y>=h)break;to(x,y);if(c[y*w+x])break;}}
-    const slide=t==='B'||t==='R'||t==='Q';
-    for(const[dx,dy]of MD[t]){let x=f+dx,y=r+dy;while(x>=0&&x<w&&y>=0&&y<h){const q=c[y*w+x];if(q){if(mside(q)!==side)out.push({f:i,t:y*w+x,cap:1});break;}out.push({f:i,t:y*w+x});if(!slide)break;x+=dx;y+=dy;}}
+    const xi=X&&X[i],types=base+(xi?xi.k:''),seen=new Set();
+    const to=(x,y)=>{const j=y*w+x;if(seen.has(j))return;const q=c[j];
+      if(!q){seen.add(j);out.push({f:i,t:j});}
+      else if(mside(q)!==side){seen.add(j);out.push({f:i,t:j,cap:1});}
+      else if(st.mergeOn&&mCanMerge(base,q)){seen.add(j);out.push({f:i,t:j,mg:1});}};
+    for(const t of types){
+      if(t==='H'){for(const[dx,dy]of MD.K){let x=f+dx,y=r+dy;while(inb(x,y)&&!c[y*w+x]){x+=dx;y+=dy;}if(!inb(x,y))continue;x+=dx;y+=dy;if(inb(x,y))to(x,y);}continue;}
+      if(t==='Z'){for(const[dx,dy]of MD.B)for(let k=1;k<=2;k++){const x=f+dx*k,y=r+dy*k;if(!inb(x,y))break;to(x,y);if(c[y*w+x])break;}}
+      const slide=t==='B'||t==='R'||t==='Q';
+      for(const[dx,dy]of MD[t]||[]){let x=f+dx,y=r+dy;while(inb(x,y)){to(x,y);if(c[y*w+x]||!slide)break;x+=dx;y+=dy;}}
+    }
+    if(xi&&xi.it&&W9[xi.it]&&!xi.rl)mShots(st,i,side,xi.it,out);
   }
   return out;
 }
 const mAtt=(st,sq,by)=>sq>=0&&mPseudo(st,by).some(m=>m.cap&&m.t===sq);
-function mMake(st,m){const p=st.c[m.f];m.u=[p,st.c[m.t]];st.c[m.t]=m.pr?(misW(p)?'Q':'q'):p;st.c[m.f]='';st.turn=st.turn==='w'?'b':'w';st.ply++;}
-function mUnmake(st,m){st.c[m.f]=m.u[0];st.c[m.t]=m.u[1];st.turn=st.turn==='w'?'b':'w';st.ply--;}
+function mMergeX(a,xa,b,xb,gi){
+  const all=[...new Set([...(a.toUpperCase()+(xa?xa.k:'')),...(b.toUpperCase()+(xb?xb.k:''))])];
+  const base=all.reduce((s,t)=>MPV[t]>MPV[s]?t:s,all[0]);
+  return {c:misW(a)?base:base.toLowerCase(),x:{k:all.filter(t=>t!==base).sort().join(''),it:gi||(xa&&xa.it)||(xb&&xb.it)||'?',rl:0}};
+}
+function mMake(st,m){
+  const p=st.c[m.f],X=st.x;
+  if(X){
+    const side=mside(p),ux=m.ux=[],rec=j=>ux.push([j,st.c[j],X[j]]);
+    for(let j=0;j<st.c.length;j++){const xj=X[j];if(xj&&xj.rl&&mside(st.c[j])===side){rec(j);X[j]={...xj,rl:xj.rl-1};}}
+    if(m.sh){for(const j of m.hits){rec(j);st.c[j]='';X[j]=null;}rec(m.f);X[m.f]={...X[m.f],rl:W9[m.w].rl};}
+    else{rec(m.f);rec(m.t);
+      if(m.mg){const r=mMergeX(p,X[m.f],st.c[m.t],X[m.t],m.gi);st.c[m.t]=r.c;X[m.t]=r.x;}
+      else{st.c[m.t]=m.pr?(misW(p)?'Q':'q'):p;X[m.t]=m.pr?null:X[m.f];}
+      st.c[m.f]='';X[m.f]=null;}
+  } else {m.u=[p,st.c[m.t]];st.c[m.t]=m.pr?(misW(p)?'Q':'q'):p;st.c[m.f]='';}
+  st.turn=st.turn==='w'?'b':'w';st.ply++;
+}
+function mUnmake(st,m){
+  if(m.ux){for(let k=m.ux.length-1;k>=0;k--){const[j,c,x]=m.ux[k];st.c[j]=c;st.x[j]=x;}}
+  else{st.c[m.f]=m.u[0];st.c[m.t]=m.u[1];}
+  st.turn=st.turn==='w'?'b':'w';st.ply--;
+}
 function mLegal(st){
   const s=st.turn,o=s==='w'?'b':'w';let ms=mPseudo(st,s);
   if(st.v==='anti'){const caps=ms.filter(m=>m.cap);return caps.length?caps:ms;}
@@ -2932,17 +3008,26 @@ function mEval(st,s){
     const t=p.toUpperCase(),sd=mside(p),r=i/w|0,f=i%w;let x=MPV[t];
     if(t==='P'){const adv=sd==='w'?h-1-r:r;x+=st.v==='race'?adv*adv*.09:adv*.06;}
     else if(t!=='K')x+=.05*(Math.min(f,w-1-f)+Math.min(r,h-1-r));
+    const xi=st.x&&st.x[i];if(xi){for(const e of xi.k)x+=MPV[e]*.7;if(xi.it)x+=1.2;}
     v+=sd===s?x:-x;
   }
   return st.v==='anti'?-v:v;
 }
+let mDeadline=Infinity,mNodes=0;
 function mSearch(st,d,a,b){
+  if((++mNodes&255)===0&&performance.now()>mDeadline)throw 'T';
   const ms=mLegal(st),r=mRes(st,ms);
   if(r){if(r==='draw')return 0;return r===st.turn?1000+d:-1000-d;}
   if(d<=0)return mEval(st,st.turn);
   ms.sort((x,y)=>((y.cap?1:0)+(y.pr?2:0))-((x.cap?1:0)+(x.pr?2:0)));
   for(const m of ms){mMake(st,m);const v=-mSearch(st,d-1,-b,-a);mUnmake(st,m);if(v>a)a=v;if(a>=b)break;}
   return a;
+}
+function mBestTimed(st,d,ms){
+  let best=mBest(st,1);
+  for(let k=2;k<=d;k++){const ply=st.ply,snap=st.c.slice(),xs=st.x&&st.x.slice(),turn=st.turn;mDeadline=performance.now()+ms;
+    try{best=mBest(st,k);}catch(e){if(e!=='T')throw e;st.c=snap;if(xs)st.x=xs;st.turn=turn;st.ply=ply;break;}finally{mDeadline=Infinity;}}
+  return best;
 }
 function mBest(st,d){
   const ms=mLegal(st).sort(()=>Math.random()-.5);let best=ms[0],bv=-1e9;
@@ -3115,6 +3200,8 @@ function miniRender(){
 }
 $('miniList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startMini(b.dataset.id);});
 $('miniBoard').addEventListener('click',e=>{const d=e.target.closest('.sq');if(d&&mg)mg.click(+d.dataset.sq);});
+$('miniBoard').addEventListener('contextmenu',e=>{const d=e.target.closest('.sq');if(!d||!mg||!mg.rclick)return;e.preventDefault();mg.rclick(+d.dataset.sq);});
+$('miniInfo').addEventListener('click',e=>{const b=e.target.closest('[data-w9]');if(b&&mg&&mg.pick)mg.pick(b.dataset.w9);});
 $('miniBtn').onclick=()=>{show('mini');if(!mg)startMini('tour');else miniRender();};
 $('miniBack').onclick=()=>show('menu');
 // ===================== ВЕЛИКІ ШАХИ 9×9 з новими фігурами =====================
@@ -3129,46 +3216,74 @@ MD.D=[...MD.N,...MD.K];
 MD.G=[[2,0],[-2,0],[0,2],[0,-2],[2,2],[2,-2],[-2,2],[-2,-2]];
 MD.Z=[[3,1],[3,-1],[-3,1],[-3,-1],[1,3],[1,-3],[-1,3],[-1,-3]];
 const PNAME9={K:['♚','Король','Ходить на 1 клітинку в будь-який бік. Бережи його — мат кінчає гру!'],Q:['♛','Ферзь','Будь-куди по прямих і діагоналях.'],R:['♜','Тура','По прямих на будь-яку відстань.'],B:['♝','Слон','По діагоналях на будь-яку відстань.'],N:['♞','Кінь','Буквою «Г», перестрибує фігури.'],P:['♟','Пішак','Вперед на 1 (з початку — на 2), б’є навскіс. Дійде до кінця — стане ферзем.'],...FAIRY9};
-let big9={two:false,lvl:1,rnd:false};
+let big9={two:false,lvl:1,rnd:false,merge:true};
 function big9Rows(rnd){
   let back=['R','N','B','Z','K','Q','D','G','H'];
   if(rnd){const o=back.filter(x=>x!=='K').sort(()=>Math.random()-.5);o.splice(4,0,'K');back=o;}
   const e='.'.repeat(9);
   return [back.join('').toLowerCase(),'ppppppppp',e,e,e,e,e,'PPPPPPPPP',back.join('')];
 }
+const glyph9=t=>FAIRY9[t]?FAIRY9[t][0]:G[t]+VS;
+function mpcX(p,x){
+  if(!x)return mpc(p);
+  return `<span class="m9">${mpc(p)}${x.k?`<span class="m9k">${[...x.k].map(glyph9).join('')}</span>`:''}${W9[x.it]?`<span class="m9w">${W9[x.it].ico}</span>`:''}${x.rl?`<span class="m9r">🔄${x.rl}</span>`:''}</span>`;
+}
 function big9Game(){
-  const O=big9,g={kind:'vs',st:mState(big9Rows(O.rnd),'std',{dbl:1,maxPly:300}),sel:null,last:null,hist:[],over:false};
-  g.w=9;g.h=9;g.legal=mLegal(g.st);
+  const O=big9,st=mState(big9Rows(O.rnd),'std',{dbl:1,maxPly:300});
+  st.x=Array(81).fill(null);st.mergeOn=O.merge;
+  const g={kind:'vs',st,sel:null,last:null,hist:[],over:false,w:9,h:9};
+  g.legal=mLegal(st);
   const D=[1,2,3][O.lvl];
   const human=s=>O.two||s==='w';
-  const pieceInfo=i=>{const p=g.st.c[i];if(!p)return '';const I=PNAME9[p.toUpperCase()];return `${I[0]} <b>${I[1]}</b>: ${I[2]}`;};
-  const check=()=>{const r=mRes(g.st,g.legal);if(!r)return false;g.over=true;
+  const pieceInfo=i=>{const p=st.c[i];if(!p)return '';const x=st.x[i],types=p.toUpperCase()+(x?x.k:'');
+    let s=[...types].map(t=>{const I=PNAME9[t];return `${I[0]} <b>${I[1]}</b>: ${I[2]}`;}).join('<br>+ ');
+    if(x&&W9[x.it]){const W=W9[x.it];s+=`<br>${W.ico} <b>${W.name}</b> — ${W.desc}. Перезарядка ${W.rl}. `+(x.rl?`🔄 Ще ${x.rl}.`:'✅ Заряджено! Червоні приціли — тисни (або права кнопка), щоб стріляти.');}
+    return s;};
+  const check=()=>{const r=mRes(st,g.legal);if(!r)return false;g.over=true;
     if(O.two){g.msg=r==='draw'?'🤝 Нічия!':`🏆 Мат! Перемогли ${r==='w'?'білі':'чорні'}!`;g.mcls='win';SND.win();if(r!=='draw')award('mini');}
     else if(r==='w')miniWin('big9','🏆 Мат на великій дошці! Ти переміг бота!');
     else{g.msg=r==='draw'?'🤝 Нічия!':'😵 Бот поставив мат. Реванш?';g.mcls=r==='draw'?'':'lose';r==='draw'?SND.move():SND.lose();}
     return true;};
-  const turnMsg=()=>{const s=g.st.turn;const chk=mAtt(g.st,g.st.c.indexOf(s==='w'?'K':'k'),s==='w'?'b':'w');
-    g.msg=(chk?'⚠️ Шах! ':'')+(O.two?`Хід ${s==='w'?'білих':'чорних'}`:'Твій хід (білі)')+'. Натисни на фігуру — побачиш, як вона ходить.';g.mcls='';};
-  const play=m=>{mMake(g.st,m);g.hist.push(m);g.last=m;g.sel=null;m.cap?SND.cap():SND.move();g.legal=mLegal(g.st);
-    if(g.legal.length&&mAtt(g.st,g.st.c.indexOf(g.st.turn==='w'?'K':'k'),g.st.turn==='w'?'b':'w'))SND.check();};
-  const bot=()=>{mgThinking=true;g.msg='🤖 Бот думає…';g.mcls='';miniRender();
-    setTimeout(()=>{if(mg!==g)return;play(mBest(g.st,D));mgThinking=false;if(!check())turnMsg();miniRender();},60);};
-  g.draw=i=>{const c=[];if(g.sel===i)c.push('sel');if(g.last&&(g.last.f===i||g.last.t===i))c.push('last');
-    if(g.sel!==null){const m=g.legal.find(x=>x.f===g.sel&&x.t===i);if(m)c.push(g.st.c[i]?'cap':'dot');}
-    if(g.st.c[i]===(g.st.turn==='w'?'K':'k')&&mAtt(g.st,i,g.st.turn==='w'?'b':'w'))c.push('check');
-    return [c.join(' '),mpc(g.st.c[i])];};
-  g.click=i=>{if(g.over||mgThinking||!human(g.st.turn))return;
-    const m=g.sel!==null&&g.legal.find(x=>x.f===g.sel&&x.t===i);
-    if(m){play(m);if(!check()){if(!O.two)bot();else turnMsg();}miniRender();return;}
-    const p=g.st.c[i];g.sel=p&&mside(p)===g.st.turn&&g.sel!==i?i:null;
-    if(p){g.msg=pieceInfo(i)+(g.sel!==null&&!g.legal.some(x=>x.f===i)?' (зараз ходів немає)':'');g.mcls='';}
+  const turnMsg=(pre='')=>{const s=st.turn;const chk=mAtt(st,st.c.indexOf(s==='w'?'K':'k'),s==='w'?'b':'w');
+    g.msg=pre+(chk?'⚠️ Шах! ':'')+(O.two?`Хід ${s==='w'?'білих':'чорних'}`:'Твій хід (білі)')+'. Натисни на фігуру — побачиш, як вона ходить.'+(O.merge?' 🔗 Постав свою фігуру на іншу свою — вони зіллються й отримають зброю!':'');g.mcls='';};
+  const play=m=>{mMake(st,m);g.hist.push(m);g.last=m;g.sel=null;g.pend=null;
+    if(m.sh){SND.boom();g.boom=new Set(m.hits);}else m.cap?SND.cap():SND.move();
+    if(m.mg)award('merge');
+    g.legal=mLegal(st);
+    if(g.legal.length&&mAtt(st,st.c.indexOf(st.turn==='w'?'K':'k'),st.turn==='w'?'b':'w'))SND.check();};
+  const after=(pre)=>{if(!check()){if(!O.two)bot(pre);else turnMsg(pre);}miniRender();};
+  const bot=(pre='')=>{mgThinking=true;g.msg=pre+'🤖 Бот думає…';g.mcls='';miniRender();
+    setTimeout(()=>{if(mg!==g)return;let m=mBestTimed(st,D,1200);let note='';
+      if(m.mg){m={...m,gi:pick(Object.keys(W9))};note=`🤖 Бот злив фігури й отримав ${W9[m.gi].ico} ${W9[m.gi].name}! `;}
+      else if(m.sh)note=`🤖 Бот вистрілив: ${W9[m.w].ico} ${W9[m.w].name}! `;
+      play(m);mgThinking=false;if(!check())turnMsg(note);miniRender();},60);};
+  const askWeapon=m=>{const opts=Object.keys(W9).sort(()=>Math.random()-.5).slice(0,3);g.pend={m,opts};
+    g.msg='🔗 Фігури зливаються! Обери зброю:<div class="w9opts">'+opts.map(id=>`<button data-w9="${id}"><span>${W9[id].ico}</span><b>${W9[id].name}</b><small>${W9[id].desc}. Перезарядка: ${W9[id].rl}</small></button>`).join('')+'</div>';g.mcls='';miniRender();};
+  g.pick=id=>{if(!g.pend)return;const m={...g.pend.m,gi:id};SND.ach();play(m);after(`🔗 Нова фігура отримала ${W9[id].ico} ${W9[id].name}! `);};
+  const shotAt=i=>{const all=g.legal.filter(m=>m.sh&&m.hits.includes(i));const mine=all.filter(m=>m.f===g.sel);return (mine.length?mine:all).sort((a,b)=>b.hits.length-a.hits.length)[0];};
+  g.draw=i=>{const c=[];if(g.sel===i)c.push('sel');if(g.last&&(g.last.f===i||(!g.last.sh&&g.last.t===i)))c.push('last');
+    if(g.boom&&g.boom.has(i))c.push('mbad');
+    if(g.sel!==null){const ms=g.legal.filter(x=>x.f===g.sel);const m=ms.find(x=>!x.sh&&x.t===i);if(m)c.push(m.mg?'mg':st.c[i]?'cap':'dot');else if(ms.some(x=>x.sh&&x.hits.includes(i)))c.push('aim');}
+    if(st.c[i]===(st.turn==='w'?'K':'k')&&mAtt(st,i,st.turn==='w'?'b':'w'))c.push('check');
+    return [c.join(' '),mpcX(st.c[i],st.x[i])];};
+  g.click=i=>{if(g.over||mgThinking||g.pend||!human(st.turn))return;g.boom=null;
+    if(g.sel!==null){const m=g.legal.find(x=>x.f===g.sel&&x.t===i&&!x.sh);
+      if(m){if(m.mg)return askWeapon(m);play(m);return after('');}
+      const s=g.legal.find(x=>x.sh&&x.f===g.sel&&x.hits.includes(i));
+      if(s){const sm=shotAt(i);play(sm);return after(`💥 ${W9[sm.w].ico} ${W9[sm.w].name}: мінус ${sm.hits.length}! `);}}
+    const p=st.c[i];g.sel=p&&mside(p)===st.turn&&g.sel!==i?i:null;
+    if(p){g.msg=pieceInfo(i)+(g.sel!==null&&!g.legal.some(x=>x.f===i)?'<br>(зараз ходів немає)':'');g.mcls='';}
     miniRender();};
+  g.rclick=i=>{if(g.over||mgThinking||g.pend||!human(st.turn))return;const s=shotAt(i);
+    if(s){g.boom=null;play(s);return after(`💥 ${W9[s.w].ico} ${W9[s.w].name}: мінус ${s.hits.length}! `);}
+    g.msg='🖱 Сюди жодна твоя заряджена зброя не дістає. Злий фігури, щоб отримати зброю!';g.mcls='';miniRender();};
   g.ctl=[['🔄 Нова гра',()=>startMini('big9')],
-    ['↶ Повернути хід',()=>{if(mgThinking)return;let n=O.two?1:(g.st.turn==='w'?2:1);while(n--&&g.hist.length)mUnmake(g.st,g.hist.pop());g.last=g.hist.at(-1)||null;g.sel=null;g.over=false;g.legal=mLegal(g.st);turnMsg();miniRender();}],
+    ['↶ Повернути хід',()=>{if(mgThinking)return;g.pend=null;g.boom=null;let n=O.two?1:(st.turn==='w'?2:1);while(n--&&g.hist.length)mUnmake(st,g.hist.pop());g.last=g.hist.at(-1)||null;g.sel=null;g.over=false;g.legal=mLegal(st);turnMsg();miniRender();}],
     [O.two?'👥 Удвох':'🤖 З ботом',()=>{O.two=!O.two;startMini('big9');}],
     [O.two?'—':['🐣 Легкий','🙂 Середній','😎 Сильний'][O.lvl],()=>{if(O.two)return;O.lvl=(O.lvl+1)%3;startMini('big9');}],
+    [O.merge?'🔗 Злиття: так':'🔗 Злиття: ні',()=>{O.merge=!O.merge;startMini('big9');}],
     [O.rnd?'🎲 Випадкова розстановка':'📐 Звичайна розстановка',()=>{O.rnd=!O.rnd;startMini('big9');}],
-    ['📖 Нові фігури',()=>{g.msg=Object.values(FAIRY9).map(([e,n,d])=>`${e} <b>${n}</b> — ${d}`).join('<br>');g.mcls='';miniRender();}]];
+    ['📖 Фігури і зброя',()=>{g.msg=Object.values(FAIRY9).map(([e,n,d])=>`${e} <b>${n}</b> — ${d}`).join('<br>')+'<br><br>'+Object.values(W9).map(W=>`${W.ico} <b>${W.name}</b> — ${W.desc} (перезарядка ${W.rl})`).join('<br>');g.mcls='';miniRender();}]];
   turnMsg();return g;
 }
 MINI.big9={ico:'🐉',name:'Великі шахи 9×9',desc:'Шахи на великій дошці 9×9 з новими фігурами: 🐉 Дракон, 🦘 Кенгуру, 🧙 Чарівник і 🦗 Коник. Постав мат королю!',start(){return big9Game();}};
@@ -3176,7 +3291,7 @@ MINI_ORDER.unshift('big9');
 $('big9Btn').onclick=()=>{show('mini');startMini('big9');};
 
 
-window.__chess={mState,mLegal,mRes,mMake,mUnmake,mBest,MATES,MSTARS,starsBest,startMini,get mg(){return mg},lab,labRender,ITEMS,ITEM_ORDER,GRPS,shotsFor,setGun(v){gunItem=v},get reload(){return reload},resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
+window.__chess={botPortal,get legal(){return currentLegal},mBestTimed,mState,mLegal,mRes,mMake,mUnmake,mBest,MATES,MSTARS,starsBest,startMini,get mg(){return mg},lab,labRender,ITEMS,ITEM_ORDER,GRPS,shotsFor,setGun(v){gunItem=v},get reload(){return reload},resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
 }
 </script>
 </body>
