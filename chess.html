@@ -323,8 +323,9 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 #miniBoard .m9k{position:absolute;right:-.25em;top:-.2em;font-size:.32em;background:var(--gold);color:#111;border-radius:8px;padding:0 .15em;line-height:1.35;box-shadow:0 1px 2px #0008;white-space:nowrap}
 #miniBoard .m9w{position:absolute;left:-.25em;top:-.2em;font-size:.34em}
 #miniBoard .m9r{position:absolute;left:-.25em;bottom:-.15em;font-size:.27em;background:#000a;color:#fff;border-radius:6px;padding:0 .12em}
-.w9opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.w9opts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
 .w9opts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:12px}
+.w9opts button.w9p{background:linear-gradient(135deg,#4a2a7a,#1f4f8a)}
 .w9opts button span{font-size:26px}.w9opts small{font-weight:400;opacity:.8;font-size:10px}
 button.big9{background:linear-gradient(90deg,#c0392b,#8e44ad);color:#fff}
 #miniBoard .pc.em{display:flex;align-items:center;justify-content:center;width:.95em;height:.95em;border-radius:50%}
@@ -2913,8 +2914,12 @@ const W9={
   laser:{ico:'⚡',name:'Блискавка',rl:5,desc:'пробиває наскрізь усіх ворогів на прямій лінії, поки не впреться у свого'},
   flame:{ico:'🔥',name:'Вогнемет',rl:3,desc:'обпікає всіх ворогів на 2 клітинки по прямій, крізь будь-кого'},
   boomer:{ico:'🪃',name:'Бумеранг',rl:1,desc:'влучає у ворога на відстані ходу коня'},
-  grenade:{ico:'💣',name:'Граната',rl:5,desc:'летить до ворога на відстані до 2 — вибух зачіпає й усіх ворогів поруч'}
+  grenade:{ico:'💣',name:'Граната',rl:5,desc:'летить до ворога на відстані до 2 — вибух зачіпає й усіх ворогів поруч'},
+  portal:{ico:'🌀',name:'Портал',rl:3,desc:'затягує першого ворога по прямій або діагоналі (до 4 клітинок) в міні-гру: виграєш — ворог зникає, програєш — зникає твоя фігура'}
 };
+const P9=()=>GRPS[3][2];
+const wIco=x=>x.it==='portal'&&x.pid?ITEMS[x.pid].ico:W9[x.it].ico;
+const wName=x=>x.it==='portal'&&x.pid?ITEMS[x.pid].name:W9[x.it].name;
 function mShots(st,i,side,id,out){
   const {w,h,c}=st,r=i/w|0,f=i%w,inb=(x,y)=>x>=0&&x<w&&y>=0&&y<h;
   const en=j=>{const q=c[j];return q&&mside(q)!==side&&q.toUpperCase()!=='K';};
@@ -2922,6 +2927,7 @@ function mShots(st,i,side,id,out){
   const ray=(dirs,len,pierce,through)=>{for(const[dx,dy]of dirs){const hits=[];for(let k=1;k<=len;k++){const x=f+dx*k,y=r+dy*k;if(!inb(x,y))break;const j=y*w+x;if(!c[j])continue;if(en(j)){hits.push(j);if(!pierce)break;}else if(!through)break;}add(hits);}};
   if(id==='pistol')ray(MD.R,3,0,0);
   else if(id==='sniper')ray(MD.K,99,0,0);
+  else if(id==='portal')ray(MD.K,4,0,0);
   else if(id==='bow')ray(MD.B,4,0,0);
   else if(id==='laser')ray(MD.R,99,1,0);
   else if(id==='flame')ray(MD.R,2,1,1);
@@ -2958,19 +2964,20 @@ function mPseudo(st,side){
   return out;
 }
 const mAtt=(st,sq,by)=>sq>=0&&mPseudo(st,by).some(m=>m.cap&&m.t===sq);
-function mMergeX(a,xa,b,xb,gi){
+function mMergeX(a,xa,b,xb,gi,pid){
   const all=[...new Set([...(a.toUpperCase()+(xa?xa.k:'')),...(b.toUpperCase()+(xb?xb.k:''))])];
   const base=all.reduce((s,t)=>MPV[t]>MPV[s]?t:s,all[0]);
-  return {c:misW(a)?base:base.toLowerCase(),x:{k:all.filter(t=>t!==base).sort().join(''),it:gi||(xa&&xa.it)||(xb&&xb.it)||'?',rl:0}};
+  const it=gi||(xa&&xa.it)||(xb&&xb.it)||'?';const pd=gi?pid:((xa&&xa.it===it&&xa.pid)||(xb&&xb.it===it&&xb.pid));
+  return {c:misW(a)?base:base.toLowerCase(),x:{k:all.filter(t=>t!==base).sort().join(''),it,pid:it==='portal'?pd||'portal':undefined,rl:0}};
 }
 function mMake(st,m){
   const p=st.c[m.f],X=st.x;
   if(X){
     const side=mside(p),ux=m.ux=[],rec=j=>ux.push([j,st.c[j],X[j]]);
     for(let j=0;j<st.c.length;j++){const xj=X[j];if(xj&&xj.rl&&mside(st.c[j])===side){rec(j);X[j]={...xj,rl:xj.rl-1};}}
-    if(m.sh){for(const j of m.hits){rec(j);st.c[j]='';X[j]=null;}rec(m.f);X[m.f]={...X[m.f],rl:W9[m.w].rl};}
+    if(m.sh){if(m.res==='lose'){rec(m.f);st.c[m.f]='';X[m.f]=null;}else{if(m.res!=='draw')for(const j of m.hits){rec(j);st.c[j]='';X[j]=null;}rec(m.f);X[m.f]={...X[m.f],rl:W9[m.w].rl};}}
     else{rec(m.f);rec(m.t);
-      if(m.mg){const r=mMergeX(p,X[m.f],st.c[m.t],X[m.t],m.gi);st.c[m.t]=r.c;X[m.t]=r.x;}
+      if(m.mg){const r=mMergeX(p,X[m.f],st.c[m.t],X[m.t],m.gi,m.pid);st.c[m.t]=r.c;X[m.t]=r.x;}
       else{st.c[m.t]=m.pr?(misW(p)?'Q':'q'):p;X[m.t]=m.pr?null:X[m.f];}
       st.c[m.f]='';X[m.f]=null;}
   } else {m.u=[p,st.c[m.t]];st.c[m.t]=m.pr?(misW(p)?'Q':'q'):p;st.c[m.f]='';}
@@ -3226,8 +3233,10 @@ function big9Rows(rnd){
 const glyph9=t=>FAIRY9[t]?FAIRY9[t][0]:G[t]+VS;
 function mpcX(p,x){
   if(!x)return mpc(p);
-  return `<span class="m9">${mpc(p)}${x.k?`<span class="m9k">${[...x.k].map(glyph9).join('')}</span>`:''}${W9[x.it]?`<span class="m9w">${W9[x.it].ico}</span>`:''}${x.rl?`<span class="m9r">🔄${x.rl}</span>`:''}</span>`;
+  return `<span class="m9">${mpc(p)}${x.k?`<span class="m9k">${[...x.k].map(glyph9).join('')}</span>`:''}${W9[x.it]?`<span class="m9w">${wIco(x)}</span>`:''}${x.rl?`<span class="m9r">🔄${x.rl}</span>`:''}</span>`;
 }
+const MASK9={K,Q,R,B,N,P,D:N|W,G:N,Z:B|N,H:Q};
+const mask9=(c,x)=>{let m=0;for(const t of c.toUpperCase()+(x?x.k:''))m|=MASK9[t];return m&K?K:m;};
 function big9Game(){
   const O=big9,st=mState(big9Rows(O.rnd),'std',{dbl:1,maxPly:300});
   st.x=Array(81).fill(null);st.mergeOn=O.merge;
@@ -3237,7 +3246,7 @@ function big9Game(){
   const human=s=>O.two||s==='w';
   const pieceInfo=i=>{const p=st.c[i];if(!p)return '';const x=st.x[i],types=p.toUpperCase()+(x?x.k:'');
     let s=[...types].map(t=>{const I=PNAME9[t];return `${I[0]} <b>${I[1]}</b>: ${I[2]}`;}).join('<br>+ ');
-    if(x&&W9[x.it]){const W=W9[x.it];s+=`<br>${W.ico} <b>${W.name}</b> — ${W.desc}. Перезарядка ${W.rl}. `+(x.rl?`🔄 Ще ${x.rl}.`:'✅ Заряджено! Червоні приціли — тисни (або права кнопка), щоб стріляти.');}
+    if(x&&W9[x.it]){const W=W9[x.it];s+=`<br>${wIco(x)} <b>${wName(x)}</b> — ${W.desc}${x.it==='portal'&&x.pid&&ITEMS[x.pid]?` (${(ITEMS[x.pid].gv&&ITEMS[x.pid].gv.sub)||ITEMS[x.pid].desc})`:''}. Перезарядка ${W.rl}. `+(x.rl?`🔄 Ще ${x.rl}.`:'✅ Заряджено! Червоні приціли — тисни (або права кнопка), щоб стріляти.');}
     return s;};
   const check=()=>{const r=mRes(st,g.legal);if(!r)return false;g.over=true;
     if(O.two){g.msg=r==='draw'?'🤝 Нічия!':`🏆 Мат! Перемогли ${r==='w'?'білі':'чорні'}!`;g.mcls='win';SND.win();if(r!=='draw')award('mini');}
@@ -3254,12 +3263,29 @@ function big9Game(){
   const after=(pre)=>{if(!check()){if(!O.two)bot(pre);else turnMsg(pre);}miniRender();};
   const bot=(pre='')=>{mgThinking=true;g.msg=pre+'🤖 Бот думає…';g.mcls='';miniRender();
     setTimeout(()=>{if(mg!==g)return;let m=mBestTimed(st,D,1200);let note='';
-      if(m.mg){m={...m,gi:pick(Object.keys(W9))};note=`🤖 Бот злив фігури й отримав ${W9[m.gi].ico} ${W9[m.gi].name}! `;}
-      else if(m.sh)note=`🤖 Бот вистрілив: ${W9[m.w].ico} ${W9[m.w].name}! `;
+      if(m.mg){const gi=Math.random()<.25?'portal':pick(Object.keys(W9).filter(k=>k!=='portal'));m={...m,gi,pid:gi==='portal'?pick(P9()):undefined};
+        const xx={it:gi,pid:m.pid};note=`🤖 Бот злив фігури й отримав ${wIco(xx)} ${wName(xx)}! `;}
+      else if(m.sh&&m.w==='portal'){mgThinking=false;return portalShot(m,true);}
+      else if(m.sh)note=`🤖 Бот вистрілив: ${wIco(st.x[m.f])} ${wName(st.x[m.f])}! `;
       play(m);mgThinking=false;if(!check())turnMsg(note);miniRender();},60);};
-  const askWeapon=m=>{const opts=Object.keys(W9).sort(()=>Math.random()-.5).slice(0,3);g.pend={m,opts};
-    g.msg='🔗 Фігури зливаються! Обери зброю:<div class="w9opts">'+opts.map(id=>`<button data-w9="${id}"><span>${W9[id].ico}</span><b>${W9[id].name}</b><small>${W9[id].desc}. Перезарядка: ${W9[id].rl}</small></button>`).join('')+'</div>';g.mcls='';miniRender();};
-  g.pick=id=>{if(!g.pend)return;const m={...g.pend.m,gi:id};SND.ach();play(m);after(`🔗 Нова фігура отримала ${W9[id].ico} ${W9[id].name}! `);};
+  // постріл порталом: міні-гра вирішує, хто зникне
+  const portalShot=async(m,byBot)=>{
+    const x=st.x[m.f],pid=x.pid&&ITEMS[x.pid]?x.pid:'portal',sh=st.c[m.f],tg=st.c[m.t];
+    g.pend={portal:1};g.msg=byBot?`🌀 Бот затягнув твою фігуру в ${ITEMS[pid].name}! Грай за неї!`:`🌀 ${ITEMS[pid].name} відкрито!`;g.mcls='';miniRender();SND.shot('portal');
+    const me=byBot?tg:sh,en=byBot?sh:tg;
+    let r=await startPortal(pid,{meMask:mask9(me,byBot?st.x[m.t]:x),meSide:mside(me),enMask:mask9(en,byBot?x:st.x[m.t]),enSide:mside(en),two:O.two});
+    if(mg!==g)return;
+    if(byBot)r=r==='win'?'lose':r==='lose'?'win':'draw';
+    let mm={...m,res:r};mMake(st,mm);const sd=mside(sh),bad=mAtt(st,st.c.indexOf(sd==='w'?'K':'k'),sd==='w'?'b':'w');mUnmake(st,mm);
+    if(bad)mm={...m,res:'draw'};
+    g.pend=null;play(mm);
+    const txt=mm.res==='win'?(byBot?'😵 Бот виграв у порталі — твоя фігура зникла. ':'🏆 Перемога в порталі — ворог зник! '):mm.res==='lose'?(byBot?'🏆 Ти переміг у порталі — фігура бота зникла! ':'💀 Програш у порталі — твоя фігура не повернулася. '):'🤝 Нічия в порталі — всі повернулися. ';
+    if(!byBot&&mm.res==='win')award('spacewin');
+    if(byBot){if(!check())turnMsg(txt);miniRender();}else after(txt);};
+  const askWeapon=m=>{const opts=Object.keys(W9).filter(k=>k!=='portal').sort(()=>Math.random()-.5).slice(0,3),pid=pick(P9());g.pend={m,opts,pid};
+    g.msg='🔗 Фігури зливаються! Обери зброю або портал:<div class="w9opts">'+opts.map(id=>`<button data-w9="${id}"><span>${W9[id].ico}</span><b>${W9[id].name}</b><small>${W9[id].desc}. Перезарядка: ${W9[id].rl}</small></button>`).join('')
+      +`<button data-w9="portal" class="w9p"><span>${ITEMS[pid].ico}</span><b>🌀 ${ITEMS[pid].name}</b><small>${W9.portal.desc}. Перезарядка: ${W9.portal.rl}</small></button></div>`;g.mcls='';miniRender();};
+  g.pick=id=>{if(!g.pend||!g.pend.m)return;const m={...g.pend.m,gi:id,pid:id==='portal'?g.pend.pid:undefined};SND.ach();play(m);const x=st.x[m.t];after(`🔗 Нова фігура отримала ${wIco(x)} ${wName(x)}! `);};
   const shotAt=i=>{const all=g.legal.filter(m=>m.sh&&m.hits.includes(i));const mine=all.filter(m=>m.f===g.sel);return (mine.length?mine:all).sort((a,b)=>b.hits.length-a.hits.length)[0];};
   g.draw=i=>{const c=[];if(g.sel===i)c.push('sel');if(g.last&&(g.last.f===i||(!g.last.sh&&g.last.t===i)))c.push('last');
     if(g.boom&&g.boom.has(i))c.push('mbad');
@@ -3270,12 +3296,12 @@ function big9Game(){
     if(g.sel!==null){const m=g.legal.find(x=>x.f===g.sel&&x.t===i&&!x.sh);
       if(m){if(m.mg)return askWeapon(m);play(m);return after('');}
       const s=g.legal.find(x=>x.sh&&x.f===g.sel&&x.hits.includes(i));
-      if(s){const sm=shotAt(i);play(sm);return after(`💥 ${W9[sm.w].ico} ${W9[sm.w].name}: мінус ${sm.hits.length}! `);}}
+      if(s){const sm=shotAt(i);if(sm.w==='portal')return portalShot(sm,false);const xx=st.x[sm.f];play(sm);return after(`💥 ${wIco(xx)} ${wName(xx)}: мінус ${sm.hits.length}! `);}}
     const p=st.c[i];g.sel=p&&mside(p)===st.turn&&g.sel!==i?i:null;
     if(p){g.msg=pieceInfo(i)+(g.sel!==null&&!g.legal.some(x=>x.f===i)?'<br>(зараз ходів немає)':'');g.mcls='';}
     miniRender();};
   g.rclick=i=>{if(g.over||mgThinking||g.pend||!human(st.turn))return;const s=shotAt(i);
-    if(s){g.boom=null;play(s);return after(`💥 ${W9[s.w].ico} ${W9[s.w].name}: мінус ${s.hits.length}! `);}
+    if(s){g.boom=null;if(s.w==='portal')return portalShot(s,false);const xx=st.x[s.f];play(s);return after(`💥 ${wIco(xx)} ${wName(xx)}: мінус ${s.hits.length}! `);}
     g.msg='🖱 Сюди жодна твоя заряджена зброя не дістає. Злий фігури, щоб отримати зброю!';g.mcls='';miniRender();};
   g.ctl=[['🔄 Нова гра',()=>startMini('big9')],
     ['↶ Повернути хід',()=>{if(mgThinking)return;g.pend=null;g.boom=null;let n=O.two?1:(st.turn==='w'?2:1);while(n--&&g.hist.length)mUnmake(st,g.hist.pop());g.last=g.hist.at(-1)||null;g.sel=null;g.over=false;g.legal=mLegal(st);turnMsg();miniRender();}],
@@ -3283,7 +3309,7 @@ function big9Game(){
     [O.two?'—':['🐣 Легкий','🙂 Середній','😎 Сильний'][O.lvl],()=>{if(O.two)return;O.lvl=(O.lvl+1)%3;startMini('big9');}],
     [O.merge?'🔗 Злиття: так':'🔗 Злиття: ні',()=>{O.merge=!O.merge;startMini('big9');}],
     [O.rnd?'🎲 Випадкова розстановка':'📐 Звичайна розстановка',()=>{O.rnd=!O.rnd;startMini('big9');}],
-    ['📖 Фігури і зброя',()=>{g.msg=Object.values(FAIRY9).map(([e,n,d])=>`${e} <b>${n}</b> — ${d}`).join('<br>')+'<br><br>'+Object.values(W9).map(W=>`${W.ico} <b>${W.name}</b> — ${W.desc} (перезарядка ${W.rl})`).join('<br>');g.mcls='';miniRender();}]];
+    ['📖 Фігури і зброя',()=>{g.msg=Object.values(FAIRY9).map(([e,n,d])=>`${e} <b>${n}</b> — ${d}`).join('<br>')+'<br><br>'+Object.values(W9).map(W=>`${W.ico} <b>${W.name}</b> — ${W.desc} (перезарядка ${W.rl})`).join('<br>')+`<br>🌀 Порталів аж ${P9().length} — у кожному своя міні-гра!`;g.mcls='';miniRender();}]];
   turnMsg();return g;
 }
 MINI.big9={ico:'🐉',name:'Великі шахи 9×9',desc:'Шахи на великій дошці 9×9 з новими фігурами: 🐉 Дракон, 🦘 Кенгуру, 🧙 Чарівник і 🦗 Коник. Постав мат королю!',start(){return big9Game();}};
