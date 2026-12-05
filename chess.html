@@ -327,6 +327,11 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 #miniBoard .m9r{position:absolute;left:-.25em;bottom:-.15em;font-size:.27em;background:#000a;color:#fff;border-radius:6px;padding:0 .12em}
 .w9opts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
 .w9opts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:12px}
+.w9opts.p9{grid-template-columns:repeat(4,1fr)}
+.w9opts.p9 button span{font-size:30px}
+#miniInfo .w9opts.p9 .pc.em{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;border-radius:50%}
+#miniInfo .w9opts.p9 .pc.em .g{font-size:.6em}
+#miniInfo .pc.em.w{background:#fff;box-shadow:0 0 0 .05em #222}#miniInfo .pc.em.b{background:#222}
 .w9opts button.w9p{background:linear-gradient(135deg,#4a2a7a,#1f4f8a)}
 .w9opts button span{font-size:26px}.w9opts small{font-weight:400;opacity:.8;font-size:10px}
 button.big9{background:linear-gradient(90deg,#c0392b,#8e44ad);color:#fff}
@@ -507,7 +512,7 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
   <button class="main" id="arcDone" style="width:100%;margin-top:10px">Повернутися на дошку</button>
 </div></div>
 <div class="modal" id="mergeModal"><div class="card"><h2>🔗 Злити фігури?</h2><p>Обери, що отримає нова фігура (предмет випаде випадково 🎁) — або скасуй злиття кнопкою внизу.</p><div class="mchoice" id="mergeBtns"></div><div id="mergeRes"></div><button id="mergeCancel" class="mcancel">↩ Ой, не зливати! (фігури залишаться як були)</button></div></div>
-<div class="modal" id="promoModal"><div class="card"><h2>Перетворити пішака на…</h2><div class="promo" id="promoBtns"></div></div></div>
+<div class="modal" id="promoModal"><div class="card"><h2>Перетворити пішака на…</h2><div class="promo" id="promoBtns"></div><button id="promoCancel" class="mcancel">↩ Ой, не ходити! (пішак залишиться на місці)</button></div></div>
 <div class="modal" id="endModal"><div class="card"><h2 id="endTitle"></h2><p id="endText"></p>
   <div class="btns"><button id="reviewBtn">⏪ Переглянути</button><button class="main" id="againBtn">Ще партію</button></div></div></div>
 
@@ -1782,6 +1787,7 @@ function askMergeItem(cb){
   $('mergeModal').classList.add('show');
 }
 function askPromo(side,cb){
+  $('promoCancel').onclick=()=>{$('promoModal').classList.remove('show');selected=null;$('bubble').textContent='↩ Хід скасовано — пішак стоїть, де стояв. Подумай ще!';render();};
   const box=$('promoBtns');box.innerHTML='';
   for(const q of PROMOS){
     const b=document.createElement('button');
@@ -2981,7 +2987,7 @@ function mMake(st,m){
     if(m.sh){if(m.res==='lose'){rec(m.f);st.c[m.f]='';X[m.f]=null;}else{if(m.res!=='draw')for(const j of m.hits){rec(j);st.c[j]='';X[j]=null;}rec(m.f);X[m.f]={...X[m.f],rl:W9[m.w].rl};}}
     else{rec(m.f);rec(m.t);
       if(m.mg){const r=mMergeX(p,X[m.f],st.c[m.t],X[m.t],m.gi,m.pid);st.c[m.t]=r.c;X[m.t]=r.x;}
-      else{st.c[m.t]=m.pr?(misW(p)?'Q':'q'):p;X[m.t]=m.pr?null:X[m.f];}
+      else{const pt=typeof m.pr==='string'?m.pr:'Q';st.c[m.t]=m.pr?(misW(p)?pt:pt.toLowerCase()):p;X[m.t]=m.pr?null:X[m.f];}
       st.c[m.f]='';X[m.f]=null;}
   } else {m.u=[p,st.c[m.t]];st.c[m.t]=m.pr?(misW(p)?'Q':'q'):p;st.c[m.f]='';}
   st.turn=st.turn==='w'?'b':'w';st.ply++;
@@ -3288,7 +3294,11 @@ function big9Game(){
   const askWeapon=m=>{const opts=Object.keys(W9).filter(k=>k!=='portal').sort(()=>Math.random()-.5).slice(0,3),pid=pick(P9());g.pend={m,opts,pid};
     g.msg='🔗 Фігури зливаються! Обери зброю або портал:<div class="w9opts">'+opts.map(id=>`<button data-w9="${id}"><span>${W9[id].ico}</span><b>${W9[id].name}</b><small>${W9[id].desc}. Перезарядка: ${W9[id].rl}</small></button>`).join('')
       +`<button data-w9="portal" class="w9p"><span>${ITEMS[pid].ico}</span><b>🌀 ${ITEMS[pid].name}</b><small>${W9.portal.desc}. Перезарядка: ${W9.portal.rl}</small></button></div><button data-w9="cancel" class="mcancel">↩ Ой, не зливати!</button>`;g.mcls='';miniRender();};
-  g.pick=id=>{if(!g.pend||!g.pend.m)return;if(id==='cancel'){g.pend=null;g.sel=null;g.msg='↩ Злиття скасовано — фігури залишились як були. Ходи далі!';g.mcls='';return miniRender();}const m={...g.pend.m,gi:id,pid:id==='portal'?g.pend.pid:undefined};SND.ach();play(m);const x=st.x[m.t];after(`🔗 Нова фігура отримала ${wIco(x)} ${wName(x)}! `);};
+  const askPromo9=m=>{g.pend={m,promo:1};const side=mside(st.c[m.f]);
+    g.msg='♟ Пішак дійшов до кінця! На кого перетворити?<div class="w9opts p9">'+['Q','R','B','N','D','G','Z','H'].map(t=>`<button data-w9="pr:${t}"><span>${mpc(side==='w'?t:t.toLowerCase())}</span><b>${PNAME9[t][1]}</b></button>`).join('')+'</div><button data-w9="cancel" class="mcancel">↩ Ой, не ходити! (пішак залишиться на місці)</button>';g.mcls='';miniRender();};
+  g.pick=id=>{if(!g.pend||!g.pend.m)return;
+    if(g.pend.promo){if(id==='cancel'){g.pend=null;g.sel=null;g.msg='↩ Хід скасовано — пішак стоїть, де стояв. Подумай ще!';g.mcls='';return miniRender();}
+      const t=id.slice(3),m={...g.pend.m,pr:t};SND.ach();play(m);return after(`✨ Пішак став: ${PNAME9[t][0]} ${PNAME9[t][1]}! `);}if(id==='cancel'){g.pend=null;g.sel=null;g.msg='↩ Злиття скасовано — фігури залишились як були. Ходи далі!';g.mcls='';return miniRender();}const m={...g.pend.m,gi:id,pid:id==='portal'?g.pend.pid:undefined};SND.ach();play(m);const x=st.x[m.t];after(`🔗 Нова фігура отримала ${wIco(x)} ${wName(x)}! `);};
   const shotAt=i=>{const all=g.legal.filter(m=>m.sh&&m.hits.includes(i));const mine=all.filter(m=>m.f===g.sel);return (mine.length?mine:all).sort((a,b)=>b.hits.length-a.hits.length)[0];};
   g.draw=i=>{const c=[];if(g.sel===i)c.push('sel');if(g.last&&(g.last.f===i||(!g.last.sh&&g.last.t===i)))c.push('last');
     if(g.boom&&g.boom.has(i))c.push('mbad');
@@ -3297,7 +3307,7 @@ function big9Game(){
     return [c.join(' '),mpcX(st.c[i],st.x[i])];};
   g.click=i=>{if(g.over||mgThinking||g.pend||!human(st.turn))return;g.boom=null;
     if(g.sel!==null){const m=g.legal.find(x=>x.f===g.sel&&x.t===i&&!x.sh);
-      if(m){if(m.mg)return askWeapon(m);play(m);return after('');}
+      if(m){if(m.mg)return askWeapon(m);if(m.pr)return askPromo9(m);play(m);return after('');}
       const s=g.legal.find(x=>x.sh&&x.f===g.sel&&x.hits.includes(i));
       if(s){const sm=shotAt(i);if(sm.w==='portal')return portalShot(sm,false);const xx=st.x[sm.f];play(sm);return after(`💥 ${wIco(xx)} ${wName(xx)}: мінус ${sm.hits.length}! `);}}
     const p=st.c[i];g.sel=p&&mside(p)===st.turn&&g.sel!==i?i:null;
