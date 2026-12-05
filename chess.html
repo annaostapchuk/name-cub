@@ -319,6 +319,11 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .promo button .pc{font-size:44px}
 .card .btns{grid-template-columns:1fr 1fr}
 /* ---------- міні-ігри ---------- */
+button.big9{background:linear-gradient(90deg,#c0392b,#8e44ad);color:#fff}
+#miniBoard .pc.em{display:flex;align-items:center;justify-content:center;width:.95em;height:.95em;border-radius:50%}
+#miniBoard .pc.em .g{font-size:.62em;text-shadow:none;filter:none}
+#miniBoard .pc.em.w{background:radial-gradient(#fff,#e8e0c8);box-shadow:0 0 0 .05em #222,0 .06em .1em #0008}
+#miniBoard .pc.em.b{background:radial-gradient(#4a4a4a,#151515);box-shadow:0 0 0 .05em #000,0 .06em .1em #0008}
 button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
 .miniCol{display:flex;flex-direction:column;gap:10px;width:min(92vw,480px)}
 #miniBoard{width:min(92vw,480px);height:min(92vw,480px);font-size:calc(min(92vw,480px) / var(--mn,8) * .74)}
@@ -375,6 +380,7 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
       <button class="main big" id="startBtn">▶ Почати гру</button>
       <button class="big" id="resumeBtn">↩ Повернутися до партії</button>
       <button class="big lab" id="labBtn">🧪 Лабораторія фігур</button>
+      <button class="big big9" id="big9Btn">🐉 Новий режим: Великі шахи 9×9</button>
       <button class="big mini" id="miniBtn">🎲 Міні-ігри (схожі на шахи)</button>
       <div class="btns"><button id="achBtn">🏆 Досягнення</button><button id="sndBtn">🔊 Звук</button></div>
     </div>
@@ -1397,7 +1403,7 @@ const ACH=[
   ['surv5','🧟','Зомбі-апокаліпсис','Проживи до 5-ї хвилі в режимі виживання'],
   ['mini','🎲','Ігроман','Виграй будь-яку міні-гру'],
   ['mini5','🎰','Шаховий цирк','Виграй 5 різних міні-ігор'],
-  ['mini10','🎪','Король міні-ігор','Виграй усі 10 міні-ігор'],
+  ['mini10','🎪','Король міні-ігор','Виграй усі міні-ігри'],
   ['surv10','🏰','Остання фортеця','Проживи до 10-ї хвилі в режимі виживання']
 ];
 function award(id){
@@ -2874,7 +2880,7 @@ const misW=c=>!!c&&c===c.toUpperCase();
 const mside=c=>c?(misW(c)?'w':'b'):null;
 const MD={N:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],K:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],B:[[1,1],[1,-1],[-1,1],[-1,-1]],R:[[1,0],[-1,0],[0,1],[0,-1]]};
 MD.Q=MD.K;
-const mpc=p=>p?`<span class="pc ${misW(p)?'w':'b'}"><span class="g">${G[p.toUpperCase()]}${VS}</span></span>`:'';
+const mpc=p=>{if(!p)return '';const t=p.toUpperCase();if(typeof FAIRY9!=='undefined'&&FAIRY9[t])return `<span class="pc em ${misW(p)?'w':'b'}"><span class="g">${FAIRY9[t][0]}</span></span>`;return `<span class="pc ${misW(p)?'w':'b'}"><span class="g">${G[t]}${VS}</span></span>`;};
 function mPseudo(st,side){
   const {w,h,c}=st,out=[];
   for(let i=0;i<w*h;i++){
@@ -2887,6 +2893,10 @@ function mPseudo(st,side){
       for(const df of[-1,1]){const f1=f+df;if(f1<0||f1>=w)continue;const q=c[r1*w+f1];if(q&&mside(q)!==side)out.push({f:i,t:r1*w+f1,cap:1,pr:last});}
       continue;
     }
+    const to=(x,y)=>{const q=c[y*w+x];if(!q)out.push({f:i,t:y*w+x});else if(mside(q)!==side)out.push({f:i,t:y*w+x,cap:1});};
+    const inb=(x,y)=>x>=0&&x<w&&y>=0&&y<h;
+    if(t==='H'){for(const[dx,dy]of MD.K){let x=f+dx,y=r+dy;while(inb(x,y)&&!c[y*w+x]){x+=dx;y+=dy;}if(!inb(x,y))continue;x+=dx;y+=dy;if(inb(x,y))to(x,y);}continue;}
+    if(t==='Z'){for(const[dx,dy]of MD.B)for(let k=1;k<=2;k++){const x=f+dx*k,y=r+dy*k;if(x<0||x>=w||y<0||y>=h)break;to(x,y);if(c[y*w+x])break;}}
     const slide=t==='B'||t==='R'||t==='Q';
     for(const[dx,dy]of MD[t]){let x=f+dx,y=r+dy;while(x>=0&&x<w&&y>=0&&y<h){const q=c[y*w+x];if(q){if(mside(q)!==side)out.push({f:i,t:y*w+x,cap:1});break;}out.push({f:i,t:y*w+x});if(!slide)break;x+=dx;y+=dy;}}
   }
@@ -3107,6 +3117,64 @@ $('miniList').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('miniBoard').addEventListener('click',e=>{const d=e.target.closest('.sq');if(d&&mg)mg.click(+d.dataset.sq);});
 $('miniBtn').onclick=()=>{show('mini');if(!mg)startMini('tour');else miniRender();};
 $('miniBack').onclick=()=>show('menu');
+// ===================== ВЕЛИКІ ШАХИ 9×9 з новими фігурами =====================
+const FAIRY9={
+  D:['🐉','Дракон','Ходить як кінь АБО як король — на 1 клітинку в будь-який бік.'],
+  G:['🦘','Кенгуру','Стрибає рівно на 2 клітинки в будь-якому з 8 напрямків, перелітаючи через будь-кого.'],
+  Z:['🧙','Чарівник','Ходить по діагоналі на 1–2 клітинки або стрибає «верблюдом»: на 3 клітинки прямо і 1 убік.'],
+  H:['🦗','Коник','Ходить по лініях ферзя, але ОБОВ’ЯЗКОВО перестрибує першу фігуру на шляху й приземляється одразу за нею.']
+};
+Object.assign(MPV,{D:6,G:3,Z:4,H:3});
+MD.D=[...MD.N,...MD.K];
+MD.G=[[2,0],[-2,0],[0,2],[0,-2],[2,2],[2,-2],[-2,2],[-2,-2]];
+MD.Z=[[3,1],[3,-1],[-3,1],[-3,-1],[1,3],[1,-3],[-1,3],[-1,-3]];
+const PNAME9={K:['♚','Король','Ходить на 1 клітинку в будь-який бік. Бережи його — мат кінчає гру!'],Q:['♛','Ферзь','Будь-куди по прямих і діагоналях.'],R:['♜','Тура','По прямих на будь-яку відстань.'],B:['♝','Слон','По діагоналях на будь-яку відстань.'],N:['♞','Кінь','Буквою «Г», перестрибує фігури.'],P:['♟','Пішак','Вперед на 1 (з початку — на 2), б’є навскіс. Дійде до кінця — стане ферзем.'],...FAIRY9};
+let big9={two:false,lvl:1,rnd:false};
+function big9Rows(rnd){
+  let back=['R','N','B','Z','K','Q','D','G','H'];
+  if(rnd){const o=back.filter(x=>x!=='K').sort(()=>Math.random()-.5);o.splice(4,0,'K');back=o;}
+  const e='.'.repeat(9);
+  return [back.join('').toLowerCase(),'ppppppppp',e,e,e,e,e,'PPPPPPPPP',back.join('')];
+}
+function big9Game(){
+  const O=big9,g={kind:'vs',st:mState(big9Rows(O.rnd),'std',{dbl:1,maxPly:300}),sel:null,last:null,hist:[],over:false};
+  g.w=9;g.h=9;g.legal=mLegal(g.st);
+  const D=[1,2,3][O.lvl];
+  const human=s=>O.two||s==='w';
+  const pieceInfo=i=>{const p=g.st.c[i];if(!p)return '';const I=PNAME9[p.toUpperCase()];return `${I[0]} <b>${I[1]}</b>: ${I[2]}`;};
+  const check=()=>{const r=mRes(g.st,g.legal);if(!r)return false;g.over=true;
+    if(O.two){g.msg=r==='draw'?'🤝 Нічия!':`🏆 Мат! Перемогли ${r==='w'?'білі':'чорні'}!`;g.mcls='win';SND.win();if(r!=='draw')award('mini');}
+    else if(r==='w')miniWin('big9','🏆 Мат на великій дошці! Ти переміг бота!');
+    else{g.msg=r==='draw'?'🤝 Нічия!':'😵 Бот поставив мат. Реванш?';g.mcls=r==='draw'?'':'lose';r==='draw'?SND.move():SND.lose();}
+    return true;};
+  const turnMsg=()=>{const s=g.st.turn;const chk=mAtt(g.st,g.st.c.indexOf(s==='w'?'K':'k'),s==='w'?'b':'w');
+    g.msg=(chk?'⚠️ Шах! ':'')+(O.two?`Хід ${s==='w'?'білих':'чорних'}`:'Твій хід (білі)')+'. Натисни на фігуру — побачиш, як вона ходить.';g.mcls='';};
+  const play=m=>{mMake(g.st,m);g.hist.push(m);g.last=m;g.sel=null;m.cap?SND.cap():SND.move();g.legal=mLegal(g.st);
+    if(g.legal.length&&mAtt(g.st,g.st.c.indexOf(g.st.turn==='w'?'K':'k'),g.st.turn==='w'?'b':'w'))SND.check();};
+  const bot=()=>{mgThinking=true;g.msg='🤖 Бот думає…';g.mcls='';miniRender();
+    setTimeout(()=>{if(mg!==g)return;play(mBest(g.st,D));mgThinking=false;if(!check())turnMsg();miniRender();},60);};
+  g.draw=i=>{const c=[];if(g.sel===i)c.push('sel');if(g.last&&(g.last.f===i||g.last.t===i))c.push('last');
+    if(g.sel!==null){const m=g.legal.find(x=>x.f===g.sel&&x.t===i);if(m)c.push(g.st.c[i]?'cap':'dot');}
+    if(g.st.c[i]===(g.st.turn==='w'?'K':'k')&&mAtt(g.st,i,g.st.turn==='w'?'b':'w'))c.push('check');
+    return [c.join(' '),mpc(g.st.c[i])];};
+  g.click=i=>{if(g.over||mgThinking||!human(g.st.turn))return;
+    const m=g.sel!==null&&g.legal.find(x=>x.f===g.sel&&x.t===i);
+    if(m){play(m);if(!check()){if(!O.two)bot();else turnMsg();}miniRender();return;}
+    const p=g.st.c[i];g.sel=p&&mside(p)===g.st.turn&&g.sel!==i?i:null;
+    if(p){g.msg=pieceInfo(i)+(g.sel!==null&&!g.legal.some(x=>x.f===i)?' (зараз ходів немає)':'');g.mcls='';}
+    miniRender();};
+  g.ctl=[['🔄 Нова гра',()=>startMini('big9')],
+    ['↶ Повернути хід',()=>{if(mgThinking)return;let n=O.two?1:(g.st.turn==='w'?2:1);while(n--&&g.hist.length)mUnmake(g.st,g.hist.pop());g.last=g.hist.at(-1)||null;g.sel=null;g.over=false;g.legal=mLegal(g.st);turnMsg();miniRender();}],
+    [O.two?'👥 Удвох':'🤖 З ботом',()=>{O.two=!O.two;startMini('big9');}],
+    [O.two?'—':['🐣 Легкий','🙂 Середній','😎 Сильний'][O.lvl],()=>{if(O.two)return;O.lvl=(O.lvl+1)%3;startMini('big9');}],
+    [O.rnd?'🎲 Випадкова розстановка':'📐 Звичайна розстановка',()=>{O.rnd=!O.rnd;startMini('big9');}],
+    ['📖 Нові фігури',()=>{g.msg=Object.values(FAIRY9).map(([e,n,d])=>`${e} <b>${n}</b> — ${d}`).join('<br>');g.mcls='';miniRender();}]];
+  turnMsg();return g;
+}
+MINI.big9={ico:'🐉',name:'Великі шахи 9×9',desc:'Шахи на великій дошці 9×9 з новими фігурами: 🐉 Дракон, 🦘 Кенгуру, 🧙 Чарівник і 🦗 Коник. Постав мат королю!',start(){return big9Game();}};
+MINI_ORDER.unshift('big9');
+$('big9Btn').onclick=()=>{show('mini');startMini('big9');};
+
 
 window.__chess={mState,mLegal,mRes,mMake,mUnmake,mBest,MATES,MSTARS,starsBest,startMini,get mg(){return mg},lab,labRender,ITEMS,ITEM_ORDER,GRPS,shotsFor,setGun(v){gunItem=v},get reload(){return reload},resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
 }
