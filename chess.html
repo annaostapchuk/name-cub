@@ -190,6 +190,8 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .portalb{background:radial-gradient(circle,#fff,#b36bff 45%,#3a86ff)!important;box-shadow:0 0 12px #b36bff!important}
 .arsenal .tag.kill{background:#d6331f;color:#fff}
 .arsenal .tag.port{background:#6a3fd1;color:#fff}
+.mcancel{display:block;width:100%;margin-top:10px;background:transparent;border:1px dashed #888;opacity:.85}
+.mcancel:hover{opacity:1;border-color:#ff6b6b;color:#ff9b9b}
 .mchoice{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .mchoice button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;background:var(--panel2);font-weight:700}
 .mchoice .big{font-size:34px}.mchoice small{font-weight:400;opacity:.7;font-size:11px}
@@ -504,7 +506,7 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
   <div class="arcPad" id="arcPad"></div>
   <button class="main" id="arcDone" style="width:100%;margin-top:10px">Повернутися на дошку</button>
 </div></div>
-<div class="modal" id="mergeModal"><div class="card"><h2>🔗 Фігури злилися!</h2><p>Що дати новій фігурі? Обери категорію — а предмет випаде випадково 🎁</p><div class="mchoice" id="mergeBtns"></div><div id="mergeRes"></div></div></div>
+<div class="modal" id="mergeModal"><div class="card"><h2>🔗 Злити фігури?</h2><p>Обери, що отримає нова фігура (предмет випаде випадково 🎁) — або скасуй злиття кнопкою внизу.</p><div class="mchoice" id="mergeBtns"></div><div id="mergeRes"></div><button id="mergeCancel" class="mcancel">↩ Ой, не зливати! (фігури залишаться як були)</button></div></div>
 <div class="modal" id="promoModal"><div class="card"><h2>Перетворити пішака на…</h2><div class="promo" id="promoBtns"></div></div></div>
 <div class="modal" id="endModal"><div class="card"><h2 id="endTitle"></h2><p id="endText"></p>
   <div class="btns"><button id="reviewBtn">⏪ Переглянути</button><button class="main" id="againBtn">Ще партію</button></div></div></div>
@@ -1767,6 +1769,7 @@ async function gameShot(m){
 }
 $('shootBtn').onclick=()=>{shootMode=!shootMode;render();};
 function askMergeItem(cb){
+  $('mergeCancel').onclick=()=>{$('mergeModal').classList.remove('show');selected=null;$('bubble').textContent='↩ Злиття скасовано — фігури залишились на своїх місцях. Ходи далі!';render();};
   const box=$('mergeBtns'),res=$('mergeRes');res.innerHTML='';box.style.display='';
   let swaps=1,prev=null;
   const show=()=>{box.style.display='';res.innerHTML=swaps?'':`<div class="desc" style="text-align:center;margin-top:8px">🔄 Обміняй на нове — це вже остання спроба!</div>`;};
@@ -3284,8 +3287,8 @@ function big9Game(){
     if(byBot){if(!check())turnMsg(txt);miniRender();}else after(txt);};
   const askWeapon=m=>{const opts=Object.keys(W9).filter(k=>k!=='portal').sort(()=>Math.random()-.5).slice(0,3),pid=pick(P9());g.pend={m,opts,pid};
     g.msg='🔗 Фігури зливаються! Обери зброю або портал:<div class="w9opts">'+opts.map(id=>`<button data-w9="${id}"><span>${W9[id].ico}</span><b>${W9[id].name}</b><small>${W9[id].desc}. Перезарядка: ${W9[id].rl}</small></button>`).join('')
-      +`<button data-w9="portal" class="w9p"><span>${ITEMS[pid].ico}</span><b>🌀 ${ITEMS[pid].name}</b><small>${W9.portal.desc}. Перезарядка: ${W9.portal.rl}</small></button></div>`;g.mcls='';miniRender();};
-  g.pick=id=>{if(!g.pend||!g.pend.m)return;const m={...g.pend.m,gi:id,pid:id==='portal'?g.pend.pid:undefined};SND.ach();play(m);const x=st.x[m.t];after(`🔗 Нова фігура отримала ${wIco(x)} ${wName(x)}! `);};
+      +`<button data-w9="portal" class="w9p"><span>${ITEMS[pid].ico}</span><b>🌀 ${ITEMS[pid].name}</b><small>${W9.portal.desc}. Перезарядка: ${W9.portal.rl}</small></button></div><button data-w9="cancel" class="mcancel">↩ Ой, не зливати!</button>`;g.mcls='';miniRender();};
+  g.pick=id=>{if(!g.pend||!g.pend.m)return;if(id==='cancel'){g.pend=null;g.sel=null;g.msg='↩ Злиття скасовано — фігури залишились як були. Ходи далі!';g.mcls='';return miniRender();}const m={...g.pend.m,gi:id,pid:id==='portal'?g.pend.pid:undefined};SND.ach();play(m);const x=st.x[m.t];after(`🔗 Нова фігура отримала ${wIco(x)} ${wName(x)}! `);};
   const shotAt=i=>{const all=g.legal.filter(m=>m.sh&&m.hits.includes(i));const mine=all.filter(m=>m.f===g.sel);return (mine.length?mine:all).sort((a,b)=>b.hits.length-a.hits.length)[0];};
   g.draw=i=>{const c=[];if(g.sel===i)c.push('sel');if(g.last&&(g.last.f===i||(!g.last.sh&&g.last.t===i)))c.push('last');
     if(g.boom&&g.boom.has(i))c.push('mbad');
