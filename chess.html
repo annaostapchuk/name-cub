@@ -1085,7 +1085,7 @@ function attacked(sq,by){
   return false;
 }
 const inCheck=s=>attacked(kingSq[s],other(s));
-function canMerge(a,b){if((a|b)&(K|P))return false;const u=a|b;return u!==a&&u!==b;}
+function canMerge(a,b){return !((a|b)&(K|P));}
 
 function genMoves(side,caps){
   const ms=[],me=col(side),en=me^BL;
@@ -1694,7 +1694,7 @@ $('board').addEventListener('click',e=>{
     const shootSel=shootMode&&(board[selected]&GUN);
     const sh=(board[selected]&GUN)?currentLegal.filter(m=>m.sh&&m.f===selected&&m.hits.includes(sq)).sort((a,b)=>b.hits.length-a.hits.length)[0]:null;
     if(sh&&shootSel){gameShot(sh);return;}
-    const cands=shootSel?[]:currentLegal.filter(m=>m.f===selected&&m.t===sq&&!m.sh);
+    const cands=currentLegal.filter(m=>m.f===selected&&m.t===sq&&!m.sh&&(!shootSel||m.mg));
     if(!cands.length&&sh){gameShot(sh);return;}
     if(cands.length){
       if(cands.length>1&&cands[0].pr)askPromo(turn,q=>doMove(cands.find(m=>m.pr===q),false));
@@ -1703,8 +1703,10 @@ $('board').addEventListener('click',e=>{
       return;
     }
   }
+  const why=selected!==null&&p&&sideOf(p)===turn&&sq!==selected&&mergeOn?((board[selected]|p)&K?'👑 Короля зливати не можна — він і так головний.':(board[selected]|p)&P?'♟ Пішаки не зливаються. Доведи пішака до кінця дошки — він стане фігурою, і тоді зливай!':'🔗 Злитися можна, тільки якщо обрана фігура може сходити на клітинку іншої (як звичайним ходом) і король не потрапить під шах. Підведи її ближче!'):'';
   selected=(p&&sideOf(p)===turn&&sq!==selected)?sq:null;
   render();
+  if(why)$('sub2').textContent=why+' Обрано іншу фігуру.';
 });
 // права кнопка миші = постріл у клітинку (обраною фігурою або будь-якою своєю озброєною)
 $('board').addEventListener('contextmenu',e=>{
