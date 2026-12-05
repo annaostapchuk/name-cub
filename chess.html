@@ -32,6 +32,7 @@ select{width:100%;background:var(--panel2);color:var(--text)}
 .pc.w .g{color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 3px 4px rgba(0,0,0,.45)}
 .pc.b .g{color:#1d1d1d;text-shadow:0 0 1px #fff,0 3px 4px rgba(0,0,0,.35)}
 .pc.fairy .g{filter:drop-shadow(0 0 3px #ffbf00) drop-shadow(0 0 2px #ffdf6a)}
+.pc .rlb{position:absolute;left:-.2em;bottom:-.1em;font-size:.3em;background:#000a;color:#fff;border-radius:6px;padding:0 .15em;line-height:1.3;text-shadow:none;white-space:nowrap}
 .pc .bd{position:absolute;right:-.14em;bottom:-.06em;font-size:.4em;width:1.3em;height:1.3em;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.6);border:1px solid #8a6a00}
 .pc .bd:nth-child(3){bottom:auto;top:-.06em}
 .pc .bd:nth-child(4){right:auto;left:-.14em}
@@ -500,8 +501,9 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
 // Фігура = біти здібностей + колір. Злиття = об'єднання бітів.
 const P=1,N=2,B=4,R=8,W=16,K=32,BL=64,Q=B|R,GUN=128;
 const frzOf=v=>(v>>8)&3;
-const itemId=v=>(v>>10)?ITEM_ORDER[(v>>10)-1]:gunItem;
-const mergeVal=(a,b,gi)=>{const it=gi||(a>>10)||(b>>10);return((a|b)&255)|(gi?GUN:0)|(it<<10);};
+const RL1=1<<20,itIdx=v=>(v>>10)&1023,rlOf=v=>(v>>20)&15;
+const itemId=v=>itIdx(v)?ITEM_ORDER[itIdx(v)-1]:gunItem;
+const mergeVal=(a,b,gi)=>{const it=gi||itIdx(a)||itIdx(b);return((a|b)&255)|(gi?GUN:0)|(it<<10);};
 const PROMOS=[Q,R,B,N];
 const col=s=>s==='w'?0:BL, sideOf=p=>p&BL?'b':'w', other=s=>s==='w'?'b':'w';
 const STD=new Set([P,N,B,R,Q,K]);
@@ -1090,7 +1092,7 @@ function genMoves(side,caps){
   for(let sq=0;sq<64;sq++){
     const p=board[sq];if(!p||(p&BL)!==me||frzOf(p))continue;
     const k=p&63,r=sq>>3,c=sq&7;
-    if((p&GUN)&&reload[side]===0)genShots(sq,side,ms);
+    if((p&GUN)&&!rlOf(p))genShots(sq,side,ms);
     if(k&P){
       const d=side==='w'?-1:1,r1=r+d;if(r1<0||r1>7)continue;
       const promo=r1===0||r1===7,fwd=r1*8+c;
@@ -1136,18 +1138,21 @@ function genMoves(side,caps){
 
 function make(m){
   const p=board[m.f],side=sideOf(p);
-  const u={m,p,capSq:m.t,capPiece:board[m.t],castle,ep,half,rl:reload[side]};
+  const u={m,p,capSq:m.t,capPiece:board[m.t],castle,ep,half};
+  // перезарядка в кожної фігури своя: з кожним ходом сторони її фігури трохи «перезаряджаються»
+  const scol=col(side);let rld=null;
+  for(let i=0;i<64;i++){const v=board[i];if(rlOf(v)&&(v&BL)===scol){(rld||(rld=[])).push([i,v]);board[i]=v-RL1;}}
+  u.rld=rld;
   if(m.sh){
-    const tc=new Set(m.hits);if(m.ops)for(const o of m.ops){tc.add(o[1]);if(o[0]==='mv'||o[0]==='sw')tc.add(o[2]);}
+    const tc=new Set(m.hits);tc.add(m.f);if(m.ops)for(const o of m.ops){tc.add(o[1]);if(o[0]==='mv'||o[0]==='sw')tc.add(o[2]);}
     u.extra=[...tc].map(q=>[q,board[q]]);
+    board[m.f]=(board[m.f]&~(15*RL1))|(Math.min(15,ITEMS[m.w].rl||0)*RL1);
     if(m.ops){for(const o of m.ops){if(o[0]==='rm')board[o[1]]=0;else if(o[0]==='mv'){board[o[2]]=board[o[1]];board[o[1]]=0;}else if(o[0]==='sw'){const x=board[o[1]];board[o[1]]=board[o[2]];board[o[2]]=x;}else board[o[1]]=(board[o[1]]&~768)|(o[2]<<8);}}
     else for(const q of m.hits)board[q]=0;
     for(const q of tc){if(q===63)castle&=~1;if(q===56)castle&=~2;if(q===7)castle&=~4;if(q===0)castle&=~8;}
-    reload[side]=ITEMS[m.w].rl;
   } else {
     if(m.epc){u.capSq=(m.f&~7)|(m.t&7);u.capPiece=board[u.capSq];board[u.capSq]=0;}
-    board[m.t]=m.pr?(p&~63)|m.pr:m.mg?mergeVal(p,board[m.t],m.gi):p;board[m.f]=0;
-    if(reload[side]>0)reload[side]--;
+    const pm=board[m.f];board[m.t]=m.pr?(pm&~63)|m.pr:m.mg?mergeVal(pm,board[m.t],m.gi):pm;board[m.f]=0;
   }
   if(m.cs==='K'){board[m.t-1]=board[m.t+1];board[m.t+1]=0;}
   else if(m.cs==='Q'){board[m.t+1]=board[m.t-2];board[m.t-2]=0;}
@@ -1170,7 +1175,7 @@ function unmake(){
   if(u.thaw)for(const [q,v] of u.thaw)board[q]=v;
   board[m.f]=u.p;board[m.t]=0;board[u.capSq]=u.capPiece;
   if(u.extra)for(const [q,v] of u.extra)board[q]=v;
-  reload[side]=u.rl;
+  if(u.rld)for(const [q,v] of u.rld)board[q]=v;
   if(m.cs==='K'){board[m.t+1]=board[m.t-1];board[m.t-1]=0;}
   else if(m.cs==='Q'){board[m.t-2]=board[m.t+1];board[m.t+1]=0;}
   if(u.p&K)kingSq[side]=m.f;
@@ -1294,7 +1299,7 @@ function look(k){
 }
 function pieceHTML(p){
   const L=look(p&63);
-  return `<span class="pc ${sideOf(p)}${L.fairy?' fairy':''}${frzOf(p)?' frz':''}">${frzOf(p)?`<span class="zz">💤${frzOf(p)}</span>`:''}${p&GUN?`<span class="gn">${(p>>10)?ITEMS[itemId(p)].ico||'🎯':'🎯'}</span>`:''}<span class="g">${L.main}${VS}</span>${L.b.map(x=>`<span class="bd">${x}${VS}</span>`).join('')}</span>`;
+  return `<span class="pc ${sideOf(p)}${L.fairy?' fairy':''}${frzOf(p)?' frz':''}">${frzOf(p)?`<span class="zz">💤${frzOf(p)}</span>`:''}${rlOf(p)?`<span class="rlb">🔄${rlOf(p)}</span>`:''}${p&GUN?`<span class="gn">${itIdx(p)?ITEMS[itemId(p)].ico||'🎯':'🎯'}</span>`:''}<span class="g">${L.main}${VS}</span>${L.b.map(x=>`<span class="bd">${x}${VS}</span>`).join('')}</span>`;
 }
 const lookText=k=>{const L=look(k);return L.main+VS+L.b.map(x=>x+VS).join('');};
 const NAMES={
@@ -1487,7 +1492,7 @@ function render(){
   const shootSel=shootMode&&armedSel;
   const targets=selected!==null?currentLegal.filter(m=>m.f===selected&&!m.sh&&!shootSel):[];
   const aimSet=new Set(),zone=new Set();
-  if(armedSel){for(const m of currentLegal)if(m.sh&&m.f===selected)m.hits.forEach(x=>aimSet.add(x));if(reload[turn]===0)for(const sh of shotsFor(itemId(board[selected]),selected,turn,boardCell(turn)))sh.path.forEach(x=>zone.add(x));}
+  if(armedSel){for(const m of currentLegal)if(m.sh&&m.f===selected)m.hits.forEach(x=>aimSet.add(x));if(!rlOf(board[selected]))for(const sh of shotsFor(itemId(board[selected]),selected,turn,boardCell(turn)))sh.path.forEach(x=>zone.add(x));}
   const chkSq=inCheck(turn)?kingSq[turn]:-1;
   const last=stack.length?stack[stack.length-1].m:null;
   let h='';
@@ -1508,7 +1513,7 @@ function render(){
   renderCaptured();renderMoves();renderStatus();
   const hasGun=board.some(p=>p&&(p&GUN)&&isHuman(sideOf(p)));
   $('shootBtn').classList.toggle('show',hasGun);$('shootBtn').classList.toggle('on',shootMode);
-  const gsq=selected!==null&&(board[selected]&GUN)?selected:[turn,turn==='w'?'b':'w'].map(sd=>board.findIndex(p=>p&&(p&GUN)&&sideOf(p)===sd&&isHuman(sd))).find(i=>i>=0)??-1,itn=ITEMS[gsq>=0?itemId(board[gsq]):gunItem].name,rl=reload[turn];
+  const gsq=selected!==null&&(board[selected]&GUN)?selected:[turn,turn==='w'?'b':'w'].map(sd=>{const f=c=>board.findIndex(p=>p&&(p&GUN)&&sideOf(p)===sd&&isHuman(sd)&&c(p));const r=f(p=>!rlOf(p));return r>=0?r:f(()=>1);}).find(i=>i>=0)??-1,itn=ITEMS[gsq>=0?itemId(board[gsq]):gunItem].name,rl=gsq>=0&&sideOf(board[gsq])===turn?rlOf(board[gsq]):0;
   $('shootBtn').textContent=isHuman(turn)&&rl>0?`🔄 ${itn}: перезарядка, ще ${plural(rl,'хід','ходи','ходів')}`:shootMode?`🎯 ${itn}: стрільба УВІМКНЕНА (натисни, щоб ходити)`:`🎯 ${itn}: натисни, щоб стріляти`;
   $('undoBtn').disabled=thinking||busyFx||line.length===0;
   $('hintBtn').disabled=!canAct;
@@ -1566,9 +1571,9 @@ function renderStatus(){
   else s='Хід бота';
   if(selected!==null&&board[selected]){
     const k=board[selected]&63;
-    if(board[selected]&GUN)sub=reload[turn]>0?`🔄 ${ITEMS[itemId(board[selected])].name} перезаряджається. Поки можна тільки ходити.`:(()=>{const it=ITEMS[itemId(board[selected])],n=currentLegal.filter(m=>m.sh&&m.f===selected).length;
+    if(board[selected]&GUN)sub=rlOf(board[selected])?`🔄 ${ITEMS[itemId(board[selected])].name} перезаряджається: ще ${plural(rlOf(board[selected]),'хід','ходи','ходів')}. Інші озброєні фігури можуть стріляти!`:(()=>{const it=ITEMS[itemId(board[selected])],n=currentLegal.filter(m=>m.sh&&m.f===selected).length;
       if(!n)return `${it.ico||'🎯'} ${it.name}: зараз нікого в прицілі — підійди ближче до ворога. Світла зона показує, куди дістає.`;
-      return `${it.ico||'🎯'} ${it.name}: тисни на червоний приціл 🎯 — і стріляй! Фігура залишиться на місці. (Королів зброя не бере 🦺)`+(shootMode?'':' Якщо на прицілі можна ще й з’їсти фігуру — спершу буде звичайний хід; увімкни «🎯 Стрільба», щоб завжди стріляти.');})();
+      return `${it.ico||'🎯'} ${it.name}: тисни на червоний приціл 🎯 (або ПРАВОЮ кнопкою миші) — і стріляй! Фігура залишиться на місці. (Королів зброя не бере 🦺)`+(shootMode?'':' Якщо на прицілі можна ще й з’їсти фігуру — спершу буде звичайний хід; увімкни «🎯 Стрільба», щоб завжди стріляти.');})();
     else if(look(k).fairy)sub=`Обрано: ${pname(k)} — ${NAMES[norm(k)][1]}`;
     else if(mergeOn&&!(k&(K|P)))sub='Пунктирні кола — фігури, з якими можна злитися 🔗';
   }
@@ -1700,6 +1705,17 @@ $('board').addEventListener('click',e=>{
   }
   selected=(p&&sideOf(p)===turn&&sq!==selected)?sq:null;
   render();
+});
+// права кнопка миші = постріл у клітинку (обраною фігурою або будь-якою своєю озброєною)
+$('board').addEventListener('contextmenu',e=>{
+  const d=e.target.closest('.sq');if(!d)return;e.preventDefault();
+  if(thinking||busyFx||!isHuman(turn)||(gameOver&&!viewing()))return;
+  const sq=+d.dataset.sq,all=currentLegal.filter(m=>m.sh&&m.hits.includes(sq));
+  const sh=(all.filter(m=>m.f===selected).length?all.filter(m=>m.f===selected):all).sort((a,b)=>b.hits.length-a.hits.length)[0];
+  if(sh){selected=sh.f;gameShot(sh);return;}
+  const armed=board.some(p=>p&&(p&GUN)&&sideOf(p)===turn);
+  $('sub2').textContent=!armed?'🖱 Права кнопка стріляє, але в тебе ще немає озброєних фігур. Злий дві фігури 🔗!'
+    :board.some(p=>p&&(p&GUN)&&sideOf(p)===turn&&!rlOf(p))?'🖱 Сюди жодна твоя зброя не дістає. Наведи праву кнопку на червоний приціл 🎯.':'🔄 Уся твоя зброя перезаряджається — поки тільки ходи.';
 });
 async function gameShot(m){
   busyFx=true;selected=null;render();
@@ -2262,7 +2278,7 @@ function startArcade(it,o){return new Promise(res=>{
   const kind=it.game,G=ARC[kind],v=it.gv||{};arc={kind,res,over:null,timers:[],key:null};
   $('arcModal').className='modal show arc-'+kind;
   $('arcTitle').textContent=v.title||G.title;$('arcSub').textContent=v.sub||G.sub;
-  $('arcStage').innerHTML='';$('arcStage').onclick=null;$('arcPad').innerHTML='';$('arcDone').style.display='none';$('arcStatus').textContent='';
+  $('arcStage').innerHTML='';$('arcStage').onclick=null;$('arcStage').oncontextmenu=null;$('arcPad').innerHTML='';$('arcDone').style.display='none';$('arcStatus').textContent='';
   const api={stage:$('arcStage'),me:pieceHTML(col(o.meSide)|o.meMask),en:pieceHTML(col(o.enSide)|o.enMask),
     status:t=>{if(!arc.over)$('arcStatus').innerHTML=t;},
     pad:b=>{$('arcPad').innerHTML=b.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');},
@@ -2367,7 +2383,7 @@ start(a){
   a.pad([['L','⬅️'],['U','⬆️'],['D','⬇️'],['R','➡️']]);draw();status();
 }};
 
-ARC.blocks={title:'🟩 Кубічна битва',sub:'Кубічний світ! Ходи стрілками/WASD, ⛏ (F) — бий монстрів і копай блоки, 🧱 (E) — став стіну. 3 💎 — меч сильнішає. Переможи боса — ворожу фігуру!',
+ARC.blocks={title:'🟩 Кубічна битва',sub:'Кубічний світ! Ходи стрілками/WASD або лівою кнопкою миші, ⛏ (F) — бий і копай, 🧱 права кнопка миші (або E) — став блок. 3 💎 — меч сильнішає. Переможи боса — ворожу фігуру!',
 start(a){
   const W=11,H=9,T=Array(W*H).fill(0),CR=new Map(),SW=['🗡️','⚔️','🔱','🌟'];
   for(let i=0;i<W*H;i++){const r=Math.random();T[i]=r<.12?1:r<.21?2:r<.28?3:r<.33?4:0;}
@@ -2401,6 +2417,8 @@ start(a){
   a.onKey(k=>{if(k==='F')return act();if(k==='E')return build();if(!D[k])return;face=k;const t=nb(me,face);if(free(t)){me=t;SND.move();}draw();});
   $('arcStage').onclick=e=>{const el=e.target.closest('[data-i]');if(!el||!arc||arc.over)return;const i=+el.dataset.i;
     if(i===me)return build();if(!adj(i,me))return;const k=i-me===-1?'L':i-me===1?'R':i<me?'U':'D';face=k;if(free(i)){me=i;SND.move();draw();}else act();};
+  $('arcStage').oncontextmenu=e=>{e.preventDefault();if(!arc||arc.over)return;const el=e.target.closest('[data-i]');
+    if(el){const i=+el.dataset.i;if(i!==me&&adj(i,me))face=i-me===-1?'L':i-me===1?'R':i<me?'U':'D';}build();};
   a.stage.innerHTML='<div class="mcw" id="mcw"><div class="mc" id="mc"></div></div>';
   a.every(100,()=>{tick++;
     if(tick===120){boss=spawn('boss');msg='⚠️ Прийшов БОС! Він ламає блоки на шляху.';SND.check();}
@@ -2420,7 +2438,7 @@ start(a){
     if(tick>=900){draw();return a.end('draw','🌅 Світанок! Бос утік у печеру. Нічия.');}
     if(tick%2===0)draw();});
   a.pad([['L','⬅️'],['U','⬆️'],['D','⬇️'],['R','➡️'],['F','⛏ Бити'],['E','🧱 Блок']]);
-  msg='Копай блоки ⛏, будуй стіни 🧱, шукай 💎! Тап по собі — поставити блок.';draw();
+  msg='🖱 Ліва кнопка — йти / бити ⛏, права кнопка — поставити блок 🧱. Шукай 💎!';draw();
 }};
 
 ARC.penalty={title:'⚽ Пенальті',sub:'По 5 ударів. Коли б’єш ти — обери кут. Коли ти на воротах — вгадай, куди полетить м’яч, і стрибай туди!',
