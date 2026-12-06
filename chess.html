@@ -1084,9 +1084,9 @@ function toyEffect(it,sq,side,cell){
 const portalShots=(it,sq,side,cell)=>genGroups(ITEMS[it].pg,sq,side,cell).map(x=>x.hits.length?{hits:[x.hits[0]],path:x.path,end:x.hits[0],ops:[['rm',x.hits[0]],['rm',sq]]}:{hits:[],path:x.path,end:-1,ops:[]});
 const shotsFor=(it,sq,side,cell)=>ITEMS[it].pg?portalShots(it,sq,side,cell):ITEMS[it].g?(ITEMS[it].toy?genToy(it,sq,side,cell):genGroups(ITEMS[it].g,sq,side,cell)):ITEMS[it].toy?toyEffect(it,sq,side,cell):itemShots(it,sq,side,cell);
 function genShots(sq,side,ms){
-  const it=itemId(board[sq]);
+  const it=itemId(board[sq]),king=board[sq]&K;
   for(const sh of shotsFor(it,sq,side,boardCell(side)))
-    if(sh.hits.length)ms.push({f:sq,t:sh.hits[0],sh:1,hits:sh.hits,ops:sh.ops,cap:board[sh.hits[0]],w:it,end:sh.end});
+    if(sh.hits.length&&!(king&&sh.ops&&sh.ops.some(o=>o[1]===sq||o[2]===sq||((o[0]==='mv'||o[0]==='sw'||o[0]==='rm')&&(board[o[1]]&K)))))ms.push({f:sq,t:sh.hits[0],sh:1,hits:sh.hits,ops:sh.ops,cap:board[sh.hits[0]],w:it,end:sh.end});
 }
 const BACK=[R,N,B,Q,K,B,N,R];
 function resetBoard(){
@@ -1100,8 +1100,9 @@ function attacked(sq,by){
   const r=sq>>3,c=sq&7,bc=col(by);
   const pr=by==='w'?r+1:r-1;
   if(pr>=0&&pr<8){
-    if(c>0&&(board[pr*8+c-1]&127)===(bc|P))return true;
-    if(c<7&&(board[pr*8+c+1]&127)===(bc|P))return true;
+    const pa=q=>q&&(q&BL)===bc&&(q&P);
+    if(c>0&&pa(board[pr*8+c-1]))return true;
+    if(c<7&&pa(board[pr*8+c+1]))return true;
   }
   for(const [dr,dc] of KN){const rr=r+dr,cc=c+dc;if(inB(rr,cc)){const p=board[rr*8+cc];if(p&&(p&BL)===bc&&(p&N))return true;}}
   for(const [dr,dc] of KG){const rr=r+dr,cc=c+dc;if(inB(rr,cc)){const p=board[rr*8+cc];if(p&&(p&BL)===bc&&(p&(K|W)))return true;}}
@@ -1184,7 +1185,7 @@ function make(m){
   }
   if(m.cs==='K'){board[m.t-1]=board[m.t+1];board[m.t+1]=0;}
   else if(m.cs==='Q'){board[m.t+1]=board[m.t-2];board[m.t-2]=0;}
-  if(p&K){kingSq[side]=m.t;castle&=side==='w'?~3:~12;}
+  if((p&K)&&!m.sh){kingSq[side]=m.t;castle&=side==='w'?~3:~12;}
   if(m.f===63||m.t===63)castle&=~1;
   if(m.f===56||m.t===56)castle&=~2;
   if(m.f===7||m.t===7)castle&=~4;
@@ -1757,7 +1758,7 @@ async function botPortal(m){
   $('bubble').textContent=`🌀 Бот затягнув твою фігуру в ${ITEMS[m.w].name}! Грай за неї — виграєш, і зникне його фігура!`;
   const r=await startPortal(m.w,{meMask:tgP&63,meSide:sideOf(tgP),enMask:shP&63,enSide:sideOf(shP),two:false});
   let m2={...m,bp:1,duel:r==='win'?'lose':r==='lose'?'win':'draw'};
-  if(m2.duel==='win')m2.ops=[['rm',m.t]];else if(m2.duel==='lose')m2.ops=[['rm',m.f]];
+  if(m2.duel==='win')m2.ops=(tgP&K)?[]:[['rm',m.t]];else if(m2.duel==='lose')m2.ops=(shP&K)?[]:[['rm',m.f]];
   const sd=turn;make(m2);const bad=attacked(kingSq[sd],turn);unmake();
   if(bad)m2={...m,bp:1,duel:'draw'};
   if(r==='win')award('spacewin');
@@ -1772,7 +1773,7 @@ async function gameShot(m){
     const result=await startPortal(m.w,{meMask:meP&63,meSide:sideOf(meP),enMask:enP&63,enSide:sideOf(enP),two:mode==='2p'});
     let m2={...m,duel:result};
     if(result==='win')m2.ops=[['rm',m.t]];
-    else if(result==='lose')m2.ops=[['rm',m.f]];
+    else if(result==='lose')m2.ops=(meP&K)?[]:[['rm',m.f]];
     const sd=turn;make(m2);const bad=attacked(kingSq[sd],turn);unmake();
     if(bad)m2={...m,duel:'draw'};
     busyFx=false;doMove(m2,false);return;
@@ -3006,7 +3007,7 @@ function mMake(st,m){
   if(X){
     const side=mside(p),ux=m.ux=[],rec=j=>ux.push([j,st.c[j],X[j]]);
     for(let j=0;j<st.c.length;j++){const xj=X[j];if(xj&&xj.rl&&mside(st.c[j])===side){rec(j);X[j]={...xj,rl:xj.rl-1};}}
-    if(m.sh){if(m.res==='lose'){rec(m.f);st.c[m.f]='';X[m.f]=null;}else{if(m.res!=='draw')for(const j of m.hits){rec(j);st.c[j]='';X[j]=null;}rec(m.f);X[m.f]={...X[m.f],rl:W9[m.w].rl};}}
+    if(m.sh){if(m.res==='lose'&&p.toUpperCase()!=='K'){rec(m.f);st.c[m.f]='';X[m.f]=null;}else{if(m.res!=='draw'&&m.res!=='lose')for(const j of m.hits){rec(j);st.c[j]='';X[j]=null;}rec(m.f);X[m.f]={...X[m.f],rl:W9[m.w].rl};}}
     else{rec(m.f);rec(m.t);
       if(m.mg){const r=mMergeX(p,X[m.f],st.c[m.t],X[m.t],m.gi,m.pid);st.c[m.t]=r.c;X[m.t]=r.x;}
       else{const pt=typeof m.pr==='string'?m.pr:'Q';st.c[m.t]=m.pr?(misW(p)?pt:pt.toLowerCase()):p;X[m.t]=m.pr?null:X[m.f];}
@@ -3352,7 +3353,7 @@ MINI_ORDER.unshift('big9');
 $('big9Btn').onclick=()=>{show('mini');startMini('big9');};
 
 
-window.__chess={botPortal,get legal(){return currentLegal},mBestTimed,mState,mLegal,mRes,mMake,mUnmake,mBest,MATES,MSTARS,starsBest,startMini,get mg(){return mg},lab,labRender,ITEMS,ITEM_ORDER,GRPS,shotsFor,setGun(v){gunItem=v},get reload(){return reload},resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
+window.__chess={get kingSq(){return kingSq},botPortal,get legal(){return currentLegal},mBestTimed,mState,mLegal,mRes,mMake,mUnmake,mBest,MATES,MSTARS,starsBest,startMini,get mg(){return mg},lab,labRender,ITEMS,ITEM_ORDER,GRPS,shotsFor,setGun(v){gunItem=v},get reload(){return reload},resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
 }
 </script>
 </body>
