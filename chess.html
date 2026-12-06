@@ -63,6 +63,12 @@ select{width:100%;background:var(--panel2);color:var(--text)}
 .panel{background:var(--panel);border-radius:14px;padding:16px;width:min(92vw,350px);box-shadow:0 6px 24px rgba(0,0,0,.4)}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .top h2{font-size:19px}
+.tseg button{white-space:nowrap;padding-left:6px;padding-right:6px}
+.clocks{display:none;gap:8px;margin-top:10px}.clocks.show{display:flex}
+.clk{flex:1;background:var(--panel2);border-radius:10px;padding:6px 8px;text-align:center;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;border:2px solid transparent;opacity:.65}
+.clk small{display:block;font-size:11px;font-weight:600;opacity:.8}
+.clk.on{opacity:1;border-color:#3a86ff}.clk.low{color:#ff6b6b}.clk.low.on{border-color:#ff6b6b;animation:clkp 1s infinite}
+@keyframes clkp{50%{background:#5a1f25}}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .chip{background:var(--panel2);border-radius:20px;padding:4px 10px;font-size:13px}
 .chip.gold{background:#5a4a14;color:#ffe48a}
@@ -395,6 +401,14 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
           <button data-v="r">🎲 Навмання</button>
         </div>
       </div>
+      <div class="lbl">⏱ Час на партію (кожному гравцю)</div>
+      <div class="seg tseg" id="timeSeg">
+        <button data-v="0">∞ Без ліміту</button>
+        <button data-v="5">5 хв</button>
+        <button data-v="10">10 хв</button>
+        <button data-v="15">15 хв</button>
+        <button data-v="20">20 хв</button>
+      </div>
       <label class="toggle"><input type="checkbox" id="mergeChk"><span>🔗 <b>Злиття фігур у грі.</b> Постав свою фігуру на іншу свою, і вони з'єднаються в одну: тура + кінь = Канцлер. Бот теж так уміє!</span></label>
       <button class="main big" id="startBtn">▶ Почати гру</button>
       <button class="big" id="resumeBtn">↩ Повернутися до партії</button>
@@ -416,6 +430,7 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
     </div>
     <div class="panel">
       <div class="top"><button id="menuBtn">☰ Меню</button><button id="sndBtn2" title="Звук">🔊</button><h2>♞ Партія</h2></div>
+      <div class="clocks" id="clocks"><div class="clk" id="clkW"></div><div class="clk" id="clkB"></div></div>
       <div class="chips" id="chips"></div>
       <div id="levelBox"><div class="lbl">Складність бота</div>
         <select id="level">
@@ -836,7 +851,162 @@ K|camel|🐫|Верблюдик|верблюдиком|j:L31/v|rm
 K|zebra|🦓|Зебра|зеброю|j:L32|jump
 K|giraffe|🦒|Жирафа|жирафою|j:L41|jump
 K|seal|🦭|Тюлень|тюленем|r:F3/l2|shove
-K|skunk|🦨|Скунс|скунсом|a:-1,0/rad1|rm`;
+K|skunk|🦨|Скунс|скунсом|a:-1,0/rad1|rm
+W|w2_0|🦡|Борсук-копач|предметом «Борсук-копач»|j:1,1;2,1;-1,2
+W|w2_1|🦫|Бобровий зуб|предметом «Бобровий зуб»|r:B3/l2/p/t
+W|w2_2|🦦|Видра-метальниця|предметом «Видра-метальниця»|a:-3,3/rad1/ring
+W|w2_3|🦪|Перлинна рогатка|предметом «Перлинна рогатка»|ch6:B
+W|w2_4|🪳|Тарган-спринтер|предметом «Тарган-спринтер»|b:BD/rad2
+W|w2_5|🧄|Часниковий газ|предметом «Часниковий газ»|dm3
+W|w2_6|🧅|Цибулева сльоза|предметом «Цибулева сльоза»|cone5
+W|w2_7|🥕|Морквяний дротик|предметом «Морквяний дротик»|j:3,0;0,1;-2,1
+W|w2_8|🌽|Кукурудзяний кулемет|предметом «Кукурудзяний кулемет»|r:S/l6/p
+W|w2_9|🍆|Баклажанова булава|предметом «Баклажанова булава»|a:-2,0/rad1/ring
+W|w2_10|🥥|Кокосова гармата|предметом «Кокосова гармата»|ch2:O
+W|w2_11|🍍|Ананасова граната|предметом «Ананасова граната»|b:BS/rad2
+W|w2_12|🍋|Лимонний бризкач|предметом «Лимонний бризкач»|dm4/ring
+W|w2_13|🍉|Кавунова катапульта|предметом «Кавунова катапульта»|cone4
+W|w2_14|🥨|Крендель-бумеранг|предметом «Крендель-бумеранг»|j:3,0;2,3;-1,2
+W|w2_15|🥖|Багет-шпага|предметом «Багет-шпага»|r:BD/l3/p/t
+W|w2_16|🍪|Печиво-сюрикен|предметом «Печиво-сюрикен»|a:-2,0/rad2
+W|w2_17|🎂|Тортомет|предметом «Тортомет»|ch5:FB
+W|w2_18|🧁|Кексова бомба|предметом «Кексова бомба»|b:A/rad2
+W|w2_19|🥤|Газований струмінь|предметом «Газований струмінь»|j:1,1;2,1;-1,0
+W|w2_20|🧃|Сокова бризкалка|предметом «Сокова бризкалка»|r:S/l3/p/t
+W|w2_21|🥄|Ложка-катапульта|предметом «Ложка-катапульта»|a:2,1/rad2/ring
+W|w2_22|🫖|Чайник-окріп|предметом «Чайник-окріп»|ch3:FS
+W|w2_23|🧂|Сольовий заряд|предметом «Сольовий заряд»|b:O/rad1
+W|w2_24|🌩️|Удар грому|предметом «Удар грому»|j:3,2;2,3;0,1/v
+W|w2_25|🌑|Чорна діра|предметом «Чорна діра»|r:B3/l6/v
+W|w2_26|🌜|Місячний серп|предметом «Місячний серп»|a:1,1/rad2
+W|w2_27|🔆|Сліпучий спалах|предметом «Сліпучий спалах»|ch6:FD
+W|w2_28|🌈|Райдужний промінь|предметом «Райдужний промінь»|b:D/rad1
+W|w2_29|💥|Вибуховий заряд|предметом «Вибуховий заряд»|j:2,1;3,1;1,3/v
+W|w2_30|⚡|Блискавичний розряд|предметом «Блискавичний розряд»|r:S/l6/p/t
+W|w2_31|🧨|Петарда|предметом «Петарда»|a:-2,3/rad1
+W|w2_32|🛻|Пікап|предметом «Пікап»|ch3:BD
+W|w2_33|🚑|Швидка-сирена|предметом «Швидка-сирена»|b:FS/rad1
+W|w2_34|🚧|Шлагбаум|предметом «Шлагбаум»|j:2,0;2,1;1,3
+W|w2_35|🪫|Розряджена батарея|предметом «Розряджена батарея»|r:BD/p/v
+W|w2_36|🔌|Електровилка|предметом «Електровилка»|a:0,2/rad2/ring
+W|w2_37|💿|Диск-сюрикен|предметом «Диск-сюрикен»|ch2:B
+W|w2_38|📀|Золотий диск|предметом «Золотий диск»|b:FS/rad2
+W|w2_39|📎|Скріпка-рогатка|предметом «Скріпка-рогатка»|j:3,0;3,1;0,3/v
+W|w2_40|✂️|Ножиці|предметом «Ножиці»|r:B/l3/p/v
+W|w2_41|📌|Кнопка-пастка|предметом «Кнопка-пастка»|a:3,0/rad2
+W|w2_42|🖊️|Ручка-дротик|предметом «Ручка-дротик»|ch4:F3
+W|w2_43|✏️|Олівцевий спис|предметом «Олівцевий спис»|b:B3/rad1
+W|w2_44|🖍️|Воскова крейда|предметом «Воскова крейда»|j:1,0;1,2;3,3
+W|w2_45|📏|Лінійка-шабля|предметом «Лінійка-шабля»|r:FD/l4/p/t
+W|w2_46|📐|Косинець|предметом «Косинець»|a:-1,3/rad2
+W|w2_47|🗜️|Лещата|предметом «Лещата»|ch3:F3
+W|w2_48|🔗|Ланцюжок|предметом «Ланцюжок»|b:FD/rad2
+W|w2_49|🛢️|Бочка|предметом «Бочка»|j:0,2;-1,2/v
+W|w2_50|🧯|Вогнегасник|предметом «Вогнегасник»|r:F/l4/p/t
+W|w2_51|🪒|Бритва|предметом «Бритва»|a:1,3/rad1
+W|w2_52|🪥|Зубна щітка|предметом «Зубна щітка»|ch3:FB
+W|w2_53|🔑|Ключ-кидок|предметом «Ключ-кидок»|b:S/rad2
+W|w2_54|🔒|Замок-кайдани|предметом «Замок-кайдани»|j:1,0;2,0;2,3
+W|w2_55|🏹|Лук|предметом «Лук»|r:FB/l3/p/t
+W|w2_56|🔱|Тризуб|предметом «Тризуб»|a:3,3/rad2/ring
+W|w2_57|🪖|Каска-таран|предметом «Каска-таран»|ch3:A
+W|w2_58|🔔|Дзвін|предметом «Дзвін»|j:2,0;3,0;2,3/v
+W|w2_59|📢|Мегафон|предметом «Мегафон»|r:O/l2/p/t
+W|w2_60|🎤|Мікрофон-крик|предметом «Мікрофон-крик»|a:0,3/rad1
+W|w2_61|🎧|Навушники-бас|предметом «Навушники-бас»|ch6:FB
+W|w2_62|📷|Фотоспалах|предметом «Фотоспалах»|j:2,0;2,2;2,3
+W|w2_63|🎥|Кінокамера|предметом «Кінокамера»|r:FD/l5/t
+W|w2_64|📺|Телевізор-шум|предметом «Телевізор-шум»|a:0,3/rad2
+W|w2_65|☎️|Телефон-дзвінок|предметом «Телефон-дзвінок»|ch6:BD
+W|w2_66|⏰|Будильник|предметом «Будильник»|j:2,2;3,2;-2,0/v
+W|w2_67|⌛|Пісочний годинник|предметом «Пісочний годинник»|r:BS/p
+W|w2_68|🔬|Мікроскоп|предметом «Мікроскоп»|a:-1,2/rad2/ring
+W|w2_69|⚗️|Колба|предметом «Колба»|ch3:N
+W|w2_70|💊|Пігулка|предметом «Пігулка»|j:2,0;2,1;0,3/v
+W|w2_71|🩹|Пластир|предметом «Пластир»|r:FB/l5/t
+W|w2_72|🦴|Кістка|предметом «Кістка»|a:-3,0/rad2
+W|w2_73|🦷|Зуб|предметом «Зуб»|ch4:D
+W|w2_74|🥾|Черевик|предметом «Черевик»|j:2,0;2,1;3,2
+W|w2_75|👠|Шпилька|предметом «Шпилька»|r:FD/l2/p/v
+W|w2_76|🧢|Кепка-бумеранг|предметом «Кепка-бумеранг»|a:3,3/rad2
+W|w2_77|👑|Корона|предметом «Корона»|ch5:O
+W|w2_78|💍|Перстень|предметом «Перстень»|j:3,0;1,2;2,3
+W|w2_79|💎|Діамант|предметом «Діамант»|r:BS/l6/p/t
+W|w2_80|💰|Мішок грошей|предметом «Мішок грошей»|a:0,2/rad1/ring
+W|w2_81|🪆|Матрьошка|предметом «Матрьошка»|ch5:S
+W|w2_82|♟️|Пішак-снаряд|предметом «Пішак-снаряд»|j:2,1;1,2;-1,0/v
+W|w2_83|🏒|Хокейна ключка|предметом «Хокейна ключка»|r:BS/l1/t
+W|w2_84|🥍|Лакрос|предметом «Лакрос»|a:-3,1/rad2/ring
+W|w2_85|🥊|Боксерська рукавичка|предметом «Боксерська рукавичка»|ch3:B3
+W|w2_86|🥋|Кімоно|предметом «Кімоно»|j:3,1;0,2;-2,1
+W|w2_87|⛳|Гольф|предметом «Гольф»|r:D/l4/p/t
+W|w2_88|⛸️|Ковзан|предметом «Ковзан»|a:-2,1/rad1
+W|w2_89|🎿|Лижі|предметом «Лижі»|ch4:B3
+W|w2_90|🥌|Керлінг|предметом «Керлінг»|j:0,1;-2,0;3,3
+W|w2_91|🤿|Маска|предметом «Маска»|r:BS/l4/v
+W|w2_92|🎪|Цирк|предметом «Цирк»|a:0,1/rad1
+W|w2_93|🎭|Маски|предметом «Маски»|ch3:BS
+W|w2_94|🖌️|Пензель|предметом «Пензель»|j:1,0;1,2;2,3/v
+W|w2_95|🪡|Голка|предметом «Голка»|r:O/l2/t
+W|w2_96|👓|Окуляри-лазер|предметом «Окуляри-лазер»|a:2,1/rad1
+W|w2_97|🕶️|Темні окуляри|предметом «Темні окуляри»|ch6:O
+W|w2_98|🧤|Рукавиці|предметом «Рукавиці»|j:2,0;1,1;3,3/v
+W|w2_99|🧣|Шарф|предметом «Шарф»|r:F/l4
+K|k2_0|🎒|Рюкзак|предметом «Рюкзак»|r:N/l3/p/t|jump
+K|k2_1|💼|Портфель|предметом «Портфель»|r:N/l3/p/t|recoil
+K|k2_2|🌂|Парасолька|предметом «Парасолька»|r:N/l3/p/t|splash
+K|k2_3|☂️|Парасоля|предметом «Парасоля»|r:N/l3/p/t|shove
+K|k2_4|🧳|Валіза|предметом «Валіза»|j:2,0;1,1;3,2|jump
+K|k2_5|🗿|Кам’яна голова|предметом «Кам’яна голова»|j:2,0;1,1;3,2|recoil
+K|k2_6|🪬|Хамса|предметом «Хамса»|j:2,0;1,1;3,2|splash
+K|k2_7|📿|Намисто|предметом «Намисто»|j:2,0;1,1;3,2|shove
+K|k2_8|🪔|Лампа|предметом «Лампа»|ch2:FS|jump
+K|k2_9|🏮|Ліхтарик|предметом «Ліхтарик»|ch2:FS|recoil
+K|k2_10|🎐|Дзвоник вітру|предметом «Дзвоник вітру»|ch2:FS|splash
+K|k2_11|🎗️|Стрічка|предметом «Стрічка»|ch2:FS|shove
+K|k2_12|🎟️|Квиток|предметом «Квиток»|a:0,2/rad1|jump
+K|k2_13|🏆|Кубок|предметом «Кубок»|a:0,2/rad1|recoil
+K|k2_14|🧧|Конверт|предметом «Конверт»|a:0,2/rad1|splash
+K|k2_15|✉️|Лист|предметом «Лист»|a:0,2/rad1|shove
+K|k2_16|📚|Книжки|предметом «Книжки»|b:FS/rad2|jump
+K|k2_17|📓|Зошит|предметом «Зошит»|b:FS/rad2|recoil
+K|k2_18|📰|Газета|предметом «Газета»|b:FS/rad2|splash
+K|k2_19|🗞️|Згорнута газета|предметом «Згорнута газета»|b:FS/rad2|shove
+K|k2_20|🏷️|Ярлик|предметом «Ярлик»|dm4/ring|jump
+K|k2_21|🔖|Закладка|предметом «Закладка»|dm4/ring|recoil
+K|k2_22|💌|Валентинка|предметом «Валентинка»|dm4/ring|splash
+K|k2_23|🪧|Табличка|предметом «Табличка»|dm4/ring|shove
+K|k2_24|🪜|Драбина|предметом «Драбина»|cone4|jump
+K|k2_25|🛞|Колесо|предметом «Колесо»|cone4|recoil
+K|k2_26|🦯|Ціпок|предметом «Ціпок»|cone4|splash
+K|k2_27|🦽|Візок|предметом «Візок»|cone4|shove
+K|k2_28|🛒|Візок з магазину|предметом «Візок з магазину»|r:B|jump
+K|k2_29|🚿|Душ|предметом «Душ»|r:F/l3/v|recoil
+K|k2_30|🛁|Ванна|предметом «Ванна»|r:F/l3/v|splash
+K|k2_31|🚽|Унітаз-гейзер|предметом «Унітаз-гейзер»|r:F/l3/v|shove
+K|k2_32|🪠|Вантуз|предметом «Вантуз»|j:1,1;1,3;0,1|jump
+K|k2_33|🪑|Стілець|предметом «Стілець»|j:1,1;1,3;0,1|recoil
+K|k2_34|🛋️|Диван|предметом «Диван»|j:1,1;1,3;0,1|splash
+K|k2_35|🛏️|Ліжко|предметом «Ліжко»|j:1,1;1,3;0,1|shove
+K|k2_36|🚪|Двері|предметом «Двері»|ch6:BS|jump
+K|k2_37|🪟|Вікно|предметом «Вікно»|ch6:BS|recoil
+K|k2_38|🧻|Туалетний папір|предметом «Туалетний папір»|ch6:BS|splash
+K|k2_39|🧷|Шпилька-безпечна|предметом «Шпилька-безпечна»|ch6:BS|shove
+K|k2_40|🪮|Гребінець|предметом «Гребінець»|a:3,3/rad1/ring|jump
+K|k2_41|🫙|Банка|предметом «Банка»|a:3,3/rad1/ring|recoil
+K|k2_42|🍶|Глечик|предметом «Глечик»|a:3,3/rad1/ring|splash
+K|k2_43|🫕|Фондю|предметом «Фондю»|a:3,3/rad1/ring|shove
+K|k2_44|🍲|Каструля|предметом «Каструля»|b:B3/rad1|jump
+K|k2_45|🥘|Пательня-паела|предметом «Пательня-паела»|b:B3/rad1|recoil
+K|k2_46|🍱|Ланчбокс|предметом «Ланчбокс»|b:B3/rad1|splash
+K|k2_47|🦃|Індик|предметом «Індик»|b:B3/rad1|shove
+K|k2_48|🐑|Вівця|предметом «Вівця»|r:FB/l1/p|jump
+K|k2_49|🦙|Лама-плювака|предметом «Лама-плювака»|r:B|recoil
+K|k2_50|🐅|Тигр|предметом «Тигр»|r:B|splash
+K|k2_51|🐆|Леопард|предметом «Леопард»|r:B|shove
+K|k2_52|🦧|Орангутан|предметом «Орангутан»|j:3,2;-1,1;-2,1|jump
+K|k2_53|🐒|Мавпочка|предметом «Мавпочка»|j:3,2;-1,1;-2,1|recoil
+K|k2_54|🐻‍❄️|Білий ведмідь|предметом «Білий ведмідь»|j:3,2;-1,1;-2,1|splash`;
 function parseSpec(x){const g={};for(const t of x.split('/')){let m;
   if(m=t.match(/^r:(\w+)$/))g.r=m[1];else if(m=t.match(/^l(\d+)$/))g.l=+m[1];else if(t==='p')g.p=1;else if(t==='t')g.t=1;else if(t==='v')g.v=1;else if(t==='ring')g.ring=1;
   else if(m=t.match(/^j:(.+)$/))g.j=m[1].includes(',')?m[1].split(';').map(y=>y.split(',').map(Number)):m[1];
@@ -887,7 +1057,7 @@ const PORTALS2=[
  ['pengA','🔤','Animals in English','quiz',{gen:'engA',bot:.45,sub:'Яка це тваринка англійською? 30 секунд наперегони з ворогом.'}],
  ['pchess','📜','Шахова вікторина','quiz',{gen:'chess',bot:.4,sub:'Питання про шахові фігури. 30 секунд наперегони з ворогом.'}],
  ['pstroop','🎨','Кольори-обманки','quiz',{gen:'stroop',bot:.45,sub:'Слово «СИНІЙ» написане червоним? Обирай КОЛІР літер, а не слово! 30 секунд.'}],
- ['pcount','🧮','Порахуй!','quiz',{gen:'count',bot:.35,sub:'Порахуй потрібні фрукти в купці. 30 секунд наперегони з ворогом.'}],
+ ['pcount','🔢','Порахуй!','quiz',{gen:'count',bot:.35,sub:'Порахуй потрібні фрукти в купці. 30 секунд наперегони з ворогом.'}],
  ['pwest','🐎','Дикий Захід','reaction',{wait:'🤠 Чекай…',go:'💥 ВОГОНЬ!',btn:'🔫 Постріл',bot:[260,420],sub:'Ковбойська дуель на швидкість: стріляй, щойно побачиш «ВОГОНЬ!». Раніше — фальстарт. До двох перемог.'}],
  ['pstart','🏁','Старт перегонів','reaction',{wait:'🔴 🔴 🔴',go:'🟢 🟢 🟢 ЖМИ!',btn:'🚀 Газ!',bot:[230,380],sub:'Світлофор на старті: тисни, щойно спалахне зелене. Раніше — фальстарт. До двох перемог.'}],
  ['pfruit','🧺','Збери фрукти','catch',{basket:'🧺',good:['🍎','🍐','🍊','🍓'],bad:['🪨'],badP:.25,goal:12,speed:330,what:'Фруктів',winTxt:'Повний кошик!',loseTxt:'Каміння розбило кошик!',sub:'Лови фрукти кошиком ⬅️ ➡️, ухиляйся від каміння 🪨. Збери 12.'}],
@@ -929,7 +1099,51 @@ const PORTALS2=[
  ['phorse','🏇','Скачки','race',{mode:'horse',goal:30,bot:.35,sub:'Скачки: тисни «Гоп!» лише тоді, коли горить 🟢. Помилився — кінь спіткнувся.'}],
  ['pwhack','🕳️','Бий кротів','whack',{goal:12,sub:'Кроти 🐹 визирають з нірок — бий їх! Кроликів 🐰 не чіпай. 12 кротів за 25 секунд.'}],
  ['psort','🔟','Цифри по порядку','sort',{time:20,sub:'Натискай числа від 1 до 12 по порядку. Встигни за 20 секунд!'}],
- ['pblocks','🟩','Кубічна битва','blocks',{sub:'Кубічний світ-пісочниця! Копай блоки, будуй стіни, шукай кристали 💎 для сильнішого меча, відбивайся від зомбі й павуків — і переможи боса, ворожу фігуру. Протримайся до світанку!'}]
+ ['pblocks','🟩','Кубічна битва','blocks',{sub:'Кубічний світ-пісочниця! Копай блоки, будуй стіни, шукай кристали 💎 для сильнішого меча, відбивайся від зомбі й павуків — і переможи боса, ворожу фігуру. Протримайся до світанку!'}],
+ ['pmemS','🏟️','Спортивні пари','memory',{set:['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱'],pairs:7,cols:4,sub:'«Пам’ять» зі спортивними м’ячами: 7 пар. Знайшов пару — ходиш ще. Хто більше пар — той і переміг.'}],
+ ['pmemO','🏝️','Пари з острова','memory',{set:['🐚','🦀','🐠','🌴','🥥','🐬','🦜','🏖️'],pairs:6,cols:4,time:35,sub:'Острівна «Пам’ять» на швидкість: 6 пар, і лише 35 секунд!'}],
+ ['pmemX','🗼','Пари-американські гірки','memory',{set:['🎢','🎡','🎠','🍿','🎈','🍭','🎟️','🧸'],pairs:8,cols:4,bomb:1,sub:'Велика «Пам’ять» з парку розваг: 8 пар і захована 💣 — хто її відкриє, втрачає пару.'}],
+ ['psimA','⛲','Колесо звуків','simon',{btns:['🐶','🐱','🐮','🐸','🦆'],goal:7,sub:'Повтори послідовність звірят, яку показує колесо. Дійди до 7 кроків — і ти переміг!'}],
+ ['psimL','🌌','Зоряна послідовність','simon',{btns:['⭐','🌙','☀️','🪐','☄️','🌍'],goal:6,reverse:1,sub:'Космічний «Саймон» задом наперед: повтори зірки в ЗВОРОТНОМУ порядку. 6 кроків — перемога.'}],
+ ['prpsE','⛺','Вогонь-вода-трава','rps',{opts:['🔥','💧','🌿'],beats:[[2],[0],[1]],need:4,sub:'Стихії: вогонь палить траву, вода гасить вогонь, трава п’є воду. Хто перший виграє 4 раунди?'}],
+ ['prpsT','🏯','Самурайська дуель','rps',{opts:['🗡️','🛡️','🏹','🐎'],beats:[[2,3],[0],[1,3],[1]],need:3,pattern:1,sub:'Меч, щит, лук і кінь — у кожного свої перемоги. Суперник хитрий і має улюблені ходи!'}],
+ ['pplusH','🏫','Математичний урок','quiz',{gen:'plus',bot:.62,sub:'Додавання на швидкість проти відмінника класу — він рахує дуже швидко!'}],
+ ['ptimesH','🏦','Банкір-множник','quiz',{gen:'times',bot:.55,sub:'Таблиця множення проти банкіра, який рахує гроші швидше за калькулятор.'}],
+ ['pengH','🗽','Нью-Йоркські слова','quiz',{gen:'eng',bot:.58,sub:'Англійські слова проти жителя Нью-Йорка. Встигни раніше!'}],
+ ['pcountH','🏪','Порахуй у магазині','quiz',{gen:'count',bot:.5,sub:'Скільки товарів на полиці? Рахуй швидше за касира!'}],
+ ['psam','⛩️','Самурайська реакція','reaction',{wait:'🍃 Тиша…',go:'⚔️ УДАР!',btn:'🗡️ Удар',bot:[210,330],sub:'Два самураї чекають сигналу. Хто вдарить першим після «УДАР!» — той переміг. Рано — програв!'}],
+ ['pgoal','🛟','Рятувальник','reaction',{wait:'🌊 Хвилі…',go:'🆘 РЯТУЙ!',btn:'🛟 Кинути коло',bot:[300,480],sub:'Чекай на крик «РЯТУЙ!» і кидай коло першим. Не кидай завчасно!'}],
+ ['pcatchC','🏔️','Сніжні кристали','catch',{basket:'🧺',good:['💎','❄️'],bad:['🪨','🧊'],badP:.35,goal:14,speed:280,what:'Кристалів',winTxt:'Скарби гір твої!',loseTxt:'Лавина каміння!',sub:'Лови кристали, що падають з гір, але ухиляйся від каміння й криги.'}],
+ ['pcatchS','🌅','Ранкові сонечка','catch',{basket:'🫙',good:['☀️','🌤️'],bad:['🌧️'],badP:.25,goal:10,speed:240,what:'Сонечок',winTxt:'Банка сонця повна!',loseTxt:'Дощ усе залив!',sub:'Ловимо сонечка в банку — дуже швидко! Дощові хмари не чіпай.'}],
+ ['pcatchG','🌁','Ігрові монетки','catch',{basket:'🎮',good:['🪙','⭐','🍄'],bad:['👾','💣'],badP:.4,goal:16,speed:300,what:'Бонусів',winTxt:'Новий рекорд!',loseTxt:'Гейм овер!',sub:'Лови бонуси, але монстрів і бомб тут багато — майже половина!'}],
+ ['ppopP','🌉','Піньята','pop',{good:['🍬','🍭'],bad:['🪨'],goal:14,esc:4,speed:300,rate:.7,sub:'Цукерки сиплються з піньяти — лопай їх, але каміння не чіпай! Пропустиш 4 — програв.'}],
+ ['ppopD','⛰️','Диско-кулі','pop',{good:['🪩'],goal:18,esc:5,speed:250,rate:.8,sub:'Диско-кулі з’являються дуже швидко — встигни лопнути 18!'}],
+ ['ptt4','🗺️','Мапа скарбів','ttt',{n:4,k:3,sub:'Хрестики-нулики 4×4: треба лише 3 в ряд, але поле більше — суперник теж хитрує.'}],
+ ['pc5','🛤️','Вагончики','ttt',{n:7,rows:6,k:4,grav:1,sub:'Великі «Падаючі фішки» 7×6: склади 4 вагончики в ряд раніше за суперника.'}],
+ ['pmis4','🎑','Джокер-навпаки','ttt',{n:4,k:3,misere:1,sub:'Навпаки на полі 4×4: хто першим складе 3 в ряд — той ПРОГРАВ!'}],
+ ['psnakeL','🌆','Міська змійка','snake',{goal:12,speed:250,sub:'Довга змійка в місті: з’їж 12 яблук і не вріжся в себе.'}],
+ ['psnakeX','🏜️','Пустельна змійка','snake',{goal:8,speed:200,rocks:12,sub:'Швидка змійка серед 12 каменів пустелі. Обережно!'}],
+ ['prunS','🏄','Серфінг','runner',{mode:'jump',hero:'🏄',obs:['🦈','🪸','🌊'],speed:200,air:4,time:20,sub:'Стрибай через акул і рифи на хвилях 20 секунд.'}],
+ ['prunC','🧗','Скелелаз','runner',{mode:'jump',hero:'🧗',obs:['🪨','🦅','🌵'],speed:180,air:3,time:18,sub:'Скелелаз біжить по уступах — перестрибуй каміння й орлів.'}],
+ ['pflapB','🎏','Повітряна кулька','runner',{mode:'flap',hero:'🎈',speed:260,time:25,sub:'Кулька летить між трубами — тисни, щоб піднятися. Протримайся 25 секунд.'}],
+ ['pflapR','💫','Ракета в поясі астероїдів','runner',{mode:'flap',hero:'🚀',speed:190,time:18,sub:'Швидкий політ ракети між перешкодами — 18 секунд виживання.'}],
+ ['proadF','🏭','Перехрестя біля фабрики','frogger',{cars:4,slow:1,speed:360,lives:3,time:45,sub:'Чотири смуги вантажівок біля фабрики. Перейди дорогу, маючи 3 життя.'}],
+ ['proadS','🏥','Дорога до лікарні','frogger',{cars:2,slow:3,speed:300,lives:1,time:35,sub:'Лише одне життя і швидкі машини — дістанься до лікарні без жодної помилки!'}],
+ ['plights4','🏠','Вимкни світло в домі','lights',{n:4,presses:6,time:75,sub:'Поле 4×4: вимкни всі лампи. Кожне натискання перемикає й сусідів.'}],
+ ['plights5','🏙️','Хмарочос','lights',{n:5,presses:7,time:90,sub:'Великий хмарочос 5×5 — вимкни всі вікна за 90 секунд.'}],
+ ['pnim4','🍯','Кошик ягід','nim',{n:30,max:5,lastLoses:1,e:'🫐',sub:'30 ягід, бери від 1 до 5. Хто візьме останню — той програв.'}],
+ ['pnim5','🏕️','Дрова для багаття','nim',{n:17,max:2,lastLoses:0,e:'🪵',sub:'17 полін, бери 1 або 2. Хто візьме останнє поліно — той переміг.'}],
+ ['poddH','🔭','Кришталеве зайве','odd',{goal:9,time:35,sub:'Знайди зайву картинку 9 разів за 35 секунд — щоразу важче!'}],
+ ['poddX','🏛️','Музейний пошук','odd',{goal:5,time:20,sub:'Тільки 20 секунд, щоб знайти 5 зайвих експонатів.'}],
+ ['ptugH','🐃','Перетягування з горилою','tug',{bot:.92,sub:'Перетягування каната з дуже сильною горилою — клацай якомога швидше!'}],
+ ['ptugE','🧵','Канат на майданчику','tug',{bot:.65,sub:'Легке перетягування каната на дитячому майданчику — розім’ятися.'}],
+ ['praceM','🚣','Байдарки','race',{goal:50,bot:.6,sub:'Довга гонка на байдарках — 50 гребків до фінішу. Не втомися!'}],
+ ['praceH','🏞️','Скачки в парку','race',{mode:'horse',goal:40,bot:.45,sub:'Довші скачки по парку — 40 стрибків до фінішу.'}],
+ ['pwhackF','🏗️','Бий кротів на будові','whack',{goal:18,sub:'На будмайданчику кроти швидші — влуч 18 разів.'}],
+ ['psortF','🤹','Жонглер цифр','sort',{time:14,sub:'Натискай цифри по порядку — лише 14 секунд!'}],
+ ['pslideF','📦','Пазл-замок','slide',{time:60,sub:'Склади п’ятнашки замку за 60 секунд — швидше, ніж зазвичай.'}],
+ ['phlL','🌇','Захід удачі','cards',{goal:7,sub:'Більше-менше: вгадай 7 карт поспіль. Одна помилка — і починай знову!'}],
+ ['phlS','🌄','Швидка удача','cards',{goal:3,sub:'Коротка гра «Більше-менше»: лише 3 вгадані карти — але суперник теж грає.'}]
 ];
 
 function initItems3(){
@@ -955,7 +1169,8 @@ for(const [id,em,name,inst,pg,game,desc] of [
   ITEMS[id]={toy:1,portal:1,em,ico:em,name,inst,rl:2,pg:parseSpec(pg),game,desc,snd:'portal'};
 {const used=new Set(['r:O','r:D','r:F3','r:A','r:N/l1']),pool=[];
   for(const D of ['F','B','S','FD','BD','F3','B3','FS','BS','FB','O','D','A','N'])for(const l of [0,1,2,3,4]){const x='r:'+D+(l?'/l'+l:'');if(!used.has(x))pool.push(x);}
-  PORTALS2.forEach(([id,em,nm,game,gv],k)=>{const pg=parseSpec(pool[k]);ITEMS[id]={toy:1,portal:1,em,ico:em,name:'Портал «'+nm+'»',inst:'порталом «'+nm+'»',rl:2,pg,game,gv:{...gv,title:em+' '+nm},desc:descTarget(pg)+'. '+gv.sub,snd:'portal'};});}
+  const PGMAP={"prpsP":"r:F/t","pstart":"r:F/l4/t","pballoon":"r:F/l5","pmemS":"r:F/l5/t","pmemO":"r:B/t","pmemX":"r:B/l2/t","psimA":"r:B/l3/t","psimL":"r:S/v","prpsE":"r:S/t","prpsT":"r:S/l1/v","pplusH":"r:S/l2/v","ptimesH":"r:S/l2/t","pengH":"r:S/l3/v","pcountH":"r:S/l3/t","psam":"r:S/l4/v","pgoal":"r:S/l4/t","pcatchC":"r:S/l5","pcatchS":"r:S/l5/v","pcatchG":"r:S/l5/t","ppopP":"r:FD/v","ppopD":"r:FD/t","ptt4":"r:FD/l1/v","pc5":"r:FD/l2/v","pmis4":"r:FD/l2/t","psnakeL":"r:FD/l3/v","psnakeX":"r:FD/l3/t","prunS":"r:FD/l4/t","prunC":"r:BD/v","pflapB":"r:BD/t","pflapR":"r:BD/l1/v","proadF":"r:BD/l2/v","proadS":"r:BD/l2/t","plights4":"r:BD/l3/v","plights5":"r:BD/l3/t","pnim4":"r:BD/l4/t","pnim5":"r:BD/l5","poddH":"r:BD/l5/v","poddX":"r:BD/l5/t","ptugH":"r:F3/v","ptugE":"r:F3/t","praceM":"r:F3/l1/v","praceH":"r:F3/l2/v","pwhackF":"r:F3/l2/t","psortF":"r:F3/l3/v","pslideF":"r:F3/l3/t","phlL":"r:F3/l4/v","phlS":"r:F3/l4/t"};
+  PORTALS2.forEach(([id,em,nm,game,gv],k)=>{const pg=parseSpec(PGMAP[id]||pool[k]);ITEMS[id]={toy:1,portal:1,em,ico:em,name:'Портал «'+nm+'»',inst:'порталом «'+nm+'»',rl:2,pg,game,gv:{...gv,title:em+' '+nm},desc:descTarget(pg)+'. '+gv.sub,snd:'portal'};});}
 // автоматична перезарядка: що більше може зачепити — то довше
 for(const [id,it] of Object.entries(ITEMS))if(it.auto){
   const gr=genGroups(it.g,27,'w',q=>1),mx=Math.max(1,...gr.map(x=>x.hits.length));
@@ -1264,8 +1479,8 @@ function qs(alpha,beta,depth){
 function negamax(depth,alpha,beta,ply){
   tick();if(stopSearch)return 0;
   const me=turn,chk=inCheck(me);
-  if(chk)depth++;
-  if(depth<=0)return qs(alpha,beta,6);
+  if(chk&&ply<12)depth++; // обмеження: інакше вічний шах заганяв пошук у нескінченність
+  if(depth<=0||ply>=48)return qs(alpha,beta,6);
   if(half>=100)return 0;
   const ms=genMoves(me,false);orderMoves(ms);
   let n=0;
@@ -1353,7 +1568,7 @@ const $=id=>document.getElementById(id);
 const FILES='abcdefgh';
 const sqName=s=>FILES[s&7]+(8-(s>>3));
 const posKey=()=>board.join(',')+turn+castle+ep+'r'+reload.w+reload.b;
-let S={mode:'bot',level:1,color:'w',merge:true,sound:true};
+let S={mode:'bot',level:1,color:'w',merge:true,sound:true,time:0};
 let disc=new Set();
 try{Object.assign(S,JSON.parse(localStorage.getItem('chessS')||'{}'));if(S.mergeV!==2){S.merge=true;S.mergeV=2;}disc=new Set(JSON.parse(localStorage.getItem('chessDisc')||'[]'));}catch(e){}
 let got=new Set();try{got=new Set(JSON.parse(localStorage.getItem('chessAch')||'[]'));}catch(e){}
@@ -1824,6 +2039,7 @@ function newGame(){
   shootMode=false;
   flipped=player==='b';gameOver=false;selected=null;hintMove=null;
   sanList=[];line=[];posKeys=[posKey()];started=true;
+  clockReset();
   say('start');show('game');render();
   if(mode==='bot'&&turn!==player)botMove();
 }
@@ -1838,7 +2054,9 @@ $('undoBtn').onclick=()=>{
   if(viewing())truncate();
   if(!stack.length)return;
   do{unmake();line.pop();sanList.pop();posKeys.pop();}while(mode==='bot'&&stack.length&&turn!==player);
-  gameOver=false;selected=null;hintMove=null;$('endModal').classList.remove('show');say('undo');render();
+  gameOver=false;selected=null;hintMove=null;$('endModal').classList.remove('show');
+  if(clk.on)for(const c of 'wb')if(clk[c]<=0)clk[c]=15000;
+  say('undo');render();
   if(mode==='bot'&&turn!==player)botMove();
 };
 $('hintBtn').onclick=()=>{
@@ -1869,6 +2087,35 @@ document.addEventListener('keydown',e=>{
 });
 
 // ===================== ЕКРАНИ / МЕНЮ =====================
+// ===================== ШАХОВИЙ ГОДИННИК =====================
+const clk={on:false,w:0,b:0,last:0};
+function clockReset(){const m=S.time||0;clk.on=m>0;clk.w=clk.b=m*60000;clk.last=performance.now();clk.side=null;clk.run=false;clockDraw();}
+function fmtClk(ms){ms=Math.max(0,ms);const t=Math.ceil(ms/1000);if(ms<10000&&ms>0)return (ms/1000).toFixed(1);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function clockRunning(){return clk.on&&started&&!gameOver&&$('game').classList.contains('on')&&!viewing()&&!document.hidden&&!document.querySelector('.modal.show');}
+function clockDraw(){
+  $('clocks').classList.toggle('show',clk.on);if(!clk.on)return;
+  const run=clockRunning();
+  for(const c of 'wb'){const el=$(c==='w'?'clkW':'clkB');
+    const who=mode==='bot'?(c===player?'Ти':'Бот'):(c==='w'?'Білі':'Чорні');
+    el.innerHTML=`<small>${c==='w'?'♔':'♚'} ${who}${turn===c&&!run&&!gameOver?' · пауза':''}</small>${fmtClk(clk[c])}`;
+    el.classList.toggle('on',turn===c&&!gameOver);el.classList.toggle('low',clk[c]<30000);}
+  // годинник суперника — вгорі
+  const top=flipped?'w':'b';$('clocks').style.flexDirection=top==='w'?'row':'row-reverse';
+}
+function flagFall(c){
+  const win=other(c),rest=board.filter(p=>p&&sideOf(p)===win&&(p&63)!==K);
+  clk[c]=0;stopBot();clockDraw();
+  if(!rest.length){endGame('Нічия: час вийшов, але матувати нічим.','⏱ Час вийшов','Прапорець упав, та в суперника лише король — нічия!','draw');render();return;}
+  if(mode==='2p'){award('self');SND.win();gameOver=`⏱ Час вийшов! Перемогли ${sideName(win)}.`;render();showEnd('⏱ Час вийшов!',`${c==='w'?'У білих':'У чорних'} скінчився час. Перемогли ${sideName(win)}!`);}
+  else if(win===player){SND.win();celebrate();endGame('⏱ У бота скінчився час! Ти переміг!','⏱ Перемога за часом!','Бот задумався про сенс життя і проґавив час. Перемога твоя!');$('bubble').textContent='Я… я просто дуже глибоко думав! Вимагаю реваншу ⏱😤';render();}
+  else{SND.lose();endGame('⏱ Твій час вийшов. Бот переміг.','⏱ Час вийшов','Годинник безжальний. Наступного разу ходи трохи швидше!');$('bubble').textContent='Тік-так! Час — теж фігура, і він зіграв за мене ⏱😎';render();}
+}
+setInterval(()=>{const now=performance.now(),dt=now-clk.last,sd=clk.side||turn,wasRun=clk.run;clk.last=now;
+  if(!clk.on)return;
+  const run=clockRunning()&&!busyFx;clk.side=turn;clk.run=run;
+  // час іде тому, хто ходив упродовж минулого інтервалу (бот може думати без перерви)
+  if(run&&wasRun!==false){clk[sd]-=dt;if(clk[sd]<=0&&!gameOver){flagFall(sd);return;}}
+  if($('game').classList.contains('on'))clockDraw();},100);
 function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);window.scrollTo(0,0);}
 function renderMenu(){
   for(const b of $('modeSeg').children)b.classList.toggle('on',b.dataset.v===S.mode);
@@ -1876,6 +2123,7 @@ function renderMenu(){
   for(const b of $('colorSeg').children)b.classList.toggle('on',b.dataset.v===S.color);
   $('botOpts').style.display=S.mode==='bot'?'':'none';
   $('mergeChk').checked=!!S.merge;
+  for(const b of $('timeSeg').children)b.classList.toggle('on',+b.dataset.v===(S.time||0));
   $('resumeBtn').classList.toggle('show',started);
   $('achBtn').textContent=`🏆 Досягнення ${got.size}/${ACH.length}`;
   $('sndBtn').textContent=S.sound?'🔊 Звук увімкнено':'🔇 Звук вимкнено';$('sndBtn2').textContent=S.sound?'🔊':'🔇';
@@ -1884,6 +2132,7 @@ $('heroPic').innerHTML=`${pieceHTML(R)}<span class="op">+</span>${pieceHTML(N)}<
 $('modeSeg').onclick=e=>{const b=e.target.closest('button');if(b){S.mode=b.dataset.v;save();renderMenu();}};
 $('levelSeg').onclick=e=>{const b=e.target.closest('button');if(b){S.level=+b.dataset.v;save();renderMenu();}};
 $('colorSeg').onclick=e=>{const b=e.target.closest('button');if(b){S.color=b.dataset.v;save();renderMenu();}};
+$('timeSeg').onclick=e=>{const b=e.target.closest('button');if(b){S.time=+b.dataset.v;save();renderMenu();}};
 $('mergeChk').onchange=e=>{S.merge=e.target.checked;save();};
 $('startBtn').onclick=()=>{custom=0;newGame();};
 $('mergeBtn').onclick=()=>{if(thinking||busyFx)return;mergeOn=!mergeOn;S.merge=mergeOn;save();$('mergeChk').checked=mergeOn;selected=null;render();};
@@ -1924,8 +2173,8 @@ initItems3();
 for(const [id,it] of Object.entries(ITEMS))if(it.ico&&!ICON[id])ICON[id]=`<span class="emo">${it.ico}</span>`;
 const ITEM_ORDER=['ak','shotgun','bazooka','flame','laser','rifle','cannon','grenade','bow','sniper','trident','dynamite','lightning','sword','dagger','water','yoyo','slime','teddy','boomerang','popper','magnet','fan','banana','bubbles','wand','dino','rocket','darts','portal'].concat(Object.keys(ITEMS).filter(k=>ITEMS[k].g),Object.keys(ITEMS).filter(k=>ITEMS[k].pg));
 const WEAPONS=ITEM_ORDER.filter(i=>!ITEMS[i].toy),TOYS=ITEM_ORDER.filter(i=>ITEMS[i].toy);
-const GRPS=[['w','🔫 Зброя',WEAPONS],['t','🧸 Іграшки',TOYS.filter(i=>!ITEMS[i].kill&&!ITEMS[i].portal)],['k','💀 Вбивають',TOYS.filter(i=>ITEMS[i].kill)],['p','🌀 Портали',TOYS.filter(i=>ITEMS[i].portal)]];
-const grpOf=id=>GRPS.find(g=>g[2].includes(id))[0];
+const GRPS=[['w','🔫 Зброя',WEAPONS],['t','🧸 Іграшки',TOYS.filter(i=>!ITEMS[i].kill&&!ITEMS[i].portal).slice(0,50)],['k','💀 Вбивають',TOYS.filter(i=>ITEMS[i].kill)],['p','🌀 Портали',TOYS.filter(i=>ITEMS[i].portal)]];
+const grpOf=id=>(GRPS.find(g=>g[2].includes(id))||GRPS[1])[0];
 // рідкісність: що сильніший предмет (довша перезарядка), то рідше випадає
 const RAR=[['common','⚪','Звичайний',10],['rare','🔵','Рідкісний',5],['epic','🟣','Епічний',2],['leg','🟡','Легендарний',1]];
 const RARMAP={};
@@ -2228,7 +2477,7 @@ $('labFire').onclick=()=>{
   runFire(shots);
 };
 $('labClear').onclick=()=>{if(!lab.busy){lab.blocks.clear();lab.frozen.clear();labRender();}};
-$('labRandom').onclick=()=>{if(lab.busy)return;const prev=[...lab.ing].sort().join();do{lab.ing=new Set(ING.filter(()=>Math.random()<.4).map(g=>g.id));}while(!lab.ing.size||[...lab.ing].sort().join()===prev);lab.item=pick(ITEM_ORDER);lab.grp=grpOf(lab.item);lab.manual=true;labRender(true);};
+$('labRandom').onclick=()=>{if(lab.busy)return;const prev=[...lab.ing].sort().join();do{lab.ing=new Set(ING.filter(()=>Math.random()<.4).map(g=>g.id));}while(!lab.ing.size||[...lab.ing].sort().join()===prev);lab.item=pick(GRPS.flatMap(g=>g[2]));lab.grp=grpOf(lab.item);lab.manual=true;labRender(true);};
 $('labPlay').onclick=()=>{const k=labNorm(labMask());if(!k||((k&P)&&k!==P))return;custom=k;customItem=lab.item;newGame();};
 // ---------- 🧟 режим виживання ----------
 const survBest=()=>{try{return+localStorage.getItem('chessSurv')||0;}catch(e){return 0;}};
@@ -3353,7 +3602,7 @@ MINI_ORDER.unshift('big9');
 $('big9Btn').onclick=()=>{show('mini');startMini('big9');};
 
 
-window.__chess={get kingSq(){return kingSq},botPortal,get legal(){return currentLegal},mBestTimed,mState,mLegal,mRes,mMake,mUnmake,mBest,MATES,MSTARS,starsBest,startMini,get mg(){return mg},lab,labRender,ITEMS,ITEM_ORDER,GRPS,shotsFor,setGun(v){gunItem=v},get reload(){return reload},resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
+window.__chess={parseSpec,PORTALS2,clk,get kingSq(){return kingSq},botPortal,get legal(){return currentLegal},mBestTimed,mState,mLegal,mRes,mMake,mUnmake,mBest,MATES,MSTARS,starsBest,startMini,get mg(){return mg},lab,labRender,ITEMS,ITEM_ORDER,GRPS,shotsFor,setGun(v){gunItem=v},get reload(){return reload},resetBoard,legalMoves,make,unmake,findBest,LEVELS,get turn(){return turn},setBoard(b,ks){board=b;kingSq=ks;},get board(){return board},setMerge(v){mergeOn=v},P,N,B,R,W,K,BL,Q};
 }
 </script>
 </body>
