@@ -2301,9 +2301,10 @@ function polyMorph(){
   do{ids=ING.filter(()=>Math.random()<.4).map(g=>g.id);tries++;}while((!ids.length||labNorm(ING.reduce((a,g)=>ids.includes(g.id)?a|g.m:a,0))===old||!labNorm(ING.reduce((a,g)=>ids.includes(g.id)?a|g.m:a,0)))&&tries<50);
   lab.ing=new Set(ids);lab.manual=true;
   const k=labNorm(labMask());
-  polyQueen();
+  const prev=[...lab.blocks].sort().join()+[...lab.kinds].join();
+  do polyArrange(); while([...lab.blocks].sort().join()+[...lab.kinds].join()===prev); // нова розстановка — щоразу інша
   lab.polyMorphs=(lab.polyMorphs||0)+1;
-  lab.note=`👑💥 Дамку знищено! Твоя фігура перетворилася: ${nameOf(old)[0]} → <b>${nameOf(k)[0]}</b>! А десь з’явилася нова дамка…`;
+  lab.note=`👑💥 Дамку знищено! Твоя фігура перетворилася: ${nameOf(old)[0]} → <b>${nameOf(k)[0]}</b>! Усі фігури розбіглися по-новому — шукай нову дамку!`;
   SND.ach();
 }
 const labShots=()=>shotsFor(lab.item,lab.sq,'w',s=>lab.blocks.has(s)?1:0).map(s=>({...s,w:lab.item}));
