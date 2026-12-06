@@ -2309,9 +2309,10 @@ function polyMorph(king){
     itTxt=`<br>🎁 І новий предмет (${g[1]}): ${ICON[id]} <b>${ITEMS[id].name}</b> <span class="rar r-${rr[0]}">${rr[1]} ${rr[2]} · ${fmtPct(pctOf(id))}</span>`;
   }
   const prev=[...lab.blocks].sort().join()+[...lab.kinds].join();
+  {const o=lab.sq;do lab.sq=Math.floor(Math.random()*64); while(lab.sq===o);} // і твоя фігура — на нове місце
   do polyArrange(); while([...lab.blocks].sort().join()+[...lab.kinds].join()===prev); // нова розстановка — щоразу інша
   lab.polyMorphs=(lab.polyMorphs||0)+1;
-  lab.note=`♚💥 Короля знищено! Твоя фігура перетворилася: ${nameOf(old)[0]} → <b>${nameOf(k)[0]}</b>!${itTxt}<br>Усі фігури розбіглися по-новому — шукай нового короля!`;
+  lab.note=`♚💥 Короля знищено! Твоя фігура перетворилася: ${nameOf(old)[0]} → <b>${nameOf(k)[0]}</b>!${itTxt}<br>Усі фігури (і твоя теж!) розбіглися по-новому — шукай нового короля!`;
   SND.ach();
 }
 const labShots=()=>shotsFor(lab.item,lab.sq,'w',s=>lab.blocks.has(s)?1:0).map(s=>({...s,w:lab.item}));
