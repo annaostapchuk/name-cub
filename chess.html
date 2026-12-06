@@ -492,6 +492,7 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
         <button data-v="move">✋ Рухати</button>
         <button data-v="block">♟♞♜ Фігури-мішені</button>
         <button data-v="shoot">🎯 Стріляти</button>
+        <button data-v="black">♚ Хід чорних</button>
       </div>
       <div class="pkSeg" id="pkSeg"></div>
       <div class="labInfo" id="labInfo"></div>
@@ -2260,6 +2261,22 @@ function labMovesL(k){
   }
   return out;
 }
+// ходи чорної фігури-мішені (ти граєш за чорних): свої чорні блокують, білу фігуру можна з'їсти
+function labBlackMoves(from){
+  const k=lab.kinds.get(from)||P,r=from>>3,c=from&7,out=new Map();
+  const own=s=>lab.blocks.has(s),en=s=>s===lab.sq&&labNorm(labMask());
+  const step=(rr,cc)=>{if(inB(rr,cc)){const s=rr*8+cc;if(!own(s))out.set(s,en(s)?'cap':'dot');}};
+  if(k&N)for(const [dr,dc] of KN)step(r+dr,c+dc);
+  if(k&(W|K))for(const [dr,dc] of KG)step(r+dr,c+dc);
+  const slide=dirs=>{for(const [dr,dc] of dirs){let rr=r+dr,cc=c+dc;while(inB(rr,cc)){const s=rr*8+cc;if(own(s))break;if(en(s)){out.set(s,'cap');break;}out.set(s,'dot');rr+=dr;cc+=dc;}}};
+  if(k&B)slide(DIAG);if(k&R)slide(ORTH);
+  if((k&P)&&r<7){
+    const f=(r+1)*8+c;
+    if(!own(f)&&!en(f)){out.set(f,'dot');if(r===1&&!own(f+8)&&!en(f+8))out.set(f+8,'dot');}
+    for(const dc of [-1,1])if(inB(r+1,c+dc)&&en(f+dc))out.set(f+dc,'cap');
+  }
+  return out;
+}
 const labShots=()=>shotsFor(lab.item,lab.sq,'w',s=>lab.blocks.has(s)?1:0).map(s=>({...s,w:lab.item}));
 
 // ---------- анімації пострілів ----------
@@ -2461,7 +2478,8 @@ function labRender(pop){
   {const rr=rarOf(lab.item),pc=pctOf(lab.item);$('itemInfo').innerHTML=`<b>${it.name}</b> · перезарядка в грі: ${plural(it.rl,'хід','ходи','ходів')}${pc?` · <span class="rar r-${rr[0]}">${rr[1]} ${rr[2]} — шанс ${fmtPct(pc)}</span>`:''}<div class="desc">${it.desc}</div>`;}
   const sv=lab.surv&&k?lab.surv:null;
   const shoot=sv?(!sv.over&&sv.rl===0):lab.tool==='shoot'&&k;
-  const moves=sv?(sv.over?new Map():labMovesL(k)):k&&!shoot?labMovesL(k):new Map();
+  if(lab.tool==='black'&&lab.bsel!=null&&!lab.blocks.has(lab.bsel))lab.bsel=null;
+  const moves=sv?(sv.over?new Map():labMovesL(k)):lab.tool==='black'?(lab.bsel!=null?labBlackMoves(lab.bsel):new Map()):k&&!shoot?labMovesL(k):new Map();
   const fireSq=new Set();lab.aim=new Map();
   if(shoot)for(const s of labShots()){s.path.forEach(q=>fireSq.add(q));for(const h of s.hits){const o=lab.aim.get(h);if(!o||o.hits.length<s.hits.length)lab.aim.set(h,s);}}
   let h='';
@@ -2471,7 +2489,8 @@ function labRender(pop){
     if(mv)cls+=' '+mv;
     if(fireSq.has(sq))cls+=' fire';
     if(lab.aim.has(sq))cls+=' aim';
-    if(sq===lab.sq&&k)cls+=' sel';
+    if(sq===lab.sq&&k&&lab.tool!=='black')cls+=' sel';
+    if(lab.tool==='black'&&sq===lab.bsel)cls+=' sel';
     const p=sq===lab.sq&&k?k|GUN:lab.blocks.has(sq)?BL|(lab.kinds.get(sq)||P)|((lab.frozen.get(sq)||0)<<8):0;
     h+=`<div class="${cls}" data-sq="${sq}">${p?pieceHTML(p):''}${r===7?`<span class="coord f">${FILES[c]}</span>`:''}${c===0?`<span class="coord r">${8-r}</span>`:''}</div>`;
   }
@@ -2482,6 +2501,7 @@ function labRender(pop){
   else if(sv)info=sv.over?`<b>${sv.over}</b><br>Хвиля ${sv.wave} · вбито ${sv.kills} · рекорд ${survBest()}. Натисни «Почати знову»!`
     :`🧟 <b>Хвиля ${sv.wave}</b> · вбито <span class="score">${sv.kills}</span> · рекорд ${survBest()}<br>${sv.rl>0?`🔄 ${it.name} перезаряджається: ще ${plural(sv.rl,'хід','ходи','ходів')}`:`🎯 ${it.name} готовий!`} Ходи фігурою (крапки) або стріляй (приціли). Не пусти пішаків на нижній ряд!`;
   else if(shoot)info=lab.aim.size?`🎯 ${it.name}: у прицілі ${plural(lab.aim.size,'мішень','мішені','мішеней')}. Натисни на мішень — або «Вогонь з усього!».`:`${it.name}: у прицілі нікого. Перемісти фігуру або постав мішені ♟.`;
+  else if(lab.tool==='black')info=lab.bsel==null?'♚ Ти граєш за чорних: натисни на чорну фігуру, а потім — куди нею піти. Можна навіть з’їсти білу!':`♚ ${LABPKN[lab.kinds.get(lab.bsel)||P]}: ${moves.size?`можна піти на ${plural(moves.size,'клітинку','клітинки','клітинок')}${[...moves.values()].includes('cap')?' (червоне коло — з’їсти білу!)':''}.`:'зараз нікуди піти 🤷'}`;
   else info=`${nameOf(k)[0]} може піти на ${plural(moves.size,'клітинку','клітинки','клітинок')}${[...moves.values()].includes('cap')?' (кола — можна з’їсти мішень)':''}.`;
   $('labInfo').innerHTML=(lab.note?lab.note+'<br>':'')+info+(sv?'':sc);lab.note='';
   for(const b of $('toolSeg').children)b.classList.toggle('on',b.dataset.v===lab.tool);
@@ -2507,7 +2527,18 @@ $('toolSeg').onclick=e=>{const b=e.target.closest('button');if(b&&!lab.busy){lab
 $('labBoard').onclick=e=>{
   const d=e.target.closest('.sq');if(!d||lab.busy)return;const sq=+d.dataset.sq;
   if(lab.surv){survClick(sq);return;}
-  if(lab.tool==='move'){labDel(sq);lab.sq=sq;}
+  if(lab.tool==='black'){
+    if(lab.bsel!=null&&lab.bsel!==sq){const mv=labBlackMoves(lab.bsel).get(sq);
+      if(mv){const from=lab.bsel;
+        if((lab.frozen.get(from)||0)>0){lab.note='🧊 Ця фігура заморожена — вона не може ходити!';lab.bsel=null;labRender();return;}
+        labMoveBlock(from,sq);lab.frozen.delete(sq);
+        const k=lab.kinds.get(sq)||P;if(k===P&&(sq>>3)===7){lab.kinds.set(sq,Q);lab.note='👑 Чорний пішак дійшов до кінця і став ферзем!';}
+        if(mv==='cap'){lab.sq=from;SND.cap();lab.note='😱 Чорні з’їли твою фігуру! Але це лабораторія — вона воскресла там, звідки прийшов нападник.';}else SND.move();
+        lab.bsel=null;labRender();return;}}
+    lab.bsel=lab.blocks.has(sq)&&lab.bsel!==sq?sq:null;
+    if(lab.bsel!=null&&(lab.frozen.get(sq)||0)>0)lab.note='🧊 Ця фігура заморожена — вона не може ходити!';
+  }
+  else if(lab.tool==='move'){labDel(sq);lab.sq=sq;}
   else if(lab.tool==='block'){if(sq!==lab.sq){const cur=lab.blocks.has(sq)?(lab.kinds.get(sq)||P):0;
     if(cur===lab.pk)labDel(sq);else{lab.blocks.add(sq);lab.pk===P?lab.kinds.delete(sq):lab.kinds.set(sq,lab.pk);lab.frozen.delete(sq);}}}
   else{
