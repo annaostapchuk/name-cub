@@ -188,6 +188,10 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 .bolt svg{display:block}
 .wind{background:#e8f6ff!important;border-radius:50%!important;opacity:.8}
 .portalb{background:radial-gradient(circle,#fff,#b36bff 45%,#3a86ff)!important;box-shadow:0 0 12px #b36bff!important}
+.arsenal .pct{font-size:10px;font-weight:700;border-radius:6px;padding:0 4px;line-height:1.4}
+.rarLeg{grid-column:1/-1;font-size:12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:2px 0 4px}
+.rar{font-size:11px;font-weight:700;border-radius:6px;padding:1px 5px;white-space:nowrap}
+.r-common{background:#4a4d57;color:#eee}.r-rare{background:#1f5fae;color:#fff}.r-epic{background:#7a3fc4;color:#fff}.r-leg{background:#d9a514;color:#221}
 .arsenal .tag.kill{background:#d6331f;color:#fff}
 .arsenal .tag.port{background:#6a3fd1;color:#fff}
 .mcancel{display:block;width:100%;margin-top:10px;background:transparent;border:1px dashed #888;opacity:.85}
@@ -1106,7 +1110,7 @@ function attacked(sq,by){
   return false;
 }
 const inCheck=s=>attacked(kingSq[s],other(s));
-function canMerge(a,b){return !((a&K)&&(b&K));}
+function canMerge(a,b){return !((a&K)&&(b&K))&&!(((a&Q)===Q)&&((b&Q)===Q));}
 
 function genMoves(side,caps){
   const ms=[],me=col(side),en=me^BL;
@@ -1702,7 +1706,7 @@ function botMove(){
     requestAnimationFrame(()=>{
       let m=findBest(LEVELS[S.level]);
       thinking=false;botTimer=null;
-      if(m&&m.mg){const g=GRPS[Math.floor(Math.random()*4)];m={...m,gi:ITEM_ORDER.indexOf(pick(g[2]))+1};}
+      if(m&&m.mg){const g=GRPS[Math.floor(Math.random()*4)];m={...m,gi:ITEM_ORDER.indexOf(pickItem(g))+1};}
       if(m&&!gameOver&&m.sh&&ITEMS[m.w].portal)botPortal(m);
       else if(m&&!gameOver)doMove(m,true);else render();
     });
@@ -1728,7 +1732,7 @@ $('board').addEventListener('click',e=>{
       return;
     }
   }
-  const why=selected!==null&&p&&sideOf(p)===turn&&sq!==selected&&mergeOn?('🔗 Злитися можна, тільки якщо обрана фігура може сходити на клітинку іншої (як звичайним ходом; пішак — на 1 клітинку вперед) і король не потрапить під шах. Підведи її ближче!'):'';
+  const why=selected!==null&&p&&sideOf(p)===turn&&sq!==selected&&mergeOn?((((board[selected]&Q)===Q)&&((p&Q)===Q))?'🚫 Ферзь із ферзем не зливаються — це було б занадто сильно!':'🔗 Злитися можна, тільки якщо обрана фігура може сходити на клітинку іншої (як звичайним ходом; пішак — на 1 клітинку вперед) і король не потрапить під шах. Підведи її ближче!'):'';
   selected=(p&&sideOf(p)===turn&&sq!==selected)?sq:null;
   render();
   if(why)$('sub2').textContent=why+' Обрано іншу фігуру.';
@@ -1781,10 +1785,10 @@ function askMergeItem(cb){
   const box=$('mergeBtns'),res=$('mergeRes');res.innerHTML='';box.style.display='';
   let swaps=1,prev=null;
   const show=()=>{box.style.display='';res.innerHTML=swaps?'':`<div class="desc" style="text-align:center;margin-top:8px">🔄 Обміняй на нове — це вже остання спроба!</div>`;};
-  box.innerHTML=GRPS.slice(0,4).map(g=>`<button data-g="${g[0]}"><span class="big">${g[1].split(' ')[0]}</span>${g[1].split(' ').slice(1).join(' ')}<small>${g[2].length} на вибір долі</small></button>`).join('');
-  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=GRPS.find(x=>x[0]===b.dataset.g);let id=pick(g[2]);if(id===prev&&g[2].length>1)while(id===prev)id=pick(g[2]);const it=ITEMS[id];
+  box.innerHTML=GRPS.slice(0,4).map(g=>`<button data-g="${g[0]}"><span class="big">${g[1].split(' ')[0]}</span>${g[1].split(' ').slice(1).join(' ')}<small>${g[2].length} на вибір долі · 🟡 ${fmtPct(tierPct(g[0],'leg'))}</small></button>`).join('');
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=GRPS.find(x=>x[0]===b.dataset.g);let id=pickItem(g);if(id===prev&&g[2].length>1)while(id===prev)id=pickItem(g);const it=ITEMS[id];
     box.style.display='none';SND.ach();
-    res.innerHTML=`<div class="mres"><span class="ico">${ICON[id]}</span><div><b>${it.name}</b><div class="desc">${it.desc}</div><div class="desc">Перезарядка: ${plural(it.rl,'хід','ходи','ходів')}</div></div></div><div class="btns">${swaps?'<button id="mergeSwap">🔄 Поміняти (лише 1 раз)</button>':'<button disabled title="Обмін уже використано">🔒 Більше не міняється</button>'}<button class="main" id="mergeOk">Беру! 🔗</button></div>`;
+    const rr=rarOf(id);res.innerHTML=`<div class="mres"><span class="ico">${ICON[id]}</span><div><b>${it.name}</b> <span class="rar r-${rr[0]}">${rr[1]} ${rr[2]} · ${fmtPct(pctOf(id))}</span><div class="desc">${it.desc}</div><div class="desc">Перезарядка: ${plural(it.rl,'хід','ходи','ходів')}</div></div></div><div class="btns">${swaps?'<button id="mergeSwap">🔄 Поміняти (лише 1 раз)</button>':'<button disabled title="Обмін уже використано">🔒 Більше не міняється</button>'}<button class="main" id="mergeOk">Беру! 🔗</button></div>`;
     $('mergeOk').onclick=()=>{$('mergeModal').classList.remove('show');cb(id);};
     if(swaps)$('mergeSwap').onclick=()=>{swaps=0;prev=id;show();};};
   $('mergeModal').classList.add('show');
@@ -1921,6 +1925,17 @@ const ITEM_ORDER=['ak','shotgun','bazooka','flame','laser','rifle','cannon','gre
 const WEAPONS=ITEM_ORDER.filter(i=>!ITEMS[i].toy),TOYS=ITEM_ORDER.filter(i=>ITEMS[i].toy);
 const GRPS=[['w','🔫 Зброя',WEAPONS],['t','🧸 Іграшки',TOYS.filter(i=>!ITEMS[i].kill&&!ITEMS[i].portal)],['k','💀 Вбивають',TOYS.filter(i=>ITEMS[i].kill)],['p','🌀 Портали',TOYS.filter(i=>ITEMS[i].portal)]];
 const grpOf=id=>GRPS.find(g=>g[2].includes(id))[0];
+// рідкісність: що сильніший предмет (довша перезарядка), то рідше випадає
+const RAR=[['common','⚪','Звичайний',10],['rare','🔵','Рідкісний',5],['epic','🟣','Епічний',2],['leg','🟡','Легендарний',1]];
+const RARMAP={};
+for(const g of GRPS){const arr=[...g[2]].sort((a,b)=>((ITEMS[b].rl||1)-(ITEMS[a].rl||1))||(ITEMS[b].kill?1:0)-(ITEMS[a].kill?1:0)||(ITEM_ORDER.indexOf(b)-ITEM_ORDER.indexOf(a)));
+  arr.forEach((id,i)=>{const q=i/arr.length;RARMAP[id]=RAR[q<.05?3:q<.2?2:q<.5?1:0];});}
+const rarOf=id=>RARMAP[id]||RAR[0];
+const GSUM={};for(const g of GRPS)GSUM[g[0]]=g[2].reduce((a,id)=>a+rarOf(id)[3],0);
+const pctOf=id=>{const g=GRPS.find(x=>x[2].includes(id));return g?rarOf(id)[3]/GSUM[g[0]]*100:0;};
+const fmtPct=x=>(x<1?x.toFixed(2):x<10?x.toFixed(1):Math.round(x))+'%';
+const tierPct=(gk,t)=>{const g=GRPS.find(x=>x[0]===gk);return g[2].filter(id=>rarOf(id)[0]===t).reduce((a,id)=>a+pctOf(id),0);};
+function pickItem(g){let r=Math.random()*GSUM[g[0]];for(const id of g[2]){r-=rarOf(id)[3];if(r<=0)return id;}return g[2][g[2].length-1];}
 // «рідна» зброя фігури: як вона ходить
 function weaponsOf(k){const w=[];if((k&B)&&(k&R))w.push('laser');else{if(k&B)w.push('rifle');if(k&R)w.push('cannon');}if(k&N)w.push('grenade');if(k&W)w.push('sword');if(k&P)w.push('dagger');return w;}
 
@@ -2136,12 +2151,12 @@ function labRender(pop){
     if(pop){res.classList.remove('pop');void res.offsetWidth;res.classList.add('pop');}
   }
   const nat=k?weaponsOf(k):[];
-  const btn=id=>`<button data-it="${id}" class="${id===lab.item?'on':''}"><span class="ico">${ICON[id]}</span><span>${ITEMS[id].name}</span>${nat.includes(id)?'<span class="tag">рідна</span>':ITEMS[id].kill?'<span class="tag kill">вбиває</span>':ITEMS[id].portal?'<span class="tag port">портал</span>':''}</button>`;
+  const btn=id=>`<button data-it="${id}" class="${id===lab.item?'on':''}"><span class="ico">${ICON[id]}</span><span>${ITEMS[id].name}</span>${pctOf(id)?`<span class="pct r-${rarOf(id)[0]}">${rarOf(id)[1]} ${fmtPct(pctOf(id))}</span>`:''}${nat.includes(id)?'<span class="tag">рідна</span>':ITEMS[id].kill?'<span class="tag kill">вбиває</span>':ITEMS[id].portal?'<span class="tag port">портал</span>':''}</button>`;
   if(!lab.grp)lab.grp=grpOf(lab.item);
   const G=GRPS.find(g=>g[0]===lab.grp);
   $('grpTabs').innerHTML=GRPS.map(g=>`<button data-grp="${g[0]}" class="${g[0]===lab.grp?'on':''}">${g[1]} <b>${g[2].length}</b></button>`).join('');
-  $('items').innerHTML=G[2].map(btn).join('');
-  $('itemInfo').innerHTML=`<b>${it.name}</b> · перезарядка в грі: ${plural(it.rl,'хід','ходи','ходів')}<div class="desc">${it.desc}</div>`;
+  $('items').innerHTML=`<div class="rarLeg">🎲 Шанс випасти при злитті (якщо обрати «${G[1]}»): `+RAR.map(r=>`<span class="rar r-${r[0]}">${r[1]} ${r[2]}: ${fmtPct(tierPct(G[0],r[0]))}</span>`).join(' ')+'</div>'+G[2].map(btn).join('');
+  {const rr=rarOf(lab.item),pc=pctOf(lab.item);$('itemInfo').innerHTML=`<b>${it.name}</b> · перезарядка в грі: ${plural(it.rl,'хід','ходи','ходів')}${pc?` · <span class="rar r-${rr[0]}">${rr[1]} ${rr[2]} — шанс ${fmtPct(pc)}</span>`:''}<div class="desc">${it.desc}</div>`;}
   const sv=lab.surv&&k?lab.surv:null;
   const shoot=sv?(!sv.over&&sv.rl===0):lab.tool==='shoot'&&k;
   const moves=sv?(sv.over?new Map():labMovesL(k)):k&&!shoot?labMovesL(k):new Map();
@@ -2947,7 +2962,7 @@ function mShots(st,i,side,id,out){
   else if(id==='boomer'){for(const[dx,dy]of MD.N){const x=f+dx,y=r+dy;if(inb(x,y)&&en(y*w+x))add([y*w+x]);}}
   else if(id==='grenade'){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=f+dx,y=r+dy;if((dx||dy)&&inb(x,y)&&en(y*w+x)){const hits=[y*w+x];for(const[ex,ey]of MD.K){const x2=x+ex,y2=y+ey;if(inb(x2,y2)&&en(y2*w+x2))hits.push(y2*w+x2);}add(hits);}}}
 }
-const mCanMerge=(a,b)=>!(a.toUpperCase()==='K'&&b.toUpperCase()==='K');
+const mCanMerge=(a,b,xa,xb)=>{const A=a.toUpperCase()+(xa?xa.k:''),B=b.toUpperCase()+(xb?xb.k:'');return !(A.includes('K')&&B.includes('K'))&&!(A.includes('Q')&&B.includes('Q'));};
 function mPseudo(st,side){
   const {w,h,c}=st,out=[],X=st.x,inb=(x,y)=>x>=0&&x<w&&y>=0&&y<h;
   for(let i=0;i<w*h;i++){
@@ -2959,7 +2974,7 @@ function mPseudo(st,side){
       if(r1>=0&&r1<h){
         const last=pure&&(side==='w'?r1===0:r1===h-1),fw=r1*w+f,qf=c[fw];
         if(!qf){seen.add(fw);out.push({f:i,t:fw,pr:last});const sr=side==='w'?h-2:1;if(st.dbl&&r===sr&&!c[(r+2*d)*w+f]){seen.add((r+2*d)*w+f);out.push({f:i,t:(r+2*d)*w+f});}}
-        else if(mside(qf)===side&&st.mergeOn&&mCanMerge(base,qf)){seen.add(fw);out.push({f:i,t:fw,mg:1});}
+        else if(mside(qf)===side&&st.mergeOn&&mCanMerge(base,qf,xi,X[fw])){seen.add(fw);out.push({f:i,t:fw,mg:1});}
         for(const df of[-1,1]){const f1=f+df;if(f1<0||f1>=w)continue;const q=c[r1*w+f1];if(q&&mside(q)!==side){seen.add(r1*w+f1);out.push({f:i,t:r1*w+f1,cap:1,pr:last});}}
       }
       if(pure){if(xi&&xi.it&&W9[xi.it]&&!xi.rl)mShots(st,i,side,xi.it,out);continue;}
@@ -2967,7 +2982,7 @@ function mPseudo(st,side){
     const to=(x,y)=>{const j=y*w+x;if(seen.has(j))return;const q=c[j];
       if(!q){seen.add(j);out.push({f:i,t:j});}
       else if(mside(q)!==side){seen.add(j);out.push({f:i,t:j,cap:1});}
-      else if(st.mergeOn&&mCanMerge(base,q)){seen.add(j);out.push({f:i,t:j,mg:1});}};
+      else if(st.mergeOn&&mCanMerge(base,q,xi,X[j])){seen.add(j);out.push({f:i,t:j,mg:1});}};
     for(const t of types){
       if(t==='P')continue;
       if(t==='H'){for(const[dx,dy]of MD.K){let x=f+dx,y=r+dy;while(inb(x,y)&&!c[y*w+x]){x+=dx;y+=dy;}if(!inb(x,y))continue;x+=dx;y+=dy;if(inb(x,y))to(x,y);}continue;}
