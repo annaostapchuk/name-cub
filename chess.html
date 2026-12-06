@@ -351,6 +351,7 @@ button.fire{background:linear-gradient(90deg,#d6331f,#f08a24);color:#fff}
 #miniInfo .pc.em.w{background:#fff;box-shadow:0 0 0 .05em #222}#miniInfo .pc.em.b{background:#222}
 .w9opts button.w9p{background:linear-gradient(135deg,#4a2a7a,#1f4f8a)}
 .w9opts button span{font-size:26px}.w9opts small{font-weight:400;opacity:.8;font-size:10px}
+button.poly{background:linear-gradient(90deg,#2d6a4f,#e67e22);color:#fff}button.poly small{display:block;font-size:11px;font-weight:500;opacity:.9}
 button.big9{background:linear-gradient(90deg,#c0392b,#8e44ad);color:#fff}
 #miniBoard .pc.em{display:flex;align-items:center;justify-content:center;width:.95em;height:.95em;border-radius:50%}
 #miniBoard .pc.em .g{font-size:.62em;text-shadow:none;filter:none}
@@ -420,6 +421,7 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
       <button class="main big" id="startBtn">▶ Почати гру</button>
       <button class="big" id="resumeBtn">↩ Повернутися до партії</button>
       <button class="big lab" id="labBtn">🧪 Лабораторія фігур</button>
+      <button class="big poly" id="polyBtn">🎯 Новий режим: Полігон<small>різні фігури, хід за чорних, а за вбиту дамку — нова фігура!</small></button>
       <button class="big big9" id="big9Btn">🐉 Новий режим: Великі шахи 9×9</button>
       <button class="big mini" id="miniBtn">🎲 Міні-ігри (схожі на шахи)</button>
       <div class="btns"><button id="achBtn">🏆 Досягнення</button><button id="sndBtn">🔊 Звук</button></div>
@@ -490,7 +492,7 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
       <div class="labWrap" id="labWrap"><div id="labBoard" class="grid"></div><div id="fx"></div></div>
       <div class="seg labTools" id="toolSeg">
         <button data-v="move">✋ Рухати</button>
-        <button data-v="block">♟♞♜ Фігури-мішені</button>
+        <button data-v="block">♟ Мішені</button>
         <button data-v="shoot">🎯 Стріляти</button>
         <button data-v="black">♚ Хід чорних</button>
       </div>
@@ -503,7 +505,7 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
       </div>
     </div>
     <div class="panel">
-      <div class="top"><button id="labBack">← Меню</button><h2>🧪 Лабораторія</h2></div>
+      <div class="top"><button id="labBack">← Меню</button><h2 id="labTitle">🧪 Лабораторія</h2></div>
       <div class="lbl">Інгредієнти: змішуй будь-які фігури</div>
       <div class="ingr" id="ingr"></div>
       <div class="result" id="labResult"></div>
@@ -2184,7 +2186,14 @@ $('mergeChk').onchange=e=>{S.merge=e.target.checked;save();};
 $('startBtn').onclick=()=>{custom=0;newGame();};
 $('mergeBtn').onclick=()=>{if(thinking||busyFx)return;mergeOn=!mergeOn;S.merge=mergeOn;save();$('mergeChk').checked=mergeOn;selected=null;render();};
 $('resumeBtn').onclick=()=>{show('game');render();if(mode==='bot'&&turn!==player&&!gameOver&&!viewing()&&!thinking)botMove();};
-$('labBtn').onclick=()=>{show('lab');labRender(true);};
+function labSetMode(poly){
+  if(lab.surv&&poly){lab.surv=null;}
+  lab.poly=poly;lab.bsel=null;
+  if(!poly){lab.kinds.clear();lab.pk=P;if(lab.tool==='black')lab.tool='shoot';}
+  else{lab.tool='shoot';polyArrange();}
+}
+$('labBtn').onclick=()=>{labSetMode(false);show('lab');labRender(true);};
+$('polyBtn').onclick=()=>{labSetMode(true);show('lab');labRender(true);};
 $('menuBtn').onclick=()=>{stopBot();renderMenu();show('menu');};
 
 // ===================== ЛАБОРАТОРІЯ =====================
@@ -2242,7 +2251,7 @@ const lab={ing:new Set(['p']),item:'ak',manual:true,sq:51,blocks:new Set([9,10,1
 // різні фігури-мішені: lab.kinds — яка фігура стоїть на клітинці (за замовчуванням пішак)
 const LABPK=[P,N,B,R,Q,K,N|R,N|B,W],LABPKN={[P]:'Пішак',[N]:'Кінь',[B]:'Слон',[R]:'Тура',[Q]:'Ферзь',[K]:'Король',[N|R]:'Канцлер',[N|B]:'Архієпископ',[W]:'Охоронець'};
 function labMoveBlock(a,b){const k=lab.kinds.get(a);lab.kinds.delete(a);lab.blocks.delete(a);lab.blocks.add(b);if(k)lab.kinds.set(b,k);else lab.kinds.delete(b);}
-function labDel(sq){lab.kinds.delete(sq);lab.frozen.delete(sq);return lab.blocks.delete(sq);}
+function labDel(sq,kill){if(kill&&lab.poly&&lab.blocks.has(sq)&&lab.kinds.get(sq)===Q)lab.qk=true;lab.kinds.delete(sq);lab.frozen.delete(sq);return lab.blocks.delete(sq);}
 const labMask=()=>ING.reduce((a,g)=>lab.ing.has(g.id)?a|g.m:a,0);
 function setMask(k){lab.ing=new Set();if((k&B)&&(k&R))lab.ing.add('q');else{if(k&B)lab.ing.add('b');if(k&R)lab.ing.add('r');}if(k&N)lab.ing.add('n');if(k&W)lab.ing.add('k');if(k&P)lab.ing.add('p');}
 function syncItem(){const k=labNorm(labMask());if(k&&!lab.manual)lab.item=weaponsOf(k)[0];}
@@ -2276,6 +2285,26 @@ function labBlackMoves(from){
     for(const dc of [-1,1])if(inB(r+1,c+dc)&&en(f+dc))out.set(f+dc,'cap');
   }
   return out;
+}
+// ===== 🎯 ПОЛІГОН =====
+function polyCheck(){if(lab.qk){lab.qk=false;polyMorph();}}
+function polyFree(){const f=[];for(let s=0;s<48;s++)if(s!==lab.sq&&!lab.blocks.has(s))f.push(s);return f;}
+function polyQueen(){const f=polyFree();if(!f.length)return;const s=pick(f);lab.blocks.add(s);lab.kinds.set(s,Q);lab.frozen.delete(s);}
+function polyArrange(){
+  lab.blocks.clear();lab.frozen.clear();lab.kinds.clear();lab.bsel=null;
+  polyQueen(); // дамка — гарантовано!
+  while(lab.blocks.size<10){const f=polyFree();if(!f.length)break;const s=pick(f);lab.blocks.add(s);const k=Math.random()<.45?P:pick([N,B,R,K,N|R,N|B,W]);if(k!==P)lab.kinds.set(s,k);}
+}
+// вбив дамку → твоя фігура перетворюється на іншу, а на полі з'являється нова дамка
+function polyMorph(){
+  const old=labNorm(labMask());let tries=0,ids;
+  do{ids=ING.filter(()=>Math.random()<.4).map(g=>g.id);tries++;}while((!ids.length||labNorm(ING.reduce((a,g)=>ids.includes(g.id)?a|g.m:a,0))===old||!labNorm(ING.reduce((a,g)=>ids.includes(g.id)?a|g.m:a,0)))&&tries<50);
+  lab.ing=new Set(ids);lab.manual=true;
+  const k=labNorm(labMask());
+  polyQueen();
+  lab.polyMorphs=(lab.polyMorphs||0)+1;
+  lab.note=`👑💥 Дамку знищено! Твоя фігура перетворилася: ${nameOf(old)[0]} → <b>${nameOf(k)[0]}</b>! А десь з’явилася нова дамка…`;
+  SND.ach();
 }
 const labShots=()=>shotsFor(lab.item,lab.sq,'w',s=>lab.blocks.has(s)?1:0).map(s=>({...s,w:lab.item}));
 
@@ -2335,15 +2364,15 @@ async function fire(shot){
 }
 function applyLab(shot){
   if(fxCtx!==LABFX)return;
-  if(!shot.ops){for(const h of shot.hits)if(labDel(h))lab.score++;return;}
+  if(!shot.ops){for(const h of shot.hits)if(labDel(h,true))lab.score++;polyCheck();return;}
   for(const o of shot.ops){
-    if(o[0]==='rm'){if(o[1]===lab.sq){lab.note='🌌 Твоя фігура злітала в інший всесвіт і повернулася — бо це лабораторія 😄 У грі вона зникне назавжди!';continue;}labDel(o[1]);}
+    if(o[0]==='rm'){if(o[1]===lab.sq){lab.note='🌌 Твоя фігура злітала в інший всесвіт і повернулася — бо це лабораторія 😄 У грі вона зникне назавжди!';continue;}labDel(o[1],true);}
     else if(o[0]==='sw'){const t=o[2];labMoveBlock(t,lab.sq);const f=lab.frozen.get(t);lab.frozen.delete(t);if(f)lab.frozen.set(lab.sq,f);lab.sq=t;}
     else if(o[0]==='mv'&&o[1]===lab.sq){lab.sq=o[2];}
     else if(o[0]==='mv'){labMoveBlock(o[1],o[2]);const f=lab.frozen.get(o[1]);lab.frozen.delete(o[1]);if(f)lab.frozen.set(o[2],f);}
     else lab.frozen.set(o[1],o[2]);
   }
-  lab.score+=shot.hits.length;
+  lab.score+=shot.hits.length;polyCheck();
 }
 async function bolt(a,b){
   const [x0,y0]=center(a),[x1,y1]=center(b);const e=fxEl('bolt');const L=Math.hypot(x1-x0,y1-y0);
@@ -2504,8 +2533,13 @@ function labRender(pop){
   else if(lab.tool==='black')info=lab.bsel==null?'♚ Ти граєш за чорних: натисни на чорну фігуру, а потім — куди нею піти. Можна навіть з’їсти білу!':`♚ ${LABPKN[lab.kinds.get(lab.bsel)||P]}: ${moves.size?`можна піти на ${plural(moves.size,'клітинку','клітинки','клітинок')}${[...moves.values()].includes('cap')?' (червоне коло — з’їсти білу!)':''}.`:'зараз нікуди піти 🤷'}`;
   else info=`${nameOf(k)[0]} може піти на ${plural(moves.size,'клітинку','клітинки','клітинок')}${[...moves.values()].includes('cap')?' (кола — можна з’їсти мішень)':''}.`;
   $('labInfo').innerHTML=(lab.note?lab.note+'<br>':'')+info+(sv?'':sc);lab.note='';
-  for(const b of $('toolSeg').children)b.classList.toggle('on',b.dataset.v===lab.tool);
-  $('pkSeg').style.display=lab.tool==='block'&&!sv?'':'none';
+  for(const b of $('toolSeg').children){b.classList.toggle('on',b.dataset.v===lab.tool);if(b.dataset.v==='black')b.style.display=lab.poly?'':'none';}
+  {const bb=[...$('toolSeg').children].find(b=>b.dataset.v==='block');bb.textContent=lab.poly?'♟♞♜ Фігури-мішені':'♟ Мішені';}
+  $('labTitle').textContent=lab.poly?'🎯 Полігон':'🧪 Лабораторія';
+  $('labTargets').textContent=lab.poly?'🎲 Розставити різні фігури (+👑 дамка)':'♟ Розставити мішені';
+  $('survBtn').style.display=lab.poly?'none':'';
+  $('pkSeg').style.display=lab.tool==='block'&&!sv&&lab.poly?'':'none';
+  if(!lab.poly)lab.pk=P;
   $('pkSeg').innerHTML='<div class="pkHint">Обери фігуру й натискай на клітинки. Натиснеш ще раз тією ж фігурою — вона зникне.</div>'+LABPK.map(m=>`<button data-pk="${m}" class="${m===lab.pk?'on':''}" title="${LABPKN[m]}">${pieceHTML(BL|m)}<span class="pkn">${LABPKN[m]}</span></button>`).join('');
   $('collCount').textContent=`${ALLLAB.filter(m=>disc.has(m)).length} з ${ALLLAB.length}`;
   $('coll').innerHTML=ALLLAB.map(m=>disc.has(m)?`<button data-m="${m}">${pieceHTML(m)}<span>${nameOf(m)[0]}</span></button>`:`<button class="unk" disabled><span style="font-size:28px">❔</span><span>???</span></button>`).join('');
@@ -2549,8 +2583,10 @@ $('labBoard').onclick=e=>{
   labRender();
 };
 $('labTargets').onclick=()=>{
-  if(lab.busy)return;lab.blocks.clear();lab.frozen.clear();lab.kinds.clear();
-  while(lab.blocks.size<10){const s=Math.floor(Math.random()*48);if(s!==lab.sq&&!lab.blocks.has(s)){lab.blocks.add(s);const k=Math.random()<.45?P:pick([N,B,R,Q,K,N|R,N|B,W]);if(k!==P)lab.kinds.set(s,k);}}
+  if(lab.busy)return;
+  if(lab.poly){polyArrange();labRender();return;}
+  lab.blocks.clear();lab.frozen.clear();lab.kinds.clear();
+  while(lab.blocks.size<10){const s=Math.floor(Math.random()*48);if(s!==lab.sq)lab.blocks.add(s);}
   labRender();
 };
 $('labFire').onclick=()=>{
