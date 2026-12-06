@@ -421,7 +421,7 @@ button.mini{background:linear-gradient(90deg,#1f9d6b,#c9a227);color:#fff}
       <button class="main big" id="startBtn">▶ Почати гру</button>
       <button class="big" id="resumeBtn">↩ Повернутися до партії</button>
       <button class="big lab" id="labBtn">🧪 Лабораторія фігур</button>
-      <button class="big poly" id="polyBtn">🎯 Новий режим: Полігон<small>вбив дамку — нова фігура, вбив короля — ще й новий предмет!</small></button>
+      <button class="big poly" id="polyBtn">🎯 Новий режим: Полігон<small>вбив короля — нова фігура, новий предмет і нова розстановка!</small></button>
       <button class="big big9" id="big9Btn">🐉 Новий режим: Великі шахи 9×9</button>
       <button class="big mini" id="miniBtn">🎲 Міні-ігри (схожі на шахи)</button>
       <div class="btns"><button id="achBtn">🏆 Досягнення</button><button id="sndBtn">🔊 Звук</button></div>
@@ -2251,7 +2251,7 @@ const lab={ing:new Set(['p']),item:'ak',manual:true,sq:51,blocks:new Set([9,10,1
 // різні фігури-мішені: lab.kinds — яка фігура стоїть на клітинці (за замовчуванням пішак)
 const LABPK=[P,N,B,R,Q,K,N|R,N|B,W],LABPKN={[P]:'Пішак',[N]:'Кінь',[B]:'Слон',[R]:'Тура',[Q]:'Ферзь',[K]:'Король',[N|R]:'Канцлер',[N|B]:'Архієпископ',[W]:'Охоронець'};
 function labMoveBlock(a,b){const k=lab.kinds.get(a);lab.kinds.delete(a);lab.blocks.delete(a);lab.blocks.add(b);if(k)lab.kinds.set(b,k);else lab.kinds.delete(b);}
-function labDel(sq,kill){if(kill&&lab.poly&&lab.blocks.has(sq)){const kd=lab.kinds.get(sq);if(kd===Q)lab.qk=true;if(kd===K)lab.kk=true;}lab.kinds.delete(sq);lab.frozen.delete(sq);return lab.blocks.delete(sq);}
+function labDel(sq,kill){if(kill&&lab.poly&&lab.blocks.has(sq)){const kd=lab.kinds.get(sq);if(kd===K)lab.kk=true;}lab.kinds.delete(sq);lab.frozen.delete(sq);return lab.blocks.delete(sq);}
 const labMask=()=>ING.reduce((a,g)=>lab.ing.has(g.id)?a|g.m:a,0);
 function setMask(k){lab.ing=new Set();if((k&B)&&(k&R))lab.ing.add('q');else{if(k&B)lab.ing.add('b');if(k&R)lab.ing.add('r');}if(k&N)lab.ing.add('n');if(k&W)lab.ing.add('k');if(k&P)lab.ing.add('p');}
 function syncItem(){const k=labNorm(labMask());if(k&&!lab.manual)lab.item=weaponsOf(k)[0];}
@@ -2294,7 +2294,7 @@ function polyArrange(){
   lab.blocks.clear();lab.frozen.clear();lab.kinds.clear();lab.bsel=null;
   polyQueen(); // дамка — гарантовано!
   polyQueen(K); // і король — теж
-  while(lab.blocks.size<10){const f=polyFree();if(!f.length)break;const s=pick(f);lab.blocks.add(s);const k=Math.random()<.45?P:pick([N,B,R,N|R,N|B,W]);if(k!==P)lab.kinds.set(s,k);}
+  while(lab.blocks.size<10){const f=polyFree();if(!f.length)break;const s=pick(f);lab.blocks.add(s);const k=Math.random()<.45?P:pick([N,B,R,N|R,N|B]);if(k!==P)lab.kinds.set(s,k);}
 }
 // вбив дамку → твоя фігура перетворюється на іншу, а на полі з'являється нова дамка
 function polyMorph(king){
@@ -2311,7 +2311,7 @@ function polyMorph(king){
   const prev=[...lab.blocks].sort().join()+[...lab.kinds].join();
   do polyArrange(); while([...lab.blocks].sort().join()+[...lab.kinds].join()===prev); // нова розстановка — щоразу інша
   lab.polyMorphs=(lab.polyMorphs||0)+1;
-  lab.note=`${king?'♚💥 Короля знищено!':'👑💥 Дамку знищено!'} Твоя фігура перетворилася: ${nameOf(old)[0]} → <b>${nameOf(k)[0]}</b>!${itTxt}<br>Усі фігури розбіглися по-новому — шукай нову дамку й короля!`;
+  lab.note=`♚💥 Короля знищено! Твоя фігура перетворилася: ${nameOf(old)[0]} → <b>${nameOf(k)[0]}</b>!${itTxt}<br>Усі фігури розбіглися по-новому — шукай нового короля!`;
   SND.ach();
 }
 const labShots=()=>shotsFor(lab.item,lab.sq,'w',s=>lab.blocks.has(s)?1:0).map(s=>({...s,w:lab.item}));
