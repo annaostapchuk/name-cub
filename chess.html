@@ -43,6 +43,11 @@ select{width:100%;background:var(--panel2);color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:6px solid #3b2a1a;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none}
 #board{width:var(--bs);height:var(--bs);font-size:calc(var(--bs) / 8 * .78)}
 #labBoard{width:var(--ls);height:var(--ls);font-size:calc(var(--ls) / 8 * .78)}
+.mpct{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px}.mpct .rar{font-size:11px;padding:1px 5px}
+.dragGhost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-55%) scale(1.15);filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.sq.dragFrom .pc{opacity:.3}
+.sq.dragOver{box-shadow:inset 0 0 0 4px #ffd23f}
+#board,#miniBoard{touch-action:none}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sq.l{background-color:var(--light)}.sq.d{background-color:var(--dark)}
 .sq.last.l{background-color:#f3e57a}.sq.last.d{background-color:#d6bd47}
@@ -1932,7 +1937,10 @@ function stopBot(){if(botTimer){clearTimeout(botTimer);botTimer=null;}thinking=f
 
 $('board').addEventListener('click',e=>{
   const d=e.target.closest('.sq');if(!d)return;
-  const sq=+d.dataset.sq;
+  if(dragJust){dragJust=false;return;}
+  boardSq(+d.dataset.sq);
+});
+function boardSq(sq){
   if(thinking||busyFx||!isHuman(turn)||(gameOver&&!viewing()))return;
   const p=board[sq];
   if(selected!==null){
@@ -1952,7 +1960,42 @@ $('board').addEventListener('click',e=>{
   selected=(p&&sideOf(p)===turn&&sq!==selected)?sq:null;
   render();
   if(why)$('sub2').textContent=why+' Обрано іншу фігуру.';
-});
+}
+// ===== перетягування фігур лівою кнопкою миші (працює і з тачскріном) =====
+let dragJust=false;
+function enableDrag(el,clickFn){
+  let st=null;
+  const sqAt=(x,y)=>{const t=document.elementFromPoint(x,y);const d=t&&t.closest('.sq');return d&&el.contains(d)?+d.dataset.sq:null;};
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;const d=e.target.closest('.sq');if(!d||!d.querySelector('.pc'))return;
+    st={sq:+d.dataset.sq,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!st||e.pointerId!==st.id)return;
+    if(!st.on){
+      if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<7)return;
+      let d=el.querySelector(`.sq[data-sq="${st.sq}"]`);
+      if(d&&!d.classList.contains('sel')){clickFn(st.sq);d=el.querySelector(`.sq[data-sq="${st.sq}"]`);}
+      if(!d||!d.classList.contains('sel')||!d.querySelector('.pc')){st=null;return;}
+      const pc=d.querySelector('.pc'),g=pc.cloneNode(true);
+      g.classList.add('dragGhost');g.style.fontSize=getComputedStyle(pc).fontSize;document.body.appendChild(g);
+      d.classList.add('dragFrom');st.on=true;st.g=g;
+    }
+    st.g.style.left=e.clientX+'px';st.g.style.top=e.clientY+'px';
+    el.querySelectorAll('.dragOver').forEach(x=>x.classList.remove('dragOver'));
+    const t=sqAt(e.clientX,e.clientY);if(t!==null&&t!==st.sq)el.querySelector(`.sq[data-sq="${t}"]`)?.classList.add('dragOver');
+  });
+  const end=e=>{
+    if(!st||e.pointerId!==st.id)return;const s0=st;st=null;
+    if(!s0.on)return;
+    s0.g.remove();el.querySelectorAll('.dragFrom,.dragOver').forEach(x=>x.classList.remove('dragFrom','dragOver'));
+    const t=e.type==='pointerup'?sqAt(e.clientX,e.clientY):null;
+    if(t!==null&&t!==s0.sq)clickFn(t);
+    dragJust=true;setTimeout(()=>dragJust=false,0); // щоб «клік» після відпускання не скасував вибір
+  };
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+}
+enableDrag($('board'),boardSq);
 // права кнопка миші = постріл у клітинку (обраною фігурою або будь-якою своєю озброєною)
 $('board').addEventListener('contextmenu',e=>{
   const d=e.target.closest('.sq');if(!d)return;e.preventDefault();
@@ -2001,7 +2044,7 @@ function askMergeItem(cb){
   const box=$('mergeBtns'),res=$('mergeRes');res.innerHTML='';box.style.display='';
   let swaps=1,prev=null;
   const show=()=>{box.style.display='';res.innerHTML=swaps?'':`<div class="desc" style="text-align:center;margin-top:8px">🔄 Обміняй на нове — це вже остання спроба!</div>`;};
-  box.innerHTML=GRPS.slice(0,4).map(g=>`<button data-g="${g[0]}"><span class="big">${g[1].split(' ')[0]}</span>${g[1].split(' ').slice(1).join(' ')}<small>${g[2].length} на вибір долі · 🟡 ${fmtPct(tierPct(g[0],'leg'))}</small></button>`).join('');
+  box.innerHTML=GRPS.slice(0,4).map(g=>`<button data-g="${g[0]}"><span class="big">${g[1].split(' ')[0]}</span>${g[1].split(' ').slice(1).join(' ')}<small>${g[2].length} на вибір долі</small><span class="mpct">${tiersAsc(g[0]).map(r=>`<span class="rar r-${r[0]}">${r[1]} ${fmtPct(r.p)}</span>`).join('')}</span></button>`).join('');
   box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=GRPS.find(x=>x[0]===b.dataset.g);let id=pickItem(g);if(id===prev&&g[2].length>1)while(id===prev)id=pickItem(g);const it=ITEMS[id];
     box.style.display='none';SND.ach();
     const rr=rarOf(id);res.innerHTML=`<div class="mres"><span class="ico">${ICON[id]}</span><div><b>${it.name}</b> <span class="rar r-${rr[0]}">${rr[1]} ${rr[2]} · ${fmtPct(pctOf(id))}</span><div class="desc">${it.desc}</div><div class="desc">Перезарядка: ${plural(it.rl,'хід','ходи','ходів')}</div></div></div><div class="btns">${swaps?'<button id="mergeSwap">🔄 Поміняти (лише 1 раз)</button>':'<button disabled title="Обмін уже використано">🔒 Більше не міняється</button>'}<button class="main" id="mergeOk">Беру! 🔗</button></div>`;
@@ -2185,6 +2228,8 @@ const GSUM={};for(const g of GRPS)GSUM[g[0]]=g[2].reduce((a,id)=>a+rarOf(id)[3],
 const pctOf=id=>{const g=GRPS.find(x=>x[2].includes(id));return g?rarOf(id)[3]/GSUM[g[0]]*100:0;};
 const fmtPct=x=>(x<1?x.toFixed(2):x<10?x.toFixed(1):Math.round(x))+'%';
 const tierPct=(gk,t)=>{const g=GRPS.find(x=>x[0]===gk);return g[2].filter(id=>rarOf(id)[0]===t).reduce((a,id)=>a+pctOf(id),0);};
+// рівні рідкісності з відсотками — від найменшого шансу до найбільшого
+const tiersAsc=gk=>RAR.map(r=>Object.assign([...r],{p:tierPct(gk,r[0])})).filter(r=>r.p>0).sort((a,b)=>a.p-b.p);
 function pickItem(g){let r=Math.random()*GSUM[g[0]];for(const id of g[2]){r-=rarOf(id)[3];if(r<=0)return id;}return g[2][g[2].length-1];}
 // «рідна» зброя фігури: як вона ходить
 function weaponsOf(k){const w=[];if((k&B)&&(k&R))w.push('laser');else{if(k&B)w.push('rifle');if(k&R)w.push('cannon');}if(k&N)w.push('grenade');if(k&W)w.push('sword');if(k&P)w.push('dagger');return w;}
@@ -2405,7 +2450,7 @@ function labRender(pop){
   if(!lab.grp)lab.grp=grpOf(lab.item);
   const G=GRPS.find(g=>g[0]===lab.grp);
   $('grpTabs').innerHTML=GRPS.map(g=>`<button data-grp="${g[0]}" class="${g[0]===lab.grp?'on':''}">${g[1]} <b>${g[2].length}</b></button>`).join('');
-  $('items').innerHTML=`<div class="rarLeg">🎲 Шанс випасти при злитті (якщо обрати «${G[1]}»): `+RAR.map(r=>`<span class="rar r-${r[0]}">${r[1]} ${r[2]}: ${fmtPct(tierPct(G[0],r[0]))}</span>`).join(' ')+'</div>'+G[2].map(btn).join('');
+  $('items').innerHTML=`<div class="rarLeg">🎲 Шанс випасти при злитті (якщо обрати «${G[1]}»): `+tiersAsc(G[0]).map(r=>`<span class="rar r-${r[0]}">${r[1]} ${r[2]}: ${fmtPct(r.p)}</span>`).join(' ')+' <i>(предмети — від найрідкісніших до найчастіших ↓)</i></div>'+[...G[2]].sort((a,b)=>(pctOf(a)-pctOf(b))||ITEM_ORDER.indexOf(a)-ITEM_ORDER.indexOf(b)).map(btn).join('');
   {const rr=rarOf(lab.item),pc=pctOf(lab.item);$('itemInfo').innerHTML=`<b>${it.name}</b> · перезарядка в грі: ${plural(it.rl,'хід','ходи','ходів')}${pc?` · <span class="rar r-${rr[0]}">${rr[1]} ${rr[2]} — шанс ${fmtPct(pc)}</span>`:''}<div class="desc">${it.desc}</div>`;}
   const sv=lab.surv&&k?lab.surv:null;
   const shoot=sv?(!sv.over&&sv.rl===0):lab.tool==='shoot'&&k;
@@ -3487,7 +3532,8 @@ function miniRender(){
   const c=$('miniCtl');c.innerHTML='';for(const[l,fn]of mg.ctl||[]){const x=document.createElement('button');x.textContent=l;x.onclick=fn;c.appendChild(x);}
 }
 $('miniList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)startMini(b.dataset.id);});
-$('miniBoard').addEventListener('click',e=>{const d=e.target.closest('.sq');if(d&&mg)mg.click(+d.dataset.sq);});
+$('miniBoard').addEventListener('click',e=>{const d=e.target.closest('.sq');if(dragJust){dragJust=false;return;}if(d&&mg)mg.click(+d.dataset.sq);});
+enableDrag($('miniBoard'),sq=>{if(mg)mg.click(sq);});
 $('miniBoard').addEventListener('contextmenu',e=>{const d=e.target.closest('.sq');if(!d||!mg||!mg.rclick)return;e.preventDefault();mg.rclick(+d.dataset.sq);});
 $('miniInfo').addEventListener('click',e=>{const b=e.target.closest('[data-w9]');if(b&&mg&&mg.pick)mg.pick(b.dataset.w9);});
 $('miniBtn').onclick=()=>{show('mini');if(!mg)startMini('tour');else miniRender();};
