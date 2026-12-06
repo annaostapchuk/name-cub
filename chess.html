@@ -2298,6 +2298,7 @@ function polyPromo(from){
   $('promoCancel').onclick=()=>{$('promoModal').classList.remove('show');if(from!=null)lab.sq=from;lab.note='↩ Перетворення скасовано — пішак повернувся назад.';labRender();};
   return true;
 }
+function polyEmpty(){if(lab.poly&&!lab.surv&&!lab.blocks.size){polyArrange();lab.note='🧹 Ти всіх з’їв! Нова хвиля фігур уже стоїть на нових місцях 🎲';SND.ach();}}
 function polyFree(){const f=[];for(let s=0;s<48;s++)if(s!==lab.sq&&!lab.blocks.has(s))f.push(s);return f;}
 function polyQueen(k=Q){const f=polyFree();if(!f.length)return;const s=pick(f);lab.blocks.add(s);lab.kinds.set(s,k);lab.frozen.delete(s);}
 function polyArrange(){
@@ -2498,7 +2499,7 @@ async function runFire(shots,duelOk){
     }
   }finally{lab.busy=false;}
   polyPromo(null);
-  if(lab.poly&&!lab.blocks.size){polyArrange();lab.note='🧹 Ти всіх з’їв! Нова хвиля фігур уже стоїть на нових місцях 🎲';SND.ach();}
+  polyEmpty();
   labRender();
 }
 
@@ -2593,7 +2594,9 @@ $('labBoard').onclick=e=>{
     lab.bsel=lab.blocks.has(sq)&&lab.bsel!==sq?sq:null;
     if(lab.bsel!=null&&(lab.frozen.get(sq)||0)>0)lab.note='🧊 Ця фігура заморожена — вона не може ходити!';
   }
-  else if(lab.tool==='move'){const from=lab.sq;labDel(sq);lab.sq=sq;if(polyPromo(from)){labRender();return;}}
+  else if(lab.tool==='move'){const from=lab.sq,ate=lab.poly&&lab.blocks.has(sq);labDel(sq,true);lab.sq=sq;
+    if(ate){SND.cap();lab.score++;polyCheck();polyEmpty();}
+    if(polyPromo(from)){labRender();return;}}
   else if(lab.tool==='block'){if(sq!==lab.sq){const cur=lab.blocks.has(sq)?(lab.kinds.get(sq)||P):0;
     if(cur===lab.pk)labDel(sq);else{lab.blocks.add(sq);lab.pk===P?lab.kinds.delete(sq):lab.kinds.set(sq,lab.pk);lab.frozen.delete(sq);}}}
   else{
